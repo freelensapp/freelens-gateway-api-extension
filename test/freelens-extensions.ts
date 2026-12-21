@@ -38,15 +38,41 @@ function Icon({ material, tooltip }: { material?: string; tooltip?: { children?:
   return createElement("i", { "data-material": material }, tooltip?.children);
 }
 
+// The host's items of a details panel, as elements with their name and content.
+function DrawerItem({ name, hidden, children }: { name: ReactNode; hidden?: boolean; children?: ReactNode }) {
+  return hidden
+    ? null
+    : createElement("div", null, createElement("dt", null, name), createElement("dd", null, children));
+}
+
+function DrawerTitle({ children }: { children?: ReactNode }) {
+  return createElement("h2", null, children);
+}
+
+function BadgeBoolean({ value }: { value: boolean }) {
+  return createElement("span", null, String(value));
+}
+
+function LinkToObject({ objectRef }: { objectRef?: { name?: string } }) {
+  return createElement("a", null, objectRef?.name);
+}
+
 export const Renderer = {
   Component: {
+    BadgeBoolean,
+    DrawerItem,
+    DrawerTitle,
     Icon,
+    LinkToObject,
   },
   K8sApi: {
     apiManager,
     KubeApi,
     KubeObjectStore,
     LensExtensionKubeObject,
+  },
+  Util: {
+    createReactKey: (value: unknown) => JSON.stringify(value),
   },
 };
 

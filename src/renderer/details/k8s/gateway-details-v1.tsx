@@ -4,7 +4,7 @@ import { Gateway } from "../../api/k8s";
 import styles from "./common.module.scss";
 import { ReferenceLink } from "./reference-link";
 
-import type { GatewaySpecAddress, ListenerStatus } from "../../api/k8s/gateway-v1";
+import type { GatewaySpecAddress, GatewayStatusAddress, ListenerStatus } from "../../api/k8s/gateway-v1";
 
 const {
   Component: { BadgeBoolean, DrawerItem, DrawerItemLabels, DrawerTitle, Icon, LinkToObject },
@@ -23,7 +23,7 @@ function isProgrammed(object: Gateway): boolean {
   );
 }
 
-function formatAddress(address: GatewaySpecAddress): string {
+function formatAddress(address: GatewaySpecAddress | GatewayStatusAddress): string {
   const type = address.type ?? "IPAddress";
   const value = address.value ?? "-";
 
@@ -74,6 +74,8 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
   const clientCertificateRef = object.spec?.tls?.backend?.clientCertificateRef;
   const frontendValidation = object.spec?.tls?.frontend?.default?.validation;
   const frontendPerPort = object.spec?.tls?.frontend?.perPort ?? [];
+  // The addresses the Gateway got; `spec.addresses` are the requested ones.
+  const statusAddresses = object.status?.addresses ?? [];
   const listenerStatuses = (object.status?.listeners ?? []) as ListenerStatus[];
 
   return (
@@ -90,7 +92,13 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
       <DrawerItem name="Programmed">
         <BadgeBoolean value={isProgrammed(object)} />
       </DrawerItem>
-      <DrawerItem name="Addresses">{}</DrawerItem>
+      <DrawerItem name="Addresses" labelsOnly>
+        {statusAddresses.length > 0 ? (
+          statusAddresses.map((address, index) => <div key={`status-address-${index}`}>{formatAddress(address)}</div>)
+        ) : (
+          <div>-</div>
+        )}
+      </DrawerItem>
 
       {object.spec.addresses && object.spec.addresses?.length > 0 && (
         <>
