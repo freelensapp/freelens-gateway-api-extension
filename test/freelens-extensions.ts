@@ -66,6 +66,51 @@ function LinkToObject({ objectRef }: { objectRef?: { name?: string } }) {
   return createElement("a", null, objectRef?.name);
 }
 
+interface StatusCardProps {
+  title: string;
+  statuses: readonly { label: string; count: number }[];
+  emptyText?: string;
+  onClick?: () => void;
+  "data-testid"?: string;
+}
+
+// The legend of the host's status chart and card: the statuses with items, or
+// the empty text. The host's own ring and bar are left out.
+function statusLegend({ statuses, emptyText }: StatusCardProps) {
+  const shown = statuses.filter(({ count }) => count > 0);
+
+  return shown.length > 0
+    ? shown.map(({ label, count }) => createElement("li", { key: label }, `${label}: ${count}`))
+    : createElement("p", null, emptyText);
+}
+
+const statusTotal = ({ statuses }: StatusCardProps) => statuses.reduce((sum, { count }) => sum + count, 0);
+
+// Of the host's chart, the title is a button, with the total.
+function StatusChart(props: StatusCardProps) {
+  const { title, onClick, "data-testid": testId } = props;
+
+  return createElement(
+    "section",
+    { "aria-label": title, "data-testid": testId },
+    createElement("button", { onClick, "data-testid": `${testId}-title` }, `${title} (${statusTotal(props)})`),
+    statusLegend(props),
+  );
+}
+
+// The host's card is a button as a whole, with the total apart from the title.
+function StatusCard(props: StatusCardProps) {
+  const { title, onClick, "data-testid": testId } = props;
+
+  return createElement(
+    "button",
+    { onClick, "data-testid": testId },
+    createElement("span", null, title),
+    createElement("span", { "data-testid": `${testId}-total` }, statusTotal(props)),
+    statusLegend(props),
+  );
+}
+
 export const Renderer = {
   Component: {
     BadgeBoolean,
@@ -73,6 +118,8 @@ export const Renderer = {
     DrawerTitle,
     Icon,
     LinkToObject,
+    StatusCard,
+    StatusChart,
   },
   K8sApi: {
     apiManager,
@@ -87,6 +134,13 @@ export const Renderer = {
 };
 
 export const Common = {
+  App: {
+    Preferences: {
+      // The default of the host. It is observable there; a test that switches
+      // the style spies on it with an observable.
+      getOverviewStyle: () => "charts",
+    },
+  },
   logger: {
     debug: vi.fn(),
     info: vi.fn(),

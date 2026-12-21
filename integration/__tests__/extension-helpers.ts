@@ -69,7 +69,7 @@ const namespacePageId = "httproute";
 
 /**
  * The views of a kind: the title of its page, which is also the title of its
- * Overview chart and of the page shown when the cluster serves none of its
+ * chart or card on the Overview and of the page shown when the cluster serves none of its
  * versions, and a text that only the extension's details panel of the kind
  * renders. The keys are the page ids, the `id` of each `clusterPages`
  * registration in `src/renderer/index.tsx`.
@@ -884,17 +884,26 @@ async function expectNoErrorView(locator: Locator, where: string) {
 }
 
 /**
- * Opens the Overview page of the extension and waits for the chart of each
- * kind, titled with the kind and the number of its objects, such as
- * `Gateways (1)`, after checking that the page rendered no error view. A kind
- * shown twice, once per served version, would match twice and fail the wait.
+ * Opens the Overview page of the extension and waits for the chart or the card
+ * of each kind, whichever the preferences of the profile choose, with one
+ * object, then checks that the page rendered no error view. The title of a
+ * chart has the number of objects, such as `Gateways (1)`, and a card shows it
+ * apart from its title. A kind shown twice, once per served version, would
+ * match twice and fail the wait.
  */
 export async function openOverview(frame: Frame, pageIds: PageId[]) {
   await openPage(frame, "overview");
   await closeDetails(frame);
 
   for (const pageId of pageIds) {
-    await frame.getByText(`${kindViews[pageId].title} (1)`, { exact: true }).waitFor(viewTimeout);
+    const { title } = kindViews[pageId];
+    // The test id that `src/renderer/pages/overview.tsx` gives the kind; the
+    // host's card derives the one of its total from it.
+    const testId = `gateway-api-overview-${pageId}`;
+    const chartTitle = frame.getByTestId(testId).getByText(`${title} (1)`, { exact: true });
+    const cardTotal = frame.getByTestId(`${testId}-total`).filter({ hasText: /^1$/ });
+
+    await chartTitle.or(cardTotal).waitFor(viewTimeout);
   }
 
   await expectNoErrorView(frame.locator("main"), "The Overview");

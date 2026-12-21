@@ -71,12 +71,10 @@ export interface KindLoad<T> {
    */
   failed: boolean;
   /**
-   * What the Overview shows of the kind: nothing for a kind without objects
-   * that loaded, the chart, with the errors of a load that failed in part, or
-   * the errors alone for a load that read no object, whether every list
-   * failed or only some and the others were empty.
+   * Whether the Overview leaves the kind out: it loaded and has no objects. A
+   * kind whose load failed is shown with its errors, also without objects.
    */
-  view: "hidden" | "chart" | "errors";
+  hidden: boolean;
 }
 
 // The part of a store that tells what its last load read and what failed.
@@ -94,7 +92,5 @@ export function getKindLoad<T>(store: LoadedStore<T>, listCount: number): KindLo
   const errors = store.loadErrors.map(getLoadErrorMessage);
   const failed = hasEveryListFailed(errors.length, listCount);
 
-  if (objects.length > 0) return { objects, errors, failed, view: "chart" };
-  if (errors.length > 0) return { objects, errors, failed, view: "errors" };
-  return { objects, errors, failed, view: "hidden" };
+  return { objects, errors, failed, hidden: objects.length === 0 && errors.length === 0 };
 }

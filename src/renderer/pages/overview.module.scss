@@ -17,19 +17,3 @@
     }
   }
 }
-
-.overviewStatuses {
-  background: var(--contentColor);
-}
-
-.statuses {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, 160px);
-  justify-content: space-evenly;
-  grid-gap: 16px;
-  padding: 16px;
-}
-
-.chartColumn {
-  align-self: end;
-}
