@@ -922,8 +922,9 @@ The code the sessions share is in `integration/__tests__/extension-helpers.ts`:
 connecting to the app with the error collector, installing the extension,
 connecting and disconnecting the kind cluster, kubectl, the setup and teardown
 of the CRDs, the views of every kind and the selectors. Its name does not
-match `*.tests.ts`, so Vitest does not collect it. `integration/tsconfig.json`
-compiles the directory with Node and the DOM, because the callbacks of
+match `*.tests.ts`, so Vitest does not collect it. The Extensions page lists
+the installed extensions as cards, and the helpers take the extension's card
+by its test ids. `integration/tsconfig.json` compiles the directory with Node and the DOM, because the callbacks of
 `page.evaluate` run in the page, and with the types of
 `@freelensapp/extensions`, which declare `globalThis.FreelensExtensionApi`
 for them.
@@ -1074,8 +1075,8 @@ syncs of the dev profile" in Freelens's `DEVELOPMENT.md`).
    `dist/`.
 2. On the Extensions page, enter the checkout's directory and press
    "Install". Freelens then asks whether to load the extension in place;
-   confirm that too. The table lists the extension as "in place, unverified"
-   and enabled.
+   confirm that too. The card of the extension shows it as enabled, with
+   the directory as its source in the collapsed details.
 3. A rebuild, by `pnpm build` or by `pnpm dev` of the extension, reloads it
    once in the root frame and once in each cluster frame.
 
