@@ -101,7 +101,10 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
 
       const stores = kinds.map((versions) => getAvailableResource(versions)?.store);
 
-      for (const store of [...stores, Renderer.K8sApi.eventStore]) {
+      // The events are not loaded here: the list layout of the compact events
+      // list loads their store with the selected namespaces, and again when
+      // they change, and its header needs the errors of that load alone.
+      for (const store of stores) {
         if (!store) continue;
         // `loadAll` never rejects. With `onLoadFailure` it loads every list it
         // can and keeps the error of each failed one in `store.loadErrors`;

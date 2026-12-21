@@ -1,4 +1,5 @@
 import { LoadErrors } from "./load-errors";
+import { hasEveryListFailed } from "./load-lists";
 
 import type { Renderer } from "@freelensapp/extensions";
 
@@ -14,6 +15,13 @@ export interface EventsHeaderCounts {
    * in the host's own placeholder; the compact one shows them itself.
    */
   loadErrors?: readonly string[];
+  /**
+   * The number of lists of the event store's last load (`getListCount`). The
+   * warning says that the events failed to load when every list failed, and
+   * that they loaded in part otherwise, whether any Gateway API event was
+   * among those read or not.
+   */
+  listCount?: number;
 }
 
 /**
@@ -28,7 +36,7 @@ export interface EventsHeaderCounts {
  */
 export function customizeEventsHeader(
   placeholders: Renderer.Component.HeaderPlaceholders,
-  { compact, shown, total, loadErrors = [] }: EventsHeaderCounts,
+  { compact, shown, total, loadErrors = [], listCount = 1 }: EventsHeaderCounts,
 ): Renderer.Component.HeaderPlaceholders {
   const { title } = placeholders;
 
@@ -45,7 +53,9 @@ export function customizeEventsHeader(
     info: (
       <>
         {shown !== total && <span>{`(${shown} of ${total})`}</span>}
-        <LoadErrors errors={loadErrors}>{total > 0 ? "Partly loaded" : "Failed to load"}</LoadErrors>
+        <LoadErrors errors={loadErrors}>
+          {hasEveryListFailed(loadErrors.length, listCount) ? "Failed to load" : "Partly loaded"}
+        </LoadErrors>
       </>
     ),
   };

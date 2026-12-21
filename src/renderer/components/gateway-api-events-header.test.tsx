@@ -64,6 +64,7 @@ describe("customizeEventsHeader", () => {
       shown: 0,
       total: 0,
       loadErrors: ["events is forbidden"],
+      listCount: 1,
     });
 
     expect(Object.keys(header).sort()).toEqual(["info", "title"]);
@@ -81,11 +82,42 @@ describe("customizeEventsHeader", () => {
       shown: 10,
       total: 25,
       loadErrors: ["events is forbidden"],
+      listCount: 2,
     });
 
     renderHeader(header);
 
     expect(screen.getByText("(10 of 25)")).toBeDefined();
     expect(screen.getByText("Partly loaded")).toBeDefined();
+  });
+
+  it("shows events read from some namespaces as partly loaded, also without a Gateway API event among them", () => {
+    const header = customizeEventsHeader(placeholders, {
+      compact: true,
+      shown: 0,
+      total: 0,
+      loadErrors: ["events is forbidden in restricted"],
+      listCount: 3,
+    });
+
+    renderHeader(header);
+
+    expect(screen.getByText("Partly loaded")).toBeDefined();
+    expect(screen.queryByText("Failed to load")).toBeNull();
+  });
+
+  it("shows the events as failed to load when every list failed", () => {
+    const header = customizeEventsHeader(placeholders, {
+      compact: true,
+      shown: 0,
+      total: 0,
+      loadErrors: ["events is forbidden in one", "events is forbidden in two"],
+      listCount: 2,
+    });
+
+    renderHeader(header);
+
+    expect(screen.getByText("Failed to load")).toBeDefined();
+    expect(screen.queryByText("Partly loaded")).toBeNull();
   });
 });

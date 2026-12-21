@@ -259,7 +259,8 @@ the user may not read, fails the whole load: the host resets its store of the ki
 logs `[KubeObjectStore] loadAll failed`. With `onLoadFailure` the store loads every list it can. Either way
 `store.loadErrors` (observable, from Freelens 2.2) holds the errors of the last load, one per failed list, and is what
 tells a failed load from an empty kind; `getLoadErrorMessage` gives their text with their causes, as the host's list
-layout shows it. The Overview loads its kinds with `onLoadFailure`, and `getKindLoad` decides, from `contextItems`
+layout shows it. The Overview loads its kinds with `onLoadFailure`; the list layout of its compact events list loads the
+event store, with the selected namespaces, and its header labels the warning by the same rule as the kinds. and `getKindLoad` decides, from `contextItems`
 and `loadErrors`, whether a kind shows its chart, its chart with a warning, the warning alone (no object read), or
 nothing. The warning says "Failed to load" only when every list of the load failed, as many errors as lists
 (`getListCount`, `hasEveryListFailed` in `src/renderer/components/load-lists.ts`), and "Partly loaded" otherwise,
