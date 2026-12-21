@@ -2,7 +2,8 @@ import { Renderer } from "@freelensapp/extensions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as k8s from "../api/k8s";
 import * as xK8s from "../api/x-k8s";
-import { getAvailableResource, kinds } from "./overview-kinds";
+import { getLoadErrorMessage } from "../components/load-errors";
+import { getAvailableResource, getKindLoad, kinds } from "./overview-kinds";
 
 type KubeObjectClass = typeof Renderer.K8sApi.LensExtensionKubeObject<any, any, any>;
 
@@ -105,5 +106,45 @@ describe("kinds", () => {
     const shown = kinds.map((versions) => getAvailableResource(versions)).filter((available) => available);
 
     expect(shown).toEqual([{ resource: k8s.UDPRoute_v1alpha2, store }]);
+  });
+});
+
+// An error of `store.loadErrors` as the host makes it for a list that failed:
+// its `cause` is what the request rejected with.
+function listError(namespace: string) {
+  return new Error("Failed to load /apis/gateway.networking.k8s.io/v1/httproutes", {
+    cause: {
+      message: `httproutes.gateway.networking.k8s.io is forbidden: cannot list resource "httproutes" in the namespace "${namespace}"`,
+    },
+  });
+}
+
+describe("getKindLoad", () => {
+  it("shows the chart of a kind that loaded", () => {
+    const objects = [{ name: "a" }, { name: "b" }];
+
+    expect(getKindLoad({ contextItems: objects, loadErrors: [] })).toEqual({ objects, errors: [], view: "chart" });
+  });
+
+  it("hides a kind that loaded without objects", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [] })).toEqual({ objects: [], errors: [], view: "hidden" });
+  });
+
+  it("shows the chart of the objects that could be read, with the errors, when the load failed in part", () => {
+    const objects = [{ name: "readable" }];
+
+    expect(getKindLoad({ contextItems: objects, loadErrors: [listError("restricted")] })).toEqual({
+      objects,
+      errors: [getLoadErrorMessage(listError("restricted"))],
+      view: "chart",
+    });
+  });
+
+  it("shows the errors rather than hiding the kind when the load failed in whole", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [listError("one"), listError("two")] })).toEqual({
+      objects: [],
+      errors: [getLoadErrorMessage(listError("one")), getLoadErrorMessage(listError("two"))],
+      view: "errors",
+    });
   });
 });

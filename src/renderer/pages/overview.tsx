@@ -3,9 +3,10 @@ import { observer } from "mobx-react";
 import { useCallback, useEffect, useState } from "react";
 import { GatewayApiEvents } from "../components/gateway-api-events";
 import { InfoPage } from "../components/info-page";
-import { PieChart } from "../components/pie-chart";
+import { LoadErrors } from "../components/load-errors";
+import { ChartTitle, PieChart } from "../components/pie-chart";
 import styles from "./overview.module.scss";
-import { getAvailableResource, kinds, type Resource } from "./overview-kinds";
+import { getAvailableResource, getKindLoad, kinds, type Resource } from "./overview-kinds";
 
 const {
   Component: { NamespaceSelectFilter, TabLayout },
@@ -37,15 +38,17 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
       const { resource, store } = available;
       if (!getCrd(store)) return null;
 
-      const items = store.contextItems;
+      const { objects, errors, view } = getKindLoad(store);
+      const navigate = () => void extension.navigate(resource.crd.singular);
 
       return (
-        <div key={resource.crd.plural} className={styles.chartColumn} hidden={!items.length}>
-          <PieChart
-            title={resource.crd.title}
-            objects={items}
-            onTitleClick={() => void extension.navigate(resource.crd.singular)}
-          />
+        <div key={resource.crd.plural} className={styles.chartColumn} hidden={view === "hidden"}>
+          {view === "chart" ? (
+            <PieChart title={resource.crd.title} objects={objects} onTitleClick={navigate} />
+          ) : (
+            <ChartTitle title={resource.crd.title} count={objects.length} onClick={navigate} />
+          )}
+          <LoadErrors errors={errors}>{view === "chart" ? "Partly loaded" : "Failed to load"}</LoadErrors>
         </div>
       );
     },
