@@ -2,6 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import { getStatusEntries } from "../k8s/statuses";
 import {
   type BackendTLSPolicyValidation,
+  formatSelector,
   type GatewayKubeObjectCRD,
   hasTrueCondition,
   type ParentReference,
@@ -91,6 +92,12 @@ export function getBackendAncestors(status: BackendStatus | undefined): BackendA
 // Whether any ancestor has accepted the backend.
 export function isBackendAccepted(status: BackendStatus | undefined): boolean {
   return getBackendAncestors(status).some((ancestor) => hasTrueCondition(ancestor.conditions, "Accepted"));
+}
+
+// Where the backend leads, by its type: the external hostname or the labels of
+// the endpoint selector, of which the CRD allows only one.
+export function formatBackendEndpoint(spec: BackendSpec | undefined): string {
+  return spec?.externalHostname?.hostname ?? formatSelector(spec?.endpointSelector);
 }
 
 export function getBackendPortNumber(port: BackendPort | undefined): number | undefined {

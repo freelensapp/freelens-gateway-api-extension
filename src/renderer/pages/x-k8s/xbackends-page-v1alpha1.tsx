@@ -1,26 +1,18 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
-import { formatSelector, getSessionPersistenceType } from "../../api/k8s/types";
 import { XBackend } from "../../api/x-k8s";
-import { formatBackendPort, getBackendPortNumber, isBackendAccepted } from "../../api/x-k8s/xbackend-v1alpha1";
+import {
+  formatBackendEndpoint,
+  formatBackendPort,
+  getBackendPortNumber,
+  isBackendAccepted,
+} from "../../api/x-k8s/xbackend-v1alpha1";
 import { namespaceCell } from "../k8s/shared";
 import styles from "./xbackends-page-v1alpha1.module.scss";
 
 const {
   Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
-
-function getHostname(item: XBackend): string {
-  return item.spec?.externalHostname?.hostname ?? "-";
-}
-
-function getEndpointSelector(item: XBackend): string {
-  return formatSelector(item.spec?.endpointSelector);
-}
-
-function getSessionPersistence(item: XBackend): string {
-  return item.spec?.sessionPersistence ? getSessionPersistenceType(item.spec.sessionPersistence) : "-";
-}
 
 function getProtocol(item: XBackend): string {
   return item.spec?.protocol ?? "-";
@@ -42,31 +34,23 @@ export const XBackendsPage = observer(() => {
         name: (item: XBackend) => item.getName(),
         namespace: (item: XBackend) => item.getNs() ?? "",
         type: (item: XBackend) => item.spec?.type ?? "",
-        hostname: (item: XBackend) => getHostname(item),
-        endpointSelector: (item: XBackend) => getEndpointSelector(item),
+        endpoint: (item: XBackend) => formatBackendEndpoint(item.spec),
         port: (item: XBackend) => getBackendPortNumber(item.spec?.port) ?? 0,
         protocol: (item: XBackend) => getProtocol(item),
         tlsMode: (item: XBackend) => getTLSMode(item),
-        sessionPersistence: (item: XBackend) => getSessionPersistence(item),
         accepted: (item: XBackend) => String(isBackendAccepted(item.status)),
         age: (item: XBackend) => item.getCreationTimestamp(),
       }}
-      searchFilters={[
-        (item: XBackend) => item.getSearchFields(),
-        (item: XBackend) => getHostname(item),
-        (item: XBackend) => getEndpointSelector(item),
-      ]}
+      searchFilters={[(item: XBackend) => item.getSearchFields(), (item: XBackend) => formatBackendEndpoint(item.spec)]}
       renderHeaderTitle={XBackend.crd.title}
       renderTableHeader={[
         { title: "Name", sortBy: "name", className: styles.name },
         { title: "Namespace", sortBy: "namespace", className: styles.namespace },
         { title: "Type", sortBy: "type", className: styles.type },
-        { title: "Hostname", sortBy: "hostname", className: styles.hostname },
-        { title: "Endpoint Selector", sortBy: "endpointSelector", className: styles.endpointSelector },
+        { title: "Endpoint", sortBy: "endpoint", className: styles.endpoint },
         { title: "Port", sortBy: "port", className: styles.port },
         { title: "Protocol", sortBy: "protocol", className: styles.protocol },
         { title: "TLS Mode", sortBy: "tlsMode", className: styles.tlsMode },
-        { title: "Session Persistence", sortBy: "sessionPersistence", className: styles.sessionPersistence },
         { title: "Accepted", sortBy: "accepted", className: styles.accepted },
         { title: "Age", sortBy: "age", className: styles.age },
       ]}
@@ -74,12 +58,10 @@ export const XBackendsPage = observer(() => {
         <WithTooltip>{item.getName()}</WithTooltip>,
         namespaceCell(item.getNs()),
         <WithTooltip>{item.spec?.type ?? "-"}</WithTooltip>,
-        <WithTooltip>{getHostname(item)}</WithTooltip>,
-        <WithTooltip>{getEndpointSelector(item)}</WithTooltip>,
+        <WithTooltip>{formatBackendEndpoint(item.spec)}</WithTooltip>,
         <WithTooltip>{formatBackendPort(item.spec?.port)}</WithTooltip>,
         getProtocol(item),
         getTLSMode(item),
-        getSessionPersistence(item),
         <BadgeBoolean value={isBackendAccepted(item.status)} />,
         <KubeObjectAge object={item} key="age" />,
       ]}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getStatusCategory } from "../k8s/statuses";
 import {
   type BackendStatus,
+  formatBackendEndpoint,
   formatBackendPort,
   getBackendAncestors,
   getBackendPortNumber,
@@ -60,6 +61,33 @@ describe("a status without ancestors and parents", () => {
     expect(getBackendAncestors(status)).toEqual([]);
     expect(isBackendAccepted(status)).toBe(false);
     expect(getStatusCategory({ status })).toBe("Unknown");
+  });
+});
+
+describe("the endpoint of a backend", () => {
+  it("is the external hostname", () => {
+    expect(
+      formatBackendEndpoint({
+        type: "ExternalHostname",
+        externalHostname: { hostname: "api.example.com" },
+        port: { number: 443 },
+      }),
+    ).toBe("api.example.com");
+  });
+
+  it("is the labels of the endpoint selector", () => {
+    expect(
+      formatBackendEndpoint({
+        type: "EndpointSelector",
+        endpointSelector: { matchLabels: { app: "web", tier: "backend" } },
+        port: { number: 443 },
+      }),
+    ).toBe("app=web, tier=backend");
+  });
+
+  it("is a dash without either", () => {
+    expect(formatBackendEndpoint({ type: "ExternalHostname", port: {} })).toBe("-");
+    expect(formatBackendEndpoint(undefined)).toBe("-");
   });
 });
 
