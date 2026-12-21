@@ -251,16 +251,22 @@ list of kinds and that function are in `src/renderer/pages/overview-kinds.ts`, a
 covers them without rendering it. A model added to the extension fails that test until it is listed there, or, for a
 kind without status like ReferenceGrant, named in the test as omitted.
 
-`KubeObjectStore.loadAll` of the host never rejects, so a `try`/`catch` around it never runs. Without
-`onLoadFailure`, a namespaced kind is loaded with one list per namespace, and the first list that fails, such as a
-namespace the user may not read, fails the whole load: the host resets its store of the kind, which its list page
-shares, and logs `[KubeObjectStore] loadAll failed`. With `onLoadFailure` the store loads every list it can. Either
-way `store.loadErrors` (observable, from Freelens 2.2) holds the errors of the last load, one per failed list, and is
-what tells a failed load from an empty kind; `getLoadErrorMessage` gives their text with their causes, as the host's
-list layout shows it. The Overview loads its kinds and the events with `onLoadFailure`, and `getKindLoad` decides,
-from `contextItems` and `loadErrors`, whether a kind shows its chart, its chart with a warning (failed in part), the
-warning alone (no object read), or nothing. The CRDs and the namespaces are single lists, which `onLoadFailure` does
-not change; their `loadErrors` show as a warning in the header.
+`KubeObjectStore.loadAll` of the host never rejects, so a `try`/`catch` around it never runs. The host lists a
+cluster-scoped kind once, and a namespaced kind once, cluster-wide, when the load covers every namespace of the
+cluster, has more than one and the cluster has no accessible namespaces configured (`isLoadingAll` of the cluster
+context), and once per namespace otherwise. Without `onLoadFailure`, the first list that fails, such as a namespace
+the user may not read, fails the whole load: the host resets its store of the kind, which its list page shares, and
+logs `[KubeObjectStore] loadAll failed`. With `onLoadFailure` the store loads every list it can. Either way
+`store.loadErrors` (observable, from Freelens 2.2) holds the errors of the last load, one per failed list, and is what
+tells a failed load from an empty kind; `getLoadErrorMessage` gives their text with their causes, as the host's list
+layout shows it. The Overview loads its kinds with `onLoadFailure`, and `getKindLoad` decides, from `contextItems`
+and `loadErrors`, whether a kind shows its chart, its chart with a warning, the warning alone (no object read), or
+nothing. The warning says "Failed to load" only when every list of the load failed, as many errors as lists
+(`getListCount`, `hasEveryListFailed` in `src/renderer/components/load-lists.ts`), and "Partly loaded" otherwise,
+also when no object was read because the lists that were read were empty. The stores that `getStore()` returns, and
+the host's own, do not have the `context` their type declares; `getClusterContext` reads it from a store of the
+extension API created for it. The CRDs and the namespaces are single lists, which `onLoadFailure` does not change;
+their `loadErrors` show as a warning in the header.
 
 `customResources` lists the model classes of the custom resources the extension presents with pages of its own. The
 host reads the group and plural from each class's `crd`, and while the extension is enabled it leaves those resources

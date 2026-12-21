@@ -123,27 +123,57 @@ describe("getKindLoad", () => {
   it("shows the chart of a kind that loaded", () => {
     const objects = [{ name: "a" }, { name: "b" }];
 
-    expect(getKindLoad({ contextItems: objects, loadErrors: [] })).toEqual({ objects, errors: [], view: "chart" });
+    expect(getKindLoad({ contextItems: objects, loadErrors: [] }, 2)).toEqual({
+      objects,
+      errors: [],
+      failed: false,
+      view: "chart",
+    });
   });
 
   it("hides a kind that loaded without objects", () => {
-    expect(getKindLoad({ contextItems: [], loadErrors: [] })).toEqual({ objects: [], errors: [], view: "hidden" });
+    expect(getKindLoad({ contextItems: [], loadErrors: [] }, 2)).toEqual({
+      objects: [],
+      errors: [],
+      failed: false,
+      view: "hidden",
+    });
   });
 
   it("shows the chart of the objects that could be read, with the errors, when the load failed in part", () => {
     const objects = [{ name: "readable" }];
 
-    expect(getKindLoad({ contextItems: objects, loadErrors: [listError("restricted")] })).toEqual({
+    expect(getKindLoad({ contextItems: objects, loadErrors: [listError("restricted")] }, 2)).toEqual({
       objects,
       errors: [getLoadErrorMessage(listError("restricted"))],
+      failed: false,
       view: "chart",
     });
   });
 
-  it("shows the errors rather than hiding the kind when the load failed in whole", () => {
-    expect(getKindLoad({ contextItems: [], loadErrors: [listError("one"), listError("two")] })).toEqual({
+  it("shows the errors of a load that read no object as a partial one when the other lists were empty", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [listError("restricted")] }, 2)).toEqual({
+      objects: [],
+      errors: [getLoadErrorMessage(listError("restricted"))],
+      failed: false,
+      view: "errors",
+    });
+  });
+
+  it("shows the errors rather than hiding the kind when every list failed", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [listError("one"), listError("two")] }, 2)).toEqual({
       objects: [],
       errors: [getLoadErrorMessage(listError("one")), getLoadErrorMessage(listError("two"))],
+      failed: true,
+      view: "errors",
+    });
+  });
+
+  it("takes the one error of a load that listed the kind at once for a failure of every list", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [listError("all")] }, 1)).toEqual({
+      objects: [],
+      errors: [getLoadErrorMessage(listError("all"))],
+      failed: true,
       view: "errors",
     });
   });

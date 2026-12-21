@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { GatewayApiEvents } from "../components/gateway-api-events";
 import { InfoPage } from "../components/info-page";
 import { getLoadErrorMessage, LoadErrors } from "../components/load-errors";
+import { getClusterContext, getListCount } from "../components/load-lists";
 import { ChartTitle, PieChart } from "../components/pie-chart";
 import styles from "./overview.module.scss";
 import { getAvailableResource, getKindLoad, kinds, type Resource } from "./overview-kinds";
@@ -16,6 +17,13 @@ const {
 // the load go on past a failed list.
 const ignoreLoadFailure = () => {};
 
+// The namespaces the Overview loaded its kinds with, and whether the host
+// listed a namespaced kind at once for them rather than once per namespace.
+interface NamespacesLoad {
+  namespaces: string[];
+  loadsAll: boolean;
+}
+
 export interface OverviewPageProps {
   extension: Renderer.LensExtension;
 }
@@ -23,6 +31,7 @@ export interface OverviewPageProps {
 export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
   const [crds, setCrds] = useState<Renderer.K8sApi.CustomResourceDefinition[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [namespacesLoad, setNamespacesLoad] = useState<NamespacesLoad>();
 
   // A failed load of the CRDs or the namespaces leaves the store empty, as
   // if the cluster had none; their `loadErrors` tell the two apart.
@@ -45,7 +54,12 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
       const { resource, store } = available;
       if (!crdsFailed && !getCrd(store)) return null;
 
-      const { objects, errors, view } = getKindLoad(store);
+      // Until the kinds are loaded, an error is of a load of another view, such
+      // as the list page of the kind, and is taken for the error of one list.
+      const listCount = namespacesLoad
+        ? getListCount(resource.namespaced, namespacesLoad.namespaces, namespacesLoad.loadsAll)
+        : 1;
+      const { objects, errors, failed, view } = getKindLoad(store, listCount);
       const navigate = () => void extension.navigate(resource.crd.singular);
 
       return (
@@ -55,11 +69,11 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
           ) : (
             <ChartTitle title={resource.crd.title} count={objects.length} onClick={navigate} />
           )}
-          <LoadErrors errors={errors}>{view === "chart" ? "Partly loaded" : "Failed to load"}</LoadErrors>
+          <LoadErrors errors={errors}>{failed ? "Failed to load" : "Partly loaded"}</LoadErrors>
         </div>
       );
     },
-    [getCrd, crdsFailed, extension],
+    [getCrd, crdsFailed, namespacesLoad, extension],
   );
 
   useEffect(() => {
@@ -82,6 +96,8 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
       watches.push(namespaceStore.subscribe());
 
       const namespaces = namespaceStore.items.map((ns) => ns.getName());
+      // Decided before the load, as the host decides it when the load starts.
+      setNamespacesLoad({ namespaces, loadsAll: getClusterContext().isLoadingAll(namespaces) });
 
       const stores = kinds.map((versions) => getAvailableResource(versions)?.store);
 
