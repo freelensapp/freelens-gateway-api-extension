@@ -3,7 +3,7 @@ import { observer } from "mobx-react";
 import { useCallback, useEffect, useState } from "react";
 import { GatewayApiEvents } from "../components/gateway-api-events";
 import { InfoPage } from "../components/info-page";
-import { LoadErrors } from "../components/load-errors";
+import { getLoadErrorMessage, LoadErrors } from "../components/load-errors";
 import { ChartTitle, PieChart } from "../components/pie-chart";
 import styles from "./overview.module.scss";
 import { getAvailableResource, getKindLoad, kinds, type Resource } from "./overview-kinds";
@@ -24,6 +24,13 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
   const [crds, setCrds] = useState<Renderer.K8sApi.CustomResourceDefinition[]>([]);
   const [loaded, setLoaded] = useState(false);
 
+  // A failed load of the CRDs or the namespaces leaves the store empty, as
+  // if the cluster had none; their `loadErrors` tell the two apart.
+  const crdErrors = Renderer.K8sApi.crdStore.loadErrors.map(getLoadErrorMessage);
+  const namespaceErrors = Renderer.K8sApi.namespaceStore.loadErrors.map(getLoadErrorMessage);
+  // Without the CRDs, a kind is shown when the host has a store for it.
+  const crdsFailed = crdErrors.length > 0;
+
   const getCrd = useCallback(
     (store: Renderer.K8sApi.KubeObjectStore) => {
       return crds.find((crd) => crd.spec.names.kind === store.api.kind && crd.spec.group === store.api.apiGroup);
@@ -36,7 +43,7 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
       const available = getAvailableResource(versions);
       if (!available) return null;
       const { resource, store } = available;
-      if (!getCrd(store)) return null;
+      if (!crdsFailed && !getCrd(store)) return null;
 
       const { objects, errors, view } = getKindLoad(store);
       const navigate = () => void extension.navigate(resource.crd.singular);
@@ -52,7 +59,7 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
         </div>
       );
     },
-    [getCrd, extension],
+    [getCrd, crdsFailed, extension],
   );
 
   useEffect(() => {
@@ -107,6 +114,8 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
       <div className={styles.overviewContent}>
         <header>
           <h5>Gateway API Overview</h5>
+          <LoadErrors errors={crdErrors}>Failed to load the custom resource definitions</LoadErrors>
+          <LoadErrors errors={namespaceErrors}>Failed to load the namespaces</LoadErrors>
           <NamespaceSelectFilter id="gateway-api-overview-namespace-select-filter-input" />
         </header>
 
