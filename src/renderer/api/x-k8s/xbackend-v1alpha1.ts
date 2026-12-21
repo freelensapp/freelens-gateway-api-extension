@@ -4,7 +4,6 @@ import {
   type BackendTLSPolicyValidation,
   formatSelector,
   type GatewayKubeObjectCRD,
-  hasTrueCondition,
   type ParentReference,
   type SecretObjectReference,
   type SessionPersistence,
@@ -87,11 +86,6 @@ export function getBackendAncestors(status: BackendStatus | undefined): BackendA
       ? entry
       : { controllerName: entry.controllerName, ancestorRef: entry.parentRef, conditions: entry.conditions },
   );
-}
-
-// Whether any ancestor has accepted the backend.
-export function isBackendAccepted(status: BackendStatus | undefined): boolean {
-  return getBackendAncestors(status).some((ancestor) => hasTrueCondition(ancestor.conditions, "Accepted"));
 }
 
 // Where the backend leads, by its type: the external hostname or the labels of

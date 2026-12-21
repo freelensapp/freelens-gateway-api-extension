@@ -1,20 +1,14 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
+import { getConditionStatus } from "../../api/k8s/statuses";
 import { TCPRoute } from "../../api/k8s/tcp-route-v1";
+import { ConditionBadge } from "../../components/condition-badge";
 import { namespaceCell } from "./shared";
 import styles from "./tcp-routes-page-v1.module.scss";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
-
-function isAccepted(item: TCPRoute): boolean {
-  return (
-    item.status?.parents?.some((parent) =>
-      parent.conditions.some((condition) => condition.type === "Accepted" && condition.status === "True"),
-    ) ?? false
-  );
-}
 
 export const TCPRoutesPage = observer(() => {
   const store = TCPRoute.getStore<TCPRoute>();
@@ -27,7 +21,7 @@ export const TCPRoutesPage = observer(() => {
       sortingCallbacks={{
         name: (item: TCPRoute) => item.getName(),
         namespace: (item: TCPRoute) => item.getNs() ?? "",
-        accepted: (item: TCPRoute) => String(isAccepted(item)),
+        accepted: (item: TCPRoute) => getConditionStatus(item, "Accepted"),
         age: (item: TCPRoute) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: TCPRoute) => item.getSearchFields()]}
@@ -41,7 +35,7 @@ export const TCPRoutesPage = observer(() => {
       renderTableContents={(item: TCPRoute) => [
         <WithTooltip>{item.getName()}</WithTooltip>,
         namespaceCell(item.getNs()),
-        <BadgeBoolean value={isAccepted(item)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

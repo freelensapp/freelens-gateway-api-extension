@@ -1,21 +1,15 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { Gateway, HTTPRoute } from "../../api/k8s";
+import { getConditionStatus } from "../../api/k8s/statuses";
+import { ConditionBadge } from "../../components/condition-badge";
 import { getHTTPRouteLinks, type HTTPRouteLink } from "./http-route-links";
 import styles from "./http-routes-page-v1.module.scss";
 import { namespaceCell } from "./shared";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
-
-function isAccepted(item: HTTPRoute): boolean {
-  return (
-    item.status?.parents?.some((parent) =>
-      parent.conditions.some((condition) => condition.type === "Accepted" && condition.status === "True"),
-    ) ?? false
-  );
-}
 
 // The host throws when the cluster does not serve the Gateway CRD. The routes
 // are listed without links then.
@@ -59,7 +53,7 @@ export const HTTPRoutesPage = observer(() => {
         name: (item: HTTPRoute) => item.getName(),
         namespace: (item: HTTPRoute) => item.getNs() ?? "",
         routes: (item: HTTPRoute) => getLinkTexts(item).join(","),
-        accepted: (item: HTTPRoute) => String(isAccepted(item)),
+        accepted: (item: HTTPRoute) => getConditionStatus(item, "Accepted"),
         age: (item: HTTPRoute) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: HTTPRoute) => item.getSearchFields(), getLinkTexts]}
@@ -75,7 +69,7 @@ export const HTTPRoutesPage = observer(() => {
         <WithTooltip>{item.getName()}</WithTooltip>,
         namespaceCell(item.getNs()),
         <WithTooltip>{renderLinks(getHTTPRouteLinks(item, gatewayStore?.items))}</WithTooltip>,
-        <BadgeBoolean value={isAccepted(item)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

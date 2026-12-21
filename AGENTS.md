@@ -144,8 +144,8 @@ src/
                                  #   several kinds share (TLS validation, session persistence, ancestors),
                                  #   and ReferenceLink
   renderer/details/x-k8s/        # Details panels of the experimental kinds
-  renderer/components/           # createAvailableVersionPage, the events list and its header,
-                                 #   and the warning of a failed load (LoadErrors)
+  renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
+                                 #   condition (ConditionBadge), and the warning of a failed load (LoadErrors)
   renderer/icons/                # SVG icons, imported with ?raw
   renderer/vars.scss             # SCSS variables
 test/freelens-extensions.ts      # Runtime stub of @freelensapp/extensions for Vitest
@@ -181,8 +181,7 @@ throws. So:
 - **Instance type**: `declare kind` and `declare apiVersion`, the literals of the static `kind` and `crd.apiVersions`,
   for the type check of the details registrations (below).
 - **Per-object logic**: a function that takes the object or its fields, such as
-  `hasTrueCondition(conditions, "Accepted")` from `api/k8s/types.ts` or `getStatusCategory(object)` from
-  `api/k8s/statuses.ts`.
+  `getConditionStatus(object, "Accepted")` or `getStatusCategory(object)` from `api/k8s/statuses.ts`.
 - **Fields**: read `object.spec` and `object.status` through the model's typed `Spec` and `Status` interfaces.
 - **Forbidden**: instance methods on the subclass; a fallback such as
   `typeof (object as any).someMethod === "function" ? ...`, which always takes the fallback; `as any`.
@@ -372,6 +371,17 @@ does not reject one that declares another prop as optional next to `params`; tha
     whole cluster view, so `engines.freelens` does not admit one (`^2.2.0`).
 - React keys derived from an object's content come from `Renderer.Util.createReactKey`. It serializes with
   `JSON.stringify`, so it throws for `undefined`, and the key depends on the order of the object's keys.
+- A condition of an object is shown with `ConditionBadge` from `src/renderer/components/condition-badge.tsx`, in the
+  lists and the panels, and a column sorts by `getConditionStatus` of `api/k8s/statuses.ts`, which the badge shows:
+  `True`, `False` or `Unknown`. A condition that is `Unknown` or missing is a neutral "Unknown", as nothing has reported
+  it yet; the host's `BadgeBoolean` alone would show it as a red "False" or as `-`. Of several parents or ancestors, one
+  that reports `True` makes it `True`, and otherwise one that reports `False` makes it `False`. The function reads the
+  same conditions as `getStatusCategory` of the Overview, so an object counted there as "Unknown" is never "False" in
+  its list. It does not read the reason: a `False` with a transient one, such as `Pending`, is "False" in the list and
+  "In Progress" on the Overview.
+- The badges stay in the panels, and their printer columns are hidden, rather than rendered with a `Render` of
+  `customResourceColumns`: the host takes the printer columns from the CRD, so a user who may not read the CRDs would
+  not see them.
 - A reference to another object is linked through `ReferenceLink` from
   `src/renderer/details/k8s/reference-link.tsx`, with its `group` and `kind`: backend, parent and policy target
   references, CA certificate references, parameters references, and secret object references too, which go through
@@ -769,7 +779,7 @@ to be served spies on `getStore` of that model class
 The stub's `Component.Icon` renders an element with the content of its
 tooltip, so that a test of `LoadErrors` finds the messages of its tooltip.
 
-The stub's items of a details panel (`DrawerItem`, `DrawerTitle`,
+The stub's items of a details panel (`DrawerItem`, `DrawerTitle`, `Badge`,
 `BadgeBoolean`, `LinkToObject`) render plain elements with their name and
 content, so that a test of a panel finds its texts
 (`src/renderer/details/k8s/gateway-details-v1.test.tsx`).

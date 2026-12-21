@@ -1,20 +1,16 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
+import { getConditionStatus } from "../../api/k8s/statuses";
 import { XMesh } from "../../api/x-k8s";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./xmeshes-page-v1alpha1.module.scss";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
 function getControllerName(item: XMesh): string {
   return item.spec.controllerName;
-}
-
-function isAccepted(item: XMesh): boolean {
-  return (item.status?.conditions ?? []).some(
-    (condition) => condition?.type === "Accepted" && condition?.status === "True",
-  );
 }
 
 export const XMeshesPage = observer(() => {
@@ -28,7 +24,7 @@ export const XMeshesPage = observer(() => {
       sortingCallbacks={{
         name: (item: XMesh) => item.getName(),
         controller: (item: XMesh) => getControllerName(item),
-        accepted: (item: XMesh) => String(isAccepted(item)),
+        accepted: (item: XMesh) => getConditionStatus(item, "Accepted"),
         age: (item: XMesh) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: XMesh) => item.getSearchFields()]}
@@ -42,7 +38,7 @@ export const XMeshesPage = observer(() => {
       renderTableContents={(item: XMesh) => [
         <WithTooltip>{item.getName()}</WithTooltip>,
         <WithTooltip>{getControllerName(item)}</WithTooltip>,
-        <BadgeBoolean value={isAccepted(item)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

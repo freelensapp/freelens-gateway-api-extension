@@ -58,8 +58,13 @@ function DrawerTitle({ children }: { children?: ReactNode }) {
   return createElement("h2", null, children);
 }
 
-function BadgeBoolean({ value }: { value: boolean }) {
-  return createElement("span", null, String(value));
+function Badge({ label }: { label?: ReactNode }) {
+  return createElement("span", null, label);
+}
+
+// With the texts of the host, which shows a value that is not set as a dash.
+function BadgeBoolean({ value }: { value?: boolean }) {
+  return createElement(Badge, { label: value === undefined ? "-" : value ? "True" : "False" });
 }
 
 function LinkToObject({ objectRef }: { objectRef?: { name?: string } }) {
@@ -113,6 +118,7 @@ function StatusCard(props: StatusCardProps) {
 
 export const Renderer = {
   Component: {
+    Badge,
     BadgeBoolean,
     DrawerItem,
     DrawerTitle,

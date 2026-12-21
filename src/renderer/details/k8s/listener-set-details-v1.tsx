@@ -1,6 +1,7 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { ListenerSet } from "../../api/k8s";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
 import { ReferenceLink } from "./reference-link";
 import { gatewayApiGroup } from "./references";
@@ -8,21 +9,9 @@ import { gatewayApiGroup } from "./references";
 import type { ListenerEntryStatus } from "../../api/k8s/listenerset-v1";
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerItemLabels, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerItemLabels, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
   Util: { createReactKey },
 } = Renderer;
-
-function isAccepted(object: ListenerSet): boolean {
-  return (object.status?.conditions ?? []).some(
-    (condition) => condition.type === "Accepted" && condition.status === "True",
-  );
-}
-
-function isProgrammed(object: ListenerSet): boolean {
-  return (object.status?.conditions ?? []).some(
-    (condition) => condition.type === "Programmed" && condition.status === "True",
-  );
-}
 
 function formatCondition(condition: { type?: string; status?: string }): string {
   return `${condition.type ?? "Unknown"}: ${condition.status ?? "Unknown"}`;
@@ -54,10 +43,10 @@ export const ListenerSetDetails = observer((props: Renderer.Component.KubeObject
   return (
     <div className={styles.details}>
       <DrawerItem name="Accepted">
-        <BadgeBoolean value={isAccepted(object)} />
+        <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
       <DrawerItem name="Programmed">
-        <BadgeBoolean value={isProgrammed(object)} />
+        <ConditionBadge object={object} type="Programmed" />
       </DrawerItem>
 
       <DrawerTitle>Parent Reference</DrawerTitle>

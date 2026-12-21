@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getStatusCategory } from "./statuses";
+import { getConditionStatus, getStatusCategory } from "./statuses";
 
 describe("getStatusCategory", () => {
   test("returns Unknown when there is no status", () => {
@@ -194,5 +194,84 @@ describe("getStatusCategory", () => {
     expect(getStatusCategory({ status: { ancestors: [{ ancestorRef: { name: "gw" }, conditions: [] }] } })).toBe(
       "Unknown",
     );
+  });
+});
+
+describe("getConditionStatus", () => {
+  const accepted = (status: string, reason?: string) => ({ type: "Accepted", status, reason });
+  const programmed = (status: string) => ({ type: "Programmed", status });
+
+  test.each(["True", "False", "Unknown"] as const)("returns %s for a condition with that status", (status) => {
+    expect(getConditionStatus({ status: { conditions: [accepted(status)] } }, "Accepted")).toBe(status);
+  });
+
+  test("returns Unknown for a condition that is missing", () => {
+    expect(getConditionStatus({}, "Accepted")).toBe("Unknown");
+    expect(getConditionStatus({ status: {} }, "Accepted")).toBe("Unknown");
+    expect(getConditionStatus({ status: { conditions: [] } }, "Accepted")).toBe("Unknown");
+    expect(getConditionStatus({ status: { conditions: [programmed("False")] } }, "Accepted")).toBe("Unknown");
+  });
+
+  test("reads the condition of the requested type among several", () => {
+    const status = { conditions: [accepted("False"), programmed("True")] };
+
+    expect(getConditionStatus({ status }, "Accepted")).toBe("False");
+    expect(getConditionStatus({ status }, "Programmed")).toBe("True");
+  });
+
+  // Routes have one set of conditions per parent, policies one per ancestor.
+  describe.each(["parents", "ancestors"])("with several %s", (entries) => {
+    const statusOf = (...conditions: { type: string; status: string }[][]) =>
+      getConditionStatus({ status: { [entries]: conditions.map((conditions) => ({ conditions })) } }, "Accepted");
+
+    test("returns True when any of them reports True", () => {
+      expect(statusOf([accepted("False")], [accepted("Unknown")], [accepted("True")])).toBe("True");
+    });
+
+    test("returns False when none reports True and any reports False", () => {
+      expect(statusOf([accepted("Unknown")], [accepted("False")])).toBe("False");
+      expect(statusOf([], [accepted("False")])).toBe("False");
+    });
+
+    test("returns Unknown when none reports True or False", () => {
+      expect(statusOf([accepted("Unknown")], [])).toBe("Unknown");
+      expect(statusOf([programmed("False")])).toBe("Unknown");
+      expect(statusOf()).toBe("Unknown");
+    });
+  });
+
+  // Every pair of conditions, on two parents, of the statuses and the kinds of
+  // reasons that `getStatusCategory` tells apart. "" stands for a status that
+  // the API does not have.
+  const conditions = ["Accepted", "ResolvedRefs"].flatMap((type) =>
+    ["True", "False", "Unknown", ""].flatMap((status) =>
+      ["Invalid", "Pending"].map((reason) => ({ type, status, reason })),
+    ),
+  );
+  const objects = [undefined, ...conditions].flatMap((first) =>
+    [undefined, ...conditions].map((second) => ({
+      status: { parents: [first, second].map((condition) => ({ conditions: condition ? [condition] : [] })) },
+    })),
+  );
+
+  test("is never False for an object that the Overview counts as Unknown", () => {
+    const unknown = objects.filter((object) => getStatusCategory(object) === "Unknown");
+
+    expect(unknown.length).toBeGreaterThan(0);
+    expect(unknown.filter((object) => getConditionStatus(object, "Accepted") === "False")).toEqual([]);
+  });
+
+  test("is False for an object that the Overview counts as InProgress only with a transient reason", () => {
+    const differing = objects.filter(
+      (object) => getStatusCategory(object) === "InProgress" && getConditionStatus(object, "Accepted") === "False",
+    );
+    const reasons = differing.flatMap(({ status }) =>
+      status.parents
+        .flatMap((parent) => parent.conditions)
+        .filter(({ type, status }) => type === "Accepted" && status === "False")
+        .map(({ reason }) => reason),
+    );
+
+    expect([...new Set(reasons)]).toEqual(["Pending"]);
   });
 });

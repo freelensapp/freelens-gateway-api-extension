@@ -1,14 +1,14 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
-import { isPolicyAccepted } from "../../api/k8s/types";
 import { XBackendTrafficPolicy } from "../../api/x-k8s";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "../k8s/common.module.scss";
 import { PolicyAncestors } from "../k8s/policy-ancestors";
 import { ReferenceLink } from "../k8s/reference-link";
 import { SessionPersistenceDetails } from "../k8s/session-persistence";
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerTitle, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerTitle, Table, TableCell, TableHead, TableRow },
   Util: { createReactKey },
 } = Renderer;
 
@@ -22,7 +22,7 @@ export const XBackendTrafficPolicyDetails = observer(
     return (
       <div className={styles.details}>
         <DrawerItem name="Accepted">
-          <BadgeBoolean value={isPolicyAccepted(object.status)} />
+          <ConditionBadge object={object} type="Accepted" />
         </DrawerItem>
 
         <DrawerTitle>Target Refs</DrawerTitle>

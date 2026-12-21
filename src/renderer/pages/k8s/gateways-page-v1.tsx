@@ -1,11 +1,13 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { Gateway } from "../../api/k8s";
+import { getConditionStatus } from "../../api/k8s/statuses";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./gateway-page-v1.module.scss";
 import { namespaceCell } from "./shared";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
 function getClassName(item: Gateway): string {
@@ -22,13 +24,6 @@ function getAddresses(item: Gateway): string[] {
   return (item.spec?.addresses?.map((address) => address.value).filter(Boolean) as string[]) ?? [];
 }
 
-function isProgrammed(item: Gateway): boolean {
-  return (
-    item.status?.conditions?.some((condition) => condition?.type === "Programmed" && condition?.status === "True") ??
-    false
-  );
-}
-
 export const GatewaysPage = observer(() => {
   const store = Gateway.getStore<Gateway>();
 
@@ -42,7 +37,7 @@ export const GatewaysPage = observer(() => {
         namespace: (item: Gateway) => item.getNs() ?? "",
         class: (item: Gateway) => getClassName(item),
         addresses: (item: Gateway) => getAddresses(item).join(","),
-        programmed: (item: Gateway) => String(isProgrammed(item)),
+        programmed: (item: Gateway) => getConditionStatus(item, "Programmed"),
         age: (item: Gateway) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: Gateway) => item.getSearchFields()]}
@@ -60,7 +55,7 @@ export const GatewaysPage = observer(() => {
         namespaceCell(item.getNs()),
         <WithTooltip>{getClassName(item)}</WithTooltip>,
         <WithTooltip>{getAddresses(item).join(", ") || "-"}</WithTooltip>,
-        <BadgeBoolean value={isProgrammed(item)} />,
+        <ConditionBadge object={item} type="Programmed" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

@@ -1,12 +1,13 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { BackendTLSPolicy } from "../../api/k8s";
-import { isPolicyAccepted } from "../../api/k8s/types";
+import { getConditionStatus } from "../../api/k8s/statuses";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./backend-tls-policies-page-v1.module.scss";
 import { namespaceCell } from "./shared";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
 export const BackendTLSPoliciesPage = observer(() => {
@@ -20,7 +21,7 @@ export const BackendTLSPoliciesPage = observer(() => {
       sortingCallbacks={{
         name: (item: BackendTLSPolicy) => item.getName(),
         namespace: (item: BackendTLSPolicy) => item.getNs() ?? "",
-        accepted: (item: BackendTLSPolicy) => String(isPolicyAccepted(item.status)),
+        accepted: (item: BackendTLSPolicy) => getConditionStatus(item, "Accepted"),
         age: (item: BackendTLSPolicy) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: BackendTLSPolicy) => item.getSearchFields()]}
@@ -34,7 +35,7 @@ export const BackendTLSPoliciesPage = observer(() => {
       renderTableContents={(item: BackendTLSPolicy) => [
         <WithTooltip>{item.getName()}</WithTooltip>,
         namespaceCell(item.getNs()),
-        <BadgeBoolean value={isPolicyAccepted(item.status)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

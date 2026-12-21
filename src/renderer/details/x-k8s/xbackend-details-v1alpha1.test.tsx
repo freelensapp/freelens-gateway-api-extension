@@ -42,7 +42,7 @@ describe("XBackendDetails", () => {
     );
 
     expect(items).toMatchObject({
-      Accepted: "true",
+      Accepted: "True",
       "Endpoint Selector": "app=web, tier=backend",
       Port: "50051",
       Protocol: "GRPC",
@@ -60,7 +60,7 @@ describe("XBackendDetails", () => {
     );
 
     expect(items).toMatchObject({
-      Accepted: "false",
+      Accepted: "Unknown",
       Hostname: "example.com",
       Port: "443 (https)",
       Ancestor: "gateway",

@@ -2,20 +2,15 @@ import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { HTTPRoute } from "../../api/k8s";
 import { formatValueMatch } from "../../api/k8s/types";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
 import { ReferenceLink } from "./reference-link";
 import { gatewayApiGroup } from "./references";
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
   Util: { createReactKey },
 } = Renderer;
-
-function isAccepted(object: HTTPRoute): boolean {
-  return (object.status?.parents ?? []).some((parent) =>
-    parent.conditions.some((condition) => condition?.type === "Accepted" && condition?.status === "True"),
-  );
-}
 
 export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDetailsProps<HTTPRoute>) => {
   const { object } = props;
@@ -23,12 +18,11 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
 
   const parentRefs = object.spec?.parentRefs ?? [];
   const rules = object.spec?.rules ?? [];
-  const accepted = isAccepted(object);
 
   return (
     <div className={styles.details}>
       <DrawerItem name="Accepted">
-        <BadgeBoolean value={accepted} />
+        <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
 
       <DrawerTitle>Parent References</DrawerTitle>
