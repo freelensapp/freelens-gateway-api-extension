@@ -26,6 +26,9 @@ export const GatewayClassDetails = observer((props: Renderer.Component.KubeObjec
       <DrawerItem name="Accepted">
         <BadgeBoolean value={isAccepted(object)} />
       </DrawerItem>
+      <DrawerItem name="Description" hidden={!object.spec.description}>
+        {object.spec.description}
+      </DrawerItem>
       {object.spec.parametersRef && (
         <div>
           <DrawerTitle>Parameters Reference</DrawerTitle>
