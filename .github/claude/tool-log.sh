@@ -55,6 +55,12 @@ esac
 # The runner takes "##[" for a command anywhere in a line.
 text=${text//"##["/"## ["}
 
+# The markers and the descriptions are gray. An escape character of the text
+# itself would change the colors of the log.
+gray=$'\e[90m'
+reset=$'\e[0m'
+text=$(sed -E -e "s/^#.*/${gray}&${reset}/" -e "s/^([\$>:]) /${gray}\\1${reset} /" <<<"${text//$'\e'/}")
+
 # The nearest ancestor that is the script of a step of the runner, or the
 # entry point of the action, which that script replaces with exec. On a runner
 # without /proc nothing matches, and nothing is printed.
