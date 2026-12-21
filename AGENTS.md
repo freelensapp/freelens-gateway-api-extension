@@ -134,6 +134,7 @@ src/
   renderer/pages/overview.tsx    # Overview page: a pie chart per kind and the events
   renderer/pages/overview-kinds.ts # The Overview's kinds, the choice of one version per kind, and what a
                                  #   kind's load shows (getKindLoad)
+  renderer/pages/overview-load.ts # Loads the Overview's kinds with the selected namespaces (loadSelected)
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the TLS
@@ -259,10 +260,18 @@ the user may not read, fails the whole load: the host resets its store of the ki
 logs `[KubeObjectStore] loadAll failed`. With `onLoadFailure` the store loads every list it can. Either way
 `store.loadErrors` (observable, from Freelens 2.2) holds the errors of the last load, one per failed list, and is what
 tells a failed load from an empty kind; `getLoadErrorMessage` gives their text with their causes, as the host's list
-layout shows it. The Overview loads its kinds with `onLoadFailure`; the list layout of its compact events list loads the
-event store, with the selected namespaces, and its header labels the warning by the same rule as the kinds. and `getKindLoad` decides, from `contextItems`
-and `loadErrors`, whether a kind shows its chart, its chart with a warning, the warning alone (no object read), or
-nothing. The warning says "Failed to load" only when every list of the load failed, as many errors as lists
+layout shows it.
+
+The Overview loads its kinds with `onLoadFailure` and the selected namespaces (`contextNamespaces` of the cluster
+context), and again when the selection changes, as the host's list layout does: `loadSelected` in
+`src/renderer/pages/overview-load.ts`. Loaded with every namespace of `namespaceStore` instead, a namespaced kind is
+listed cluster-wide, and fails in whole for a user who may read only some namespaces, whatever they selected. The
+extension API of 2.2 has no `subscribeStores` of the host, which does the same for the list layout. A cluster-scoped
+kind is loaded once. The list layout of the compact events list loads the event store in the same way, so the Overview
+does not load it, and the header of the list labels its warning by the same rule as the kinds.
+
+`getKindLoad` decides, from `contextItems` and `loadErrors`, whether a kind shows its chart, its chart with a warning,
+the warning alone (no object read), or nothing. The warning says "Failed to load" only when every list of the load failed, as many errors as lists
 (`getListCount`, `hasEveryListFailed` in `src/renderer/components/load-lists.ts`), and "Partly loaded" otherwise,
 also when no object was read because the lists that were read were empty. The stores that `getStore()` returns, and
 the host's own, do not have the `context` their type declares; `getClusterContext` reads it from a store of the
@@ -397,6 +406,11 @@ mechanism; this is the list to check a change against.
   runs; a failed load resolves, and only `store.loadErrors` tells it from an
   empty kind. Load with `onLoadFailure`, or one namespace the user may not
   read fails the whole load ("CRD KubeObject Pattern").
+- **A namespaced kind is loaded with the selected namespaces.** The host
+  lists it cluster-wide when the load covers every namespace, which is
+  forbidden to a user who may read only some. It works for a cluster
+  administrator, so only a restricted user shows it. Load through
+  `loadSelected`, which follows the selection ("CRD KubeObject Pattern").
 - **A cluster page gets the extension from its registration.** The host passes
   `params` only. The type check rejects a page that requires another prop, but
   not one that declares it optional ("CRD KubeObject Pattern").
