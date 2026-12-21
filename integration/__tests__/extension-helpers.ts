@@ -457,8 +457,7 @@ async function navigate(window: Page, url: string) {
  * not intercept pointer events on the elements behind it.
  */
 async function dismissNotifications(window: Page) {
-  const notificationCloseSelector =
-    'i[data-testid*="close-notification-for-notification_"], div[class*="close-button-module__closeButton--"][aria-label="Close"]';
+  const notificationCloseSelector = '.Notifications [data-testid^="close-notification-for-"]';
 
   for (let attempt = 0; attempt < 10; attempt++) {
     const closeButtons = await window.$$(notificationCloseSelector);
@@ -471,6 +470,10 @@ async function dismissNotifications(window: Page) {
 
     await window.waitForTimeout(200);
   }
+}
+
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /**
@@ -501,7 +504,14 @@ async function installedEntry(window: Page): Promise<InstalledEntry> {
   // card of the extension matches nothing until it is installed.
   await cards.or(none).first().waitFor(viewTimeout);
 
-  const entry = cards.getByTestId("installed-extension-card").filter({ hasText: extensionName });
+  // The title of a card is the package name, or the name of the extension's
+  // entry in the marketplace ("Gateway API"), with the package name in its
+  // `title` attribute only.
+  const packageTitle = window
+    .locator("h3")
+    .filter({ hasText: new RegExp(`^${escapeRegExp(extensionName)}$`) })
+    .or(window.getByTitle(extensionName, { exact: true }));
+  const entry = cards.getByTestId("installed-extension-card").filter({ has: packageTitle });
 
   return {
     entry,
@@ -546,6 +556,10 @@ export async function installExtension({ window }: AppSession, { reinstall = fal
 
     await uninstallExtension(window, installed);
   }
+
+  // A notification left by the uninstall or by a rebuild can cover the
+  // Install button.
+  await dismissNotifications(window);
 
   console.log(`install ${extensionDir}`);
   await window.getByPlaceholder("Name, URL, or path to a package or directory").fill(extensionDir);
