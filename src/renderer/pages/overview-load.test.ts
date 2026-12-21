@@ -40,13 +40,15 @@ type Context = ReturnType<typeof createContext>["context"];
 // A store that loads as `KubeObjectStore` of the host does: one list for a
 // cluster-scoped kind or for every namespace, one per namespace otherwise,
 // with an error in `loadErrors` for each that fails. A list answers when the
-// test lets it, through `answer`.
+// test lets it, through `answer`. As in the host, `stopWatching` aborts the
+// controller given to `subscribe`, and a stopped store starts no new watch.
 class FakeStore implements LoadableStore {
   readonly loads: { namespaces: string[]; signal: AbortSignal }[] = [];
   readonly watches: AbortSignal[] = [];
   loadErrors: Error[] = [];
   private items: FakeObject[] = [];
   private pending: (() => void)[] = [];
+  private readonly watchingController = new AbortController();
 
   constructor(
     readonly api: { isNamespaced: boolean },
@@ -85,8 +87,15 @@ class FakeStore implements LoadableStore {
 
   subscribe({ abortController }: Renderer.K8sApi.KubeObjectStoreSubscribeParams) {
     if (!abortController) throw new Error("A watch without a controller outlives the selection");
+    if (abortController.signal.aborted || this.watchingController.signal.aborted) return () => {};
+    this.watchingController.signal.addEventListener("abort", () => abortController.abort(), { once: true });
     this.watches.push(abortController.signal);
     return () => abortController.abort();
+  }
+
+  // What the host calls when the CRD of the kind is gone.
+  stopWatching() {
+    this.watchingController.abort();
   }
 
   async answer() {
@@ -214,6 +223,42 @@ describe("loadSelected", () => {
     expect(loading.loads.map(({ signal }) => signal.aborted)).toEqual([true]);
     expect(loading.watches).toHaveLength(0);
     expect(loaded.loads).toHaveLength(1);
+  });
+
+  it("keeps the loads and the watches of the other kinds when the host stops the store of one", async () => {
+    const { context, select } = createContext(["one"]);
+    const createStore = () => new FakeStore({ isNamespaced: true }, context, []);
+    const [stopped, watching, loading] = [createStore(), createStore(), createStore()];
+    const dispose = loadSelected([stopped, watching, loading], context);
+    await stopped.answer();
+    await watching.answer();
+
+    stopped.stopWatching();
+
+    expect(stopped.activeWatches).toBe(0);
+    expect(watching.activeWatches).toBe(1);
+    expect(loading.loads.map(({ signal }) => signal.aborted)).toEqual([false]);
+
+    await loading.answer();
+
+    expect(loading.activeWatches).toBe(1);
+
+    select(["two"]);
+
+    for (const store of [watching, loading]) {
+      expect(store.activeWatches).toBe(0);
+      expect(store.loads.map(({ namespaces }) => namespaces)).toEqual([["one"], ["two"]]);
+      expect(store.loads.map(({ signal }) => signal.aborted)).toEqual([true, false]);
+
+      await store.answer();
+
+      expect(store.activeWatches).toBe(1);
+    }
+
+    dispose();
+
+    expect(watching.activeWatches).toBe(0);
+    expect(loading.activeWatches).toBe(0);
   });
 
   it("loads with controllers of its own when it runs again, as React.StrictMode runs an effect", async () => {

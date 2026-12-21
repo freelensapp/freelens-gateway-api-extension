@@ -27,7 +27,13 @@ async function loadAndWatch(store: LoadableStore, namespaces: string[], abortCon
   await store.loadAll({ namespaces, reqInit: { signal }, onLoadFailure: ignoreLoadFailure });
 
   // An aborted load resolves too.
-  if (!signal.aborted) store.subscribe({ onLoadFailure: ignoreLoadFailure, abortController });
+  if (signal.aborted) return;
+
+  // A controller of the watch's own: the host aborts it when this store alone
+  // stops watching, because its CRD is gone, and the other kinds must go on.
+  const watchController = new AbortController();
+  signal.addEventListener("abort", () => watchController.abort(), { once: true });
+  store.subscribe({ onLoadFailure: ignoreLoadFailure, abortController: watchController });
 }
 
 /**
@@ -41,7 +47,7 @@ async function loadAndWatch(store: LoadableStore, namespaces: string[], abortCon
  * The stores load side by side, so that a new selection clears the
  * `loadErrors` of all of them at once, and none keeps those of the previous one.
  *
- * Every controller is created here, so an effect that runs again gets new ones.
+ * Each call creates controllers of its own, so an effect that runs again gets new ones.
  * Returns the function that aborts the loads and ends the watches.
  */
 export function loadSelected(stores: readonly LoadableStore[], context: NamespaceSelection): () => void {
