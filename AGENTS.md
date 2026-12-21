@@ -13,7 +13,7 @@ patterns of the template, freelensapp/freelens-example-extension; a build, type-
 specific to the Gateway API follows it.
 
 - **Language**: TypeScript 7.x
-- **Runtime**: Freelens >= 2.0.0 (extension API v2)
+- **Runtime**: Freelens >= 2.2.0 (extension API v2)
 - **Toolchain**: Node.js 24.x, pnpm 12.x, yq 4.x and cosign 3.x (`mise.toml`
   with `mise.lock`; Node also in `.nvmrc`)
 - **Package manager**: pnpm 12.x (`packageManager`)
@@ -138,7 +138,7 @@ src/
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the TLS
                                  #   validation that BackendTLSPolicy and XBackend share, and ReferenceLink
   renderer/details/x-k8s/        # Details panels of the experimental kinds
-  renderer/components/           # createAvailableVersionPage, withErrorPage, the pie chart, the events list
+  renderer/components/           # createAvailableVersionPage, the pie chart, the events list and its header
   renderer/icons/                # SVG icons, imported with ?raw
   renderer/vars.scss             # SCSS variables
 test/freelens-extensions.ts      # Runtime stub of @freelensapp/extensions for Vitest
@@ -264,9 +264,9 @@ listed there. The host rejects an entry it cannot read (no `kind`, no `crd` with
 the resource stays in the tree (contract C6 of Freelens's `docs/extensions/api.md`). The field is read once, when the
 extension is registered.
 
-The host renders a cluster page with `params` as its only prop. A page that needs the extension instance, as every
-page here does (the list pages for their error page, the Overview for its links), is created once at module level and
-registered as `Page: () => <Page extension={this} />`. Creating it inside the `clusterPages` initializer with `this`
+The host renders a cluster page with `params` as its only prop. A page that needs the extension instance, as the
+Overview does for its links and the pages of `createAvailableVersionPage` do for their props, is created once at module
+level and registered as `Page: () => <Page extension={this} />`. Creating it inside the `clusterPages` initializer with `this`
 as an argument makes TypeScript infer the field circularly (TS7022). `PageComponents.Page` is typed with the props
 the host passes, `Common.Types.PageComponentProps`, so the type check rejects a page that requires another prop. It
 does not reject one that declares another prop as optional next to `params`; that prop is `undefined`.
@@ -275,9 +275,18 @@ does not reject one that declares another prop as optional next to `params`; tha
 
 - Components that read observables are wrapped in `observer` from `mobx-react`. The build resolves `mobx-react` to the
   host's instance (see "Modules provided by the host"), so the components react to the host's stores.
-- The list pages render through `withErrorPage(props, () => ...)` from `src/renderer/components/error-page.tsx`. It
-  catches what the render throws, logs it with `extension.name` and renders the error instead, so its props need
-  `extension`.
+- The host renders every component the extension registers inside an error boundary of its own, from Freelens 2.2 on
+  (contract C6 of `api.md`), so the extension wraps none and has no boundary of its own. An error a component throws
+  while React renders it, in a lifecycle method or in an effect, replaces that component alone, and the host's UI
+  around it stays: the host's error view, the one of `Renderer.Component.ErrorBoundary`, takes the place of a page or
+  a panel. The host logs the error with the extension's name, the field and the component stack. A details panel that
+  failed renders again when the host passes a new `object`, any other component when the host mounts it again.
+  - The boundary also catches what a callback such as `renderTableContents`, `getItems` or `customizeHeader` of
+    `KubeObjectListLayout` throws: the host calls it while it renders a component inside the extension's page.
+  - An error in an event handler or in asynchronous code does not reach a boundary and stays the extension's to
+    handle.
+  - On a release before 2.2 the same error replaces the host's nearest boundary, often the whole root window or the
+    whole cluster view, so `engines.freelens` does not admit one (`^2.2.0`).
 - React keys derived from an object's content come from `Renderer.Util.createReactKey`. It serializes with
   `JSON.stringify`, so it throws for `undefined`, and the key depends on the order of the object's keys.
 - A reference to another object is linked through `ReferenceLink` from
@@ -633,9 +642,10 @@ its automatic cleanup only when `afterEach` is a global.
 
 The default environment is `node`. A test that renders a component starts with
 `// @vitest-environment jsdom` and uses React Testing Library
-(`src/renderer/components/error-page.test.tsx`). Vitest does not compile the
-stylesheets; a CSS module import gives hashed class names
-(`_errorPage_f24b79`), so tests find elements by text or role, not by class.
+(`src/renderer/components/available-version.test.tsx`). Vitest does not
+compile the stylesheets; a CSS module import gives hashed class names
+(`_unavailablePage_1a2b3c`), so tests find elements by text or role, not by
+class.
 
 `@freelensapp/extensions` is stubbed because the real package cannot run in a
 test: it is a shim that reads `Common`, `Main` and `Renderer` off
@@ -785,7 +795,7 @@ Extension in Freelens Dev"), so they need no package of Freelens and no file of
 its checkout; Freelens dev is the only dependency, and it is not in
 `package.json`. `playwright` is a devDependency at the version of Freelens's
 catalog. The workflow builds the extension, checks out Freelens at each release
-tag of its matrix (`v2.0.0`), starts `pnpm dev` there in the background under
+tag of its matrix (`v2.2.0`), starts `pnpm dev` there in the background under
 `xvfb-run`, with its output in a file and a fresh profile in
 `FREELENS_INTEGRATION_TESTING_DIR`, waits until the CDP endpoint answers, and
 runs `pnpm test:integration` here. The job `integration tests` waits for every
@@ -807,7 +817,8 @@ either process:
   The Overview shows a chart with one object for every kind but
   ReferenceGrant, which has no status; every list page shows a row for the
   object, and its details show a text that only the extension's panel of the
-  kind renders, no error page of the error boundary, and the newest version.
+  kind renders, no error view of the host's error boundary, and the newest
+  version.
 - `gateway-api-fallback.tests.ts` applies the experimental channel of v1.4.1,
   which serves TCPRoute and UDPRoute only in `v1alpha2` and ReferenceGrant only
   in `v1beta1`, and has no TLSRoute `v1`, no ListenerSet `v1`, no XBackend and
@@ -922,8 +933,9 @@ The code the sessions share is in `integration/__tests__/extension-helpers.ts`:
 connecting to the app with the error collector, installing the extension,
 connecting and disconnecting the kind cluster, kubectl, the setup and teardown
 of the CRDs, the views of every kind and the selectors. Its name does not
-match `*.tests.ts`, so Vitest does not collect it. `integration/tsconfig.json`
-compiles the directory with Node and the DOM, because the callbacks of
+match `*.tests.ts`, so Vitest does not collect it. The Extensions page lists
+the installed extensions as cards, and the helpers take the extension's card
+by its test ids. `integration/tsconfig.json` compiles the directory with Node and the DOM, because the callbacks of
 `page.evaluate` run in the page, and with the types of
 `@freelensapp/extensions`, which declare `globalThis.FreelensExtensionApi`
 for them.
@@ -1074,8 +1086,8 @@ syncs of the dev profile" in Freelens's `DEVELOPMENT.md`).
    `dist/`.
 2. On the Extensions page, enter the checkout's directory and press
    "Install". Freelens then asks whether to load the extension in place;
-   confirm that too. The table lists the extension as "in place, unverified"
-   and enabled.
+   confirm that too. The card of the extension shows it as enabled, with
+   the directory as its source in the collapsed details.
 3. A rebuild, by `pnpm build` or by `pnpm dev` of the extension, reloads it
    once in the root frame and once in each cluster frame.
 

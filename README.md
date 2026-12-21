@@ -40,7 +40,7 @@ standard and experimental resources of the `gateway.networking.k8s.io` and
 
 ## Requirements
 
-- Freelens >= 2.0.0
+- Freelens >= 2.2.0
 - Kubernetes >= 1.26
 - Gateway API CRDs installed in the cluster (see the [Gateway API installation guide](https://gateway-api.sigs.k8s.io/guides/))
 

@@ -9,7 +9,7 @@ export default defineConfig({
     // the build; Oxc passes them through and Node cannot run them.
     standardDecorators(),
     // Transforms JSX/TSX the same way the build does, so component tests
-    // (e.g. `error-page.test.tsx`) render correctly.
+    // (e.g. `available-version.test.tsx`) render correctly.
     react(),
   ],
   test: {
