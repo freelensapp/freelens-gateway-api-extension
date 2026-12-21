@@ -4,6 +4,7 @@ import { isPolicyAccepted } from "../../api/k8s/types";
 import { XBackendTrafficPolicy } from "../../api/x-k8s";
 import { PolicyAncestors } from "../k8s/policy-ancestors";
 import { ReferenceLink } from "../k8s/reference-link";
+import { SessionPersistenceDetails } from "../k8s/session-persistence";
 import styles from "./common.module.scss";
 
 const {
@@ -74,23 +75,7 @@ export const XBackendTrafficPolicyDetails = observer(
           </>
         )}
 
-        {sessionPersistence && (
-          <>
-            <DrawerTitle>Session Persistence</DrawerTitle>
-            <DrawerItem name="Session Name" hidden={!sessionPersistence.sessionName}>
-              {sessionPersistence.sessionName ?? "-"}
-            </DrawerItem>
-            <DrawerItem name="Type">{sessionPersistence.type ?? "Cookie"}</DrawerItem>
-            <DrawerItem name="Absolute Timeout" hidden={!sessionPersistence.absoluteTimeout}>
-              {sessionPersistence.absoluteTimeout ?? "-"}
-            </DrawerItem>
-            {sessionPersistence.cookieConfig && (
-              <DrawerItem name="Cookie Lifetime Type">
-                {sessionPersistence.cookieConfig.lifetimeType ?? "Session"}
-              </DrawerItem>
-            )}
-          </>
-        )}
+        {sessionPersistence && <SessionPersistenceDetails sessionPersistence={sessionPersistence} />}
 
         <PolicyAncestors object={object} ancestors={object.status?.ancestors ?? []} />
       </div>

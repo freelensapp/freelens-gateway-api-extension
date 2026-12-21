@@ -8,3 +8,7 @@ spec:
     - group: ""
       kind: Service
       name: integration-tests-object
+  sessionPersistence:
+    type: Header
+    header:
+      name: X-Integration-Tests-Session

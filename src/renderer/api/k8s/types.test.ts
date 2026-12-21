@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { formatCondition, formatValueMatch, hasTrueCondition, isPolicyAccepted } from "./types";
+import {
+  formatCondition,
+  formatValueMatch,
+  getSessionCookie,
+  getSessionName,
+  getSessionPersistenceType,
+  hasTrueCondition,
+  isPolicyAccepted,
+} from "./types";
 
 describe("formatCondition", () => {
   test("shows the type and the status", () => {
@@ -82,5 +90,38 @@ describe("isPolicyAccepted", () => {
   test("returns false without ancestors or status", () => {
     expect(isPolicyAccepted({ ancestors: [] })).toBe(false);
     expect(isPolicyAccepted(undefined)).toBe(false);
+  });
+});
+
+describe("the session persistence", () => {
+  const cookie = { name: "session", path: "/app", lifetimeType: "Permanent" } as const;
+  const cookieConfig = { lifetimeType: "Permanent" } as const;
+
+  test("has the cookie of v1.7, with its name", () => {
+    expect(getSessionCookie({ type: "Cookie", cookie })).toEqual(cookie);
+    expect(getSessionName({ type: "Cookie", cookie })).toBe("session");
+    expect(getSessionName({ type: "Cookie", cookie: {} })).toBeUndefined();
+  });
+
+  test("has the header name of v1.7", () => {
+    expect(getSessionCookie({ type: "Header", header: { name: "X-Session" } })).toBeUndefined();
+    expect(getSessionName({ type: "Header", header: { name: "X-Session" } })).toBe("X-Session");
+  });
+
+  test("has the cookie and the session name of v1.6, which are set apart", () => {
+    expect(getSessionCookie({ cookieConfig })).toEqual(cookieConfig);
+    expect(getSessionName({ cookieConfig })).toBeUndefined();
+    expect(getSessionCookie({ sessionName: "session" })).toBeUndefined();
+    expect(getSessionName({ sessionName: "session" })).toBe("session");
+  });
+
+  test("has no cookie and no name when none is set", () => {
+    expect(getSessionCookie({})).toBeUndefined();
+    expect(getSessionName({})).toBeUndefined();
+  });
+
+  test("is of the type Cookie unless it says otherwise", () => {
+    expect(getSessionPersistenceType({})).toBe("Cookie");
+    expect(getSessionPersistenceType({ type: "Header" })).toBe("Header");
   });
 });

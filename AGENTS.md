@@ -140,8 +140,9 @@ src/
                                  #   their grid
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
-  renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the TLS
-                                 #   validation that BackendTLSPolicy and XBackend share, and ReferenceLink
+  renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
+                                 #   several kinds share (TLS validation, session persistence, ancestors),
+                                 #   and ReferenceLink
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header,
                                  #   and the warning of a failed load (LoadErrors)
@@ -251,9 +252,9 @@ the CRDs of either, so one model class reads both shapes:
 - **Types**: they hold the fields of both releases, each that only one of them has with a comment that names it
   (`since v1.7`, `until v1.6`). Such a field is optional, also where its own release requires it.
 - **One function per field** chooses between the shapes, next to the type: `getBackendAncestors` for the ancestors of
-  an XBackend, on `getStatusEntries` of `api/k8s/statuses.ts`, which `getStatusCategory` uses too, and
-  `getBackendPortNumber` for its port. The list, the details and the status categories of the Overview call it, and none
-  of them reads the fields of a release itself.
+  an XBackend, on `getStatusEntries` of `api/k8s/statuses.ts`, which `getStatusCategory` uses too,
+  `getBackendPortNumber` for its port, and `getSessionCookie` and `getSessionName` for a `SessionPersistence`. The list,
+  the details and the status categories of the Overview call it, and none of them reads the fields of a release itself.
 - An object has the shape of one release only, as the API server drops the fields that its CRD does not have. After an
   upgrade of the CRDs, an object written before has neither, until its owner writes it again.
 
