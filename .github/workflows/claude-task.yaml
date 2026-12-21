@@ -251,7 +251,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: ${{ steps.prompt.outputs.text }}
           settings: |
-            {"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "bash /tmp/claude-tool-log.sh"}]}]}}
+            {"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "bash /tmp/claude-tool-log.sh"}]}], "MessageDisplay": [{"hooks": [{"type": "command", "command": "bash /tmp/claude-tool-log.sh"}]}]}}
           claude_args: |-
             --model "${{ steps.parse-model.outputs.model }}"
             --fallback-model claude-opus-5
