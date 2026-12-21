@@ -2,6 +2,7 @@ import { Common, Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { useState } from "react";
 import { customizeEventsHeader } from "./gateway-api-events-header";
+import { getLoadErrorMessage } from "./load-errors";
 
 const {
   Component: { KubeObjectListLayout, KubeObjectAge, NamespaceSelectBadge, WithTooltip, TabLayout, ReactiveDuration },
@@ -78,7 +79,12 @@ export const GatewayApiEvents = observer((props: GatewayApiEventsProps) => {
   const visibleItems = compact ? items.slice(0, compactLimit) : items;
 
   const customizeHeader: Renderer.Component.HeaderCustomizer = (placeholders) =>
-    customizeEventsHeader(placeholders, { compact, shown: visibleItems.length, total: items.length });
+    customizeEventsHeader(placeholders, {
+      compact,
+      shown: visibleItems.length,
+      total: items.length,
+      loadErrors: eventStore.loadErrors.map(getLoadErrorMessage),
+    });
 
   const events = (
     <KubeObjectListLayout

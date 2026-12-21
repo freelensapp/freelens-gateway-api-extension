@@ -57,4 +57,35 @@ describe("customizeEventsHeader", () => {
     expect(screen.getByText("(10 of 25)")).toBeDefined();
     expect(screen.queryByText("3 items")).toBeNull();
   });
+
+  it("shows the errors of the event store in the compact list, whose header replaces the host's warning", () => {
+    const header = customizeEventsHeader(placeholders, {
+      compact: true,
+      shown: 0,
+      total: 0,
+      loadErrors: ["events is forbidden"],
+    });
+
+    expect(Object.keys(header).sort()).toEqual(["info", "title"]);
+
+    renderHeader(header);
+
+    expect(screen.getByText("Failed to load")).toBeDefined();
+    expect(screen.getByText("events is forbidden")).toBeDefined();
+    expect(screen.queryByText(/ of /)).toBeNull();
+  });
+
+  it("shows the events that could be read as partly loaded, next to their number", () => {
+    const header = customizeEventsHeader(placeholders, {
+      compact: true,
+      shown: 10,
+      total: 25,
+      loadErrors: ["events is forbidden"],
+    });
+
+    renderHeader(header);
+
+    expect(screen.getByText("(10 of 25)")).toBeDefined();
+    expect(screen.getByText("Partly loaded")).toBeDefined();
+  });
 });
