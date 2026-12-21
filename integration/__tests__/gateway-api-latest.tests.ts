@@ -50,8 +50,8 @@ const listed: [PageId, string][] = [
   ["xmesh", "gateway.networking.x-k8s.io/v1alpha1"],
 ];
 
-// ReferenceGrant has no status, so the Overview has no chart for it.
-const charted = listed.map(([pageId]) => pageId).filter((pageId) => pageId !== "referencegrant");
+// ReferenceGrant has no status, so the Overview does not show it.
+const onOverview = listed.map(([pageId]) => pageId).filter((pageId) => pageId !== "referencegrant");
 
 describe.skipIf(!(await appReady({ cluster: true })))(`Gateway API views, ${fixtures} CRDs`, () => {
   let session: AppSession | undefined;
@@ -96,8 +96,8 @@ describe.skipIf(!(await appReady({ cluster: true })))(`Gateway API views, ${fixt
   // The first view after the namespace is selected on the HTTP Routes page, so
   // that the Overview loads every other kind itself: after the list pages it
   // would find their stores loaded.
-  it("shows a chart for each kind with objects on the Overview", async () => {
-    await openOverview(frame, charted);
+  it("shows each kind with one object on the Overview", async () => {
+    await openOverview(frame, onOverview);
   });
 
   for (const [pageId, apiVersion] of listed) {

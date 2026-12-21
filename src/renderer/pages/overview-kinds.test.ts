@@ -64,7 +64,7 @@ describe("kinds", () => {
     }
   });
 
-  it("lists each kind once, so its chart has a unique key", () => {
+  it("lists each kind once, so each has a unique key on the Overview", () => {
     const plurals = kinds.map((versions) => versions[0].crd.plural);
 
     expect(new Set(plurals).size).toBe(plurals.length);
@@ -120,14 +120,14 @@ function listError(namespace: string) {
 }
 
 describe("getKindLoad", () => {
-  it("shows the chart of a kind that loaded", () => {
+  it("shows a kind that loaded", () => {
     const objects = [{ name: "a" }, { name: "b" }];
 
     expect(getKindLoad({ contextItems: objects, loadErrors: [] }, 2)).toEqual({
       objects,
       errors: [],
       failed: false,
-      view: "chart",
+      hidden: false,
     });
   });
 
@@ -136,18 +136,18 @@ describe("getKindLoad", () => {
       objects: [],
       errors: [],
       failed: false,
-      view: "hidden",
+      hidden: true,
     });
   });
 
-  it("shows the chart of the objects that could be read, with the errors, when the load failed in part", () => {
+  it("shows the objects that could be read, with the errors, when the load failed in part", () => {
     const objects = [{ name: "readable" }];
 
     expect(getKindLoad({ contextItems: objects, loadErrors: [listError("restricted")] }, 2)).toEqual({
       objects,
       errors: [getLoadErrorMessage(listError("restricted"))],
       failed: false,
-      view: "chart",
+      hidden: false,
     });
   });
 
@@ -156,7 +156,7 @@ describe("getKindLoad", () => {
       objects: [],
       errors: [getLoadErrorMessage(listError("restricted"))],
       failed: false,
-      view: "errors",
+      hidden: false,
     });
   });
 
@@ -165,7 +165,7 @@ describe("getKindLoad", () => {
       objects: [],
       errors: [getLoadErrorMessage(listError("one")), getLoadErrorMessage(listError("two"))],
       failed: true,
-      view: "errors",
+      hidden: false,
     });
   });
 
@@ -174,7 +174,7 @@ describe("getKindLoad", () => {
       objects: [],
       errors: [getLoadErrorMessage(listError("all"))],
       failed: true,
-      view: "errors",
+      hidden: false,
     });
   });
 });

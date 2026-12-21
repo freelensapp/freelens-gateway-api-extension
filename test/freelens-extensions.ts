@@ -32,25 +32,115 @@ const apiManager = {
   getApi: (): undefined => undefined,
 };
 
+// The host's helper takes the kind and the versions of a registration from the
+// model class. Its checks of the class and the columns are left out.
+function columnsFor(
+  { kind, crd }: { kind: string; crd: { apiVersions: readonly string[] } },
+  { columns }: { columns: Record<string, unknown> },
+) {
+  return { kind, apiVersions: [...crd.apiVersions], columns: { ...columns } };
+}
+
 // The host's icon, as an element with the content of its tooltip, so that a
 // test finds the tooltip's text.
 function Icon({ material, tooltip }: { material?: string; tooltip?: { children?: ReactNode } }) {
   return createElement("i", { "data-material": material }, tooltip?.children);
 }
 
+// The host's items of a details panel, as elements with their name and content.
+function DrawerItem({ name, hidden, children }: { name: ReactNode; hidden?: boolean; children?: ReactNode }) {
+  return hidden
+    ? null
+    : createElement("div", null, createElement("dt", null, name), createElement("dd", null, children));
+}
+
+function DrawerTitle({ children }: { children?: ReactNode }) {
+  return createElement("h2", null, children);
+}
+
+function BadgeBoolean({ value }: { value: boolean }) {
+  return createElement("span", null, String(value));
+}
+
+function LinkToObject({ objectRef }: { objectRef?: { name?: string } }) {
+  return createElement("a", null, objectRef?.name);
+}
+
+interface StatusCardProps {
+  title: string;
+  statuses: readonly { label: string; count: number }[];
+  emptyText?: string;
+  onClick?: () => void;
+  "data-testid"?: string;
+}
+
+// The legend of the host's status chart and card: the statuses with items, or
+// the empty text. The host's own ring and bar are left out.
+function statusLegend({ statuses, emptyText }: StatusCardProps) {
+  const shown = statuses.filter(({ count }) => count > 0);
+
+  return shown.length > 0
+    ? shown.map(({ label, count }) => createElement("li", { key: label }, `${label}: ${count}`))
+    : createElement("p", null, emptyText);
+}
+
+const statusTotal = ({ statuses }: StatusCardProps) => statuses.reduce((sum, { count }) => sum + count, 0);
+
+// Of the host's chart, the title is a button, with the total.
+function StatusChart(props: StatusCardProps) {
+  const { title, onClick, "data-testid": testId } = props;
+
+  return createElement(
+    "section",
+    { "aria-label": title, "data-testid": testId },
+    createElement("button", { onClick, "data-testid": `${testId}-title` }, `${title} (${statusTotal(props)})`),
+    statusLegend(props),
+  );
+}
+
+// The host's card is a button as a whole, with the total apart from the title.
+function StatusCard(props: StatusCardProps) {
+  const { title, onClick, "data-testid": testId } = props;
+
+  return createElement(
+    "button",
+    { onClick, "data-testid": testId },
+    createElement("span", null, title),
+    createElement("span", { "data-testid": `${testId}-total` }, statusTotal(props)),
+    statusLegend(props),
+  );
+}
+
 export const Renderer = {
   Component: {
+    BadgeBoolean,
+    DrawerItem,
+    DrawerTitle,
     Icon,
+    LinkToObject,
+    StatusCard,
+    StatusChart,
   },
   K8sApi: {
     apiManager,
+    columnsFor,
     KubeApi,
     KubeObjectStore,
     LensExtensionKubeObject,
   },
+  Util: {
+    createReactKey: (value: unknown) => JSON.stringify(value),
+  },
 };
 
 export const Common = {
+  App: {
+    Preferences: {
+      // The default of the host. It is observable there; a test that switches
+      // the style spies on it with an observable.
+      getOverviewStyle: () => "charts",
+    },
+  },
   logger: {
     debug: vi.fn(),
     info: vi.fn(),

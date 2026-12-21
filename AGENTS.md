@@ -128,19 +128,22 @@ src/
   main/index.ts                  # Main entry (Main.LensExtension), empty
   renderer/index.tsx             # Renderer entry (Renderer.LensExtension): every registration
   renderer/custom-resources.ts   # The model classes of customResources
+  renderer/custom-resource-columns.ts # The printer columns hidden in the host's views (customResourceColumns)
   renderer/api/k8s/              # Models of gateway.networking.k8s.io, one file per kind and version,
-                                 #   shared types (types.ts) and the status categories of the charts (statuses.ts)
+                                 #   shared types (types.ts) and the status categories of the Overview (statuses.ts)
   renderer/api/x-k8s/            # Models of gateway.networking.x-k8s.io
-  renderer/pages/overview.tsx    # Overview page: a pie chart per kind and the events
+  renderer/pages/overview.tsx    # Overview page: a chart or a card per kind, and the events
   renderer/pages/overview-kinds.ts # The Overview's kinds, the choice of one version per kind, and what a
                                  #   kind's load shows (getKindLoad)
   renderer/pages/overview-load.ts # Loads the Overview's kinds with the selected namespaces (loadSelected)
+  renderer/pages/overview-status.tsx # A kind on the Overview, as a chart or a card by the overview style, and
+                                 #   their grid
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the TLS
                                  #   validation that BackendTLSPolicy and XBackend share, and ReferenceLink
   renderer/details/x-k8s/        # Details panels of the experimental kinds
-  renderer/components/           # createAvailableVersionPage, the pie chart, the events list and its header,
+  renderer/components/           # createAvailableVersionPage, the events list and its header,
                                  #   and the warning of a failed load (LoadErrors)
   renderer/icons/                # SVG icons, imported with ?raw
   renderer/vars.scss             # SCSS variables
@@ -148,7 +151,8 @@ test/freelens-extensions.ts      # Runtime stub of @freelensapp/extensions for V
 environment-tests/               # Probes for the per-environment programs
 build/                           # Vite plugins: host modules, standard decorators, CSS module declarations
 integration/__tests__/           # Integration tests, run against Freelens dev over CDP, and their shared module
-integration/fixtures/            # Gateway API CRDs and test objects of the integration tests, per session
+integration/fixtures/            # Gateway API CRDs and test objects of the integration tests, per session, and
+                                 #   the printer columns of the CRDs, for a unit test
 docs/images/                     # Screenshot for README.md
 ```
 
@@ -270,13 +274,22 @@ extension API of 2.2 has no `subscribeStores` of the host, which does the same f
 kind is loaded once. The list layout of the compact events list loads the event store in the same way, so the Overview
 does not load it, and the header of the list labels its warning by the same rule as the kinds.
 
-`getKindLoad` decides, from `contextItems` and `loadErrors`, whether a kind shows its chart, its chart with a warning,
-the warning alone (no object read), or nothing. The warning says "Failed to load" only when every list of the load
-failed, as many errors as lists (`getListCount`, `hasEveryListFailed` in `src/renderer/components/load-lists.ts`), and
-"Partly loaded" otherwise, also when no object was read because the lists that were read were empty. The lists are
-counted from the selection, one when it is every namespace (`hasSelectedAll` of the cluster context), so a load with
-other namespaces than the selected ones would get the wrong label. The CRDs and the namespaces are single lists, which
-`onLoadFailure` does not change; their `loadErrors` show as a warning in the header.
+`getKindLoad` decides, from `contextItems` and `loadErrors`, whether the Overview shows a kind: with a warning after a
+load that failed, also without objects, and not at all when it loaded and has none. The warning says "Failed to load"
+only when every list of the load failed, as many errors as lists (`getListCount`, `hasEveryListFailed` in
+`src/renderer/components/load-lists.ts`), and "Partly loaded" otherwise, also when no object was read because the lists
+that were read were empty. The lists are counted from the selection, one when it is every namespace (`hasSelectedAll` of
+the cluster context), so a load with other namespaces than the selected ones would get the wrong label. The CRDs and the
+namespaces are single lists, which `onLoadFailure` does not change; their `loadErrors` show as a warning in the header.
+
+`KindStatus` in `src/renderer/pages/overview-status.tsx` shows a kind with `Renderer.Component.StatusChart` or
+`StatusCard`, which take the same props, by the overview style of the preferences, as the host's own overviews do. The
+style, `Common.App.Preferences.getOverviewStyle()`, is observable, so a component that reads it is an `observer`, and it
+is read while rendering. The charts share one panel and the cards have one each, so the grid, `KindStatuses`, follows
+the style too. The colors of the statuses are variables of the theme (`var(--colorOk)`), which the chart resolves for
+its canvas. Every status is given, also with a count of 0, which neither component shows: the chart keeps the order in
+which it first got the statuses. The warning of a failed load is below the chart or the card, not inside it, as the
+whole card is a button.
 
 The stores that `getStore()` returns, and the host's own, do not have the `context` their type declares.
 `getClusterContext` reads it from a store of the extension API created for it, the only way to it in 2.2: the
@@ -297,6 +310,28 @@ listed there. The host rejects an entry it cannot read (no `kind`, no `crd` with
 `apiBase`, a core-group resource) with an error in the log naming the extension, the entry's index and the class, and
 the resource stays in the tree (contract C6 of Freelens's `docs/extensions/api.md`). The field is read once, when the
 extension is registered.
+
+`customResourceColumns` hides the printer columns (`additionalPrinterColumns`) that a details panel of the extension
+shows already. The host shows every printer column of a custom resource but `Age` in its details, next to the
+extension's panels, as a raw value, so a condition that a panel shows as a badge would be there twice. Hiding also takes
+the column out of the host's own list of the kind. The registrations are in `src/renderer/custom-resource-columns.ts`,
+built with `Renderer.K8sApi.columnsFor`, which takes `kind` and `apiVersions` from the model class as `detailsFor`
+does, and `src/renderer/index.tsx` assigns them to the field. A column that no panel shows is not named and stays as
+the host shows it, such as `Hostnames` of HTTPRoute and GRPCRoute: a column is hidden once the panel shows its value,
+in the same change, and shown again when the panel stops showing it. The host ignores a name that the definition does
+not have, without a word, so a typo leaves the column in place. A test compares the names with the columns of the CRDs
+of both integration sessions, in `integration/fixtures/<session>/printer-columns.json`, so that it needs no network,
+and fails as well on a column of a new release that is neither hidden nor known to stay. The files are made from the
+CRDs; after a change of the release in `integration/fixtures/latest/crds`, make them again and run `pnpm biome:fix`:
+
+```bash
+for session in latest fallback; do
+  kubectl kustomize "integration/fixtures/$session/crds" |
+    yq 'select(.kind == "CustomResourceDefinition") | .spec as $spec | $spec.versions[] | select(.served) |
+      {$spec.names.kind + " " + $spec.group + "/" + .name: [.additionalPrinterColumns[].name]}' |
+    yq eval-all -o=json '. as $item ireduce ({}; . * $item)' >"integration/fixtures/$session/printer-columns.json"
+done
+```
 
 The host renders a cluster page with `params` as its only prop. A page that needs the extension instance, as the
 Overview does for its links and the pages of `createAvailableVersionPage` do for their props, is created once at module
@@ -424,6 +459,12 @@ mechanism; this is the list to check a change against.
   leaves the tree with nothing in its place. A test fails on a model missing
   from `src/renderer/custom-resources.ts`, but nothing checks that
   `src/renderer/index.tsx` assigns it to the field ("CRD KubeObject Pattern").
+- **A printer column is hidden only while a panel shows its value.** The host
+  ignores a name in `customResourceColumns` that the definition does not have,
+  and a hidden column that no panel shows is nowhere in the details. A test
+  fails on a name that the CRDs do not have, but nothing checks that the panel
+  shows the value, nor that `src/renderer/index.tsx` assigns the field ("CRD
+  KubeObject Pattern").
 - **A reference to another object goes through `ReferenceLink`, a secret
   reference included.** A `LinkToObject` with a fixed or missing
   `apiVersion` leads to a URL that does not exist for a kind of another group,
@@ -709,6 +750,18 @@ to be served spies on `getStore` of that model class
 The stub's `Component.Icon` renders an element with the content of its
 tooltip, so that a test of `LoadErrors` finds the messages of its tooltip.
 
+The stub's items of a details panel (`DrawerItem`, `DrawerTitle`,
+`BadgeBoolean`, `LinkToObject`) render plain elements with their name and
+content, so that a test of a panel finds its texts
+(`src/renderer/details/k8s/gateway-details-v1.test.tsx`).
+
+The stub's `Component.StatusChart` and `StatusCard` render the title, the total
+and the statuses with items, where the host has them: the title of the chart is
+a button with the total, and the card is a button as a whole. The stub's
+`getOverviewStyle()` returns the default, `"charts"`; a test that switches the
+style spies on it with an observable
+(`src/renderer/pages/overview-status.test.tsx`).
+
 The stub's `KubeApi` and `KubeObjectStore` are empty classes. Every model module
 defines its Api and Store classes by extending them, so a test that imports the
 models, as `src/renderer/pages/overview-kinds.test.ts` does, needs them to exist;
@@ -860,11 +913,11 @@ either process:
   Gateway API release, which serves every kind the extension shows at its
   newest version, TCPRoute and UDPRoute in `v1` next to `v1alpha2`, and
   ReferenceGrant in `v1` next to `v1beta1`, and one test object of every kind.
-  The Overview shows a chart with one object for every kind but
-  ReferenceGrant, which has no status; every list page shows a row for the
-  object, and its details show a text that only the extension's panel of the
-  kind renders, no error view of the host's error boundary, and the newest
-  version.
+  The Overview shows one object for every kind but ReferenceGrant, which has no
+  status, as a chart or a card, whichever the profile has as its overview
+  style; every list page shows a row for the object, and its details show a
+  text that only the extension's panel of the kind renders, no error view of
+  the host's error boundary, and the newest version.
 - `gateway-api-fallback.tests.ts` applies the experimental channel of v1.4.1,
   which serves TCPRoute and UDPRoute only in `v1alpha2` and ReferenceGrant only
   in `v1beta1`, and has no TLSRoute `v1`, no ListenerSet `v1`, no XBackend and
@@ -1151,15 +1204,16 @@ applied with `kubectl apply --server-side -f <url>`:
   "Backend Traffic Policies" and "Meshes" pages show that the cluster serves
   none.
 
-The CRDs come without objects, and a kind with no objects has no chart on the
-Overview. Create at least one object per kind under check. The integration
-tests have one object per kind: apply `integration/fixtures/latest/crds`, then
-`integration/fixtures/latest/objects`, with `kubectl apply --server-side -k`;
-a run of the tests deletes both again. Without a Gateway API controller in the
-cluster nothing sets their status: the charts show no object as Ready, and the details show only the pending conditions that some
-CRDs, such as Gateway's, put in by default. After a CRD is deleted,
-the host keeps its stores until the cluster frame is reloaded, and keeps
-watching it, logging the 404s; neither comes from the extension.
+The CRDs come without objects, and the Overview does not show a kind with no
+objects. Create at least one object per kind under check. The integration tests
+have one object per kind: apply `integration/fixtures/latest/crds`, then
+`integration/fixtures/latest/objects`, with `kubectl apply --server-side -k`; a
+run of the tests deletes both again. Without a Gateway API controller in the
+cluster nothing sets their status: the Overview shows no object as Ready, and
+the details show only the pending conditions that some CRDs, such as Gateway's,
+put in by default. After a CRD is deleted, the host keeps its stores until the
+cluster frame is reloaded, and keeps watching it, logging the 404s; neither
+comes from the extension.
 
 ### Driving the UI
 

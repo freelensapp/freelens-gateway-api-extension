@@ -1,0 +1,30 @@
+@use "../vars";
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 180px);
+  justify-content: space-evenly;
+  gap: vars.$gap * 2;
+  padding: vars.$padding * 2;
+  background: var(--contentColor);
+}
+
+// Spaced as the header and the events are from the edges of the page.
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: vars.$gap * 2;
+  margin: (vars.$margin * 2) 0;
+}
+
+.kind {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$gap;
+  min-width: 0;
+}
+
+// The cards of a row are equally high, and a warning is below its card.
+.cards .status {
+  flex-grow: 1;
+}

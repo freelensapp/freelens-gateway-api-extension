@@ -88,7 +88,7 @@ describe.skipIf(!(await appReady({ cluster: true })))(`Gateway API views, ${fixt
   // The first view after the namespace is selected on the HTTP Routes page, so
   // that the Overview loads every other kind itself: after the list pages it
   // would find their stores loaded.
-  it("shows a chart for each route on the Overview", async () => {
+  it("shows each route with one object on the Overview", async () => {
     await openOverview(frame, ["tcproute", "udproute"]);
   });
 

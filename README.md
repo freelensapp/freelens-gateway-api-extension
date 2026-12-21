@@ -19,10 +19,11 @@ The extension adds a "Gateway API" entry to the cluster menu, for the
 standard and experimental resources of the `gateway.networking.k8s.io` and
 `gateway.networking.x-k8s.io` API groups:
 
-- **Overview.** One pie chart per installed kind with the number of objects
+- **Overview.** One chart or card per installed kind with the number of objects
   that are Ready, Not Ready, In Progress or Unknown, filtered by namespace,
-  and below them the events of the Gateway API objects. The title of a chart
-  opens the list of its kind.
+  and below them the events of the Gateway API objects. The title of a chart,
+  or the card, opens the list of its kind. The overview style of the Freelens
+  preferences chooses between charts and cards.
 - **One list per kind.** Each kind has a page that lists its objects, with
   sort and search. A kind served in more than one API version is listed in
   the newest one the cluster serves, and the page says so when the cluster

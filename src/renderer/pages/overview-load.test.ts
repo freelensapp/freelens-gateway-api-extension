@@ -303,45 +303,45 @@ describe("what a kind shows for the selected namespaces", () => {
     return { store, select };
   }
 
-  it("is the chart without a warning when every selected namespace could be read", async () => {
+  it("is shown without a warning when every selected namespace could be read", async () => {
     const { store } = await load(true, ["one"], [route]);
 
-    expect(store.kindLoad).toEqual({ objects: [route], errors: [], failed: false, view: "chart" });
+    expect(store.kindLoad).toEqual({ objects: [route], errors: [], failed: false, hidden: false });
   });
 
-  it("is the chart of a partial load, with the error of the namespace that could not be read", async () => {
+  it("is shown as a partial load, with the error of the namespace that could not be read", async () => {
     const { store } = await load(true, ["one", "restricted"], [route]);
 
     expect(store.kindLoad).toEqual({
       objects: [route],
       errors: ['Failed to load: forbidden in "restricted"'],
       failed: false,
-      view: "chart",
+      hidden: false,
     });
   });
 
   it("is a failed load when no selected namespace could be read", async () => {
     const { store } = await load(true, ["one", "restricted"], [route], ["", "one", "restricted"]);
 
-    expect(store.kindLoad).toMatchObject({ objects: [], failed: true, view: "errors" });
+    expect(store.kindLoad).toMatchObject({ objects: [], failed: true, hidden: false });
     expect(store.kindLoad.errors).toHaveLength(2);
   });
 
   it("is a failed load for a cluster-scoped kind the user may not list, whatever the selection", async () => {
     const { store } = await load(false, ["one", "two"], [{ name: "mesh" }]);
 
-    expect(store.kindLoad).toMatchObject({ objects: [], failed: true, view: "errors" });
+    expect(store.kindLoad).toMatchObject({ objects: [], failed: true, hidden: false });
   });
 
   it("follows the selection from a failed load to one without errors", async () => {
     const { store, select } = await load(true, ["restricted"], [route]);
-    expect(store.kindLoad).toMatchObject({ failed: true, view: "errors" });
+    expect(store.kindLoad).toMatchObject({ failed: true, hidden: false });
 
     select(["one"]);
     // The errors of the previous selection are gone as soon as it changes.
     expect(store.kindLoad.errors).toEqual([]);
     await store.answer();
 
-    expect(store.kindLoad).toEqual({ objects: [route], errors: [], failed: false, view: "chart" });
+    expect(store.kindLoad).toEqual({ objects: [route], errors: [], failed: false, hidden: false });
   });
 });

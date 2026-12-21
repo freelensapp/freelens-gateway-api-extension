@@ -5,10 +5,10 @@ import { GatewayApiEvents } from "../components/gateway-api-events";
 import { InfoPage } from "../components/info-page";
 import { getLoadErrorMessage, LoadErrors } from "../components/load-errors";
 import { getClusterContext, getListCount } from "../components/load-lists";
-import { ChartTitle, PieChart } from "../components/pie-chart";
 import styles from "./overview.module.scss";
 import { getAvailableResource, getKindLoad, kinds, type Resource } from "./overview-kinds";
 import { loadSelected } from "./overview-load";
+import { KindStatus, KindStatuses } from "./overview-status";
 
 const {
   Component: { NamespaceSelectFilter, TabLayout },
@@ -36,7 +36,7 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
     [crds],
   );
 
-  const getChart = useCallback(
+  const getStatus = useCallback(
     (versions: Resource[]) => {
       const available = getAvailableResource(versions);
       if (!available) return null;
@@ -46,18 +46,15 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
       // The kinds are loaded with the selected namespaces, here and on their
       // list pages, so the errors of a store are of the lists of those.
       const listCount = getListCount(resource.namespaced, getClusterContext());
-      const { objects, errors, failed, view } = getKindLoad(store, listCount);
-      const navigate = () => void extension.navigate(resource.crd.singular);
 
       return (
-        <div key={resource.crd.plural} className={styles.chartColumn} hidden={view === "hidden"}>
-          {view === "chart" ? (
-            <PieChart title={resource.crd.title} objects={objects} onTitleClick={navigate} />
-          ) : (
-            <ChartTitle title={resource.crd.title} count={objects.length} onClick={navigate} />
-          )}
-          <LoadErrors errors={errors}>{failed ? "Failed to load" : "Partly loaded"}</LoadErrors>
-        </div>
+        <KindStatus
+          key={resource.crd.plural}
+          title={resource.crd.title}
+          load={getKindLoad(store, listCount)}
+          onClick={() => void extension.navigate(resource.crd.singular)}
+          data-testid={`gateway-api-overview-${resource.crd.singular}`}
+        />
       );
     },
     [getCrd, crdsFailed, extension],
@@ -112,9 +109,7 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
           <NamespaceSelectFilter id="gateway-api-overview-namespace-select-filter-input" />
         </header>
 
-        <div className={styles.overviewStatuses}>
-          <div className={styles.statuses}>{kinds.map((versions) => getChart(versions))}</div>
-        </div>
+        <KindStatuses>{kinds.map((versions) => getStatus(versions))}</KindStatuses>
 
         <GatewayApiEvents compact compactLimit={100} />
       </div>
