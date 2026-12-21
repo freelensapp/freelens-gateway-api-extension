@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   formatCondition,
+  formatSelector,
   formatValueMatch,
   getSessionCookie,
   getSessionName,
@@ -28,6 +29,18 @@ describe("formatValueMatch", () => {
 
   test("takes Exact when the type is not set", () => {
     expect(formatValueMatch({ name: "x-env", value: "canary" })).toBe("x-env=canary (Exact)");
+  });
+});
+
+describe("formatSelector", () => {
+  test("shows every label", () => {
+    expect(formatSelector({ matchLabels: { app: "web", tier: "backend" } })).toBe("app=web, tier=backend");
+  });
+
+  test("shows a dash without labels", () => {
+    expect(formatSelector({ matchLabels: {} })).toBe("-");
+    expect(formatSelector({})).toBe("-");
+    expect(formatSelector(undefined)).toBe("-");
   });
 });
 

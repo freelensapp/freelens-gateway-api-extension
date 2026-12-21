@@ -4,9 +4,17 @@ metadata:
   name: integration-tests-object
   namespace: integration-tests
 spec:
-  type: ExternalHostname
-  externalHostname:
-    hostname: integration-tests.example.com
+  type: EndpointSelector
+  endpointSelector:
+    matchLabels:
+      app: integration-tests
   port:
-    number: 443
-  protocol: HTTP
+    number: 50051
+  protocol: GRPC
+  sessionPersistence:
+    type: Cookie
+    cookie:
+      name: integration-tests-session
+      path: /integration-tests
+      lifetimeType: Permanent
+    absoluteTimeout: 1h

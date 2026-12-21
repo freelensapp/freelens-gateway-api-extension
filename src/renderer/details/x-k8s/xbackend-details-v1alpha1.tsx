@@ -1,10 +1,12 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
+import { formatSelector } from "../../api/k8s/types";
 import { XBackend } from "../../api/x-k8s";
 import { formatBackendPort, getBackendAncestors, isBackendAccepted } from "../../api/x-k8s/xbackend-v1alpha1";
 import { BackendTLSValidation } from "../k8s/backend-tls-validation";
 import { PolicyAncestors } from "../k8s/policy-ancestors";
 import { ReferenceLink } from "../k8s/reference-link";
+import { SessionPersistenceDetails } from "../k8s/session-persistence";
 import styles from "./common.module.scss";
 
 const {
@@ -15,6 +17,7 @@ export const XBackendDetails = observer((props: Renderer.Component.KubeObjectDet
   const { object } = props;
   const objectNs = object.getNs();
   const tls = object.spec?.tls;
+  const sessionPersistence = object.spec?.sessionPersistence;
 
   return (
     <div className={styles.details}>
@@ -24,6 +27,9 @@ export const XBackendDetails = observer((props: Renderer.Component.KubeObjectDet
       </DrawerItem>
       <DrawerItem name="Hostname" hidden={!object.spec?.externalHostname}>
         {object.spec?.externalHostname?.hostname ?? "-"}
+      </DrawerItem>
+      <DrawerItem name="Endpoint Selector" hidden={!object.spec?.endpointSelector}>
+        {formatSelector(object.spec?.endpointSelector)}
       </DrawerItem>
       <DrawerItem name="Port">{formatBackendPort(object.spec?.port)}</DrawerItem>
       <DrawerItem name="Protocol">{object.spec?.protocol ?? "-"}</DrawerItem>
@@ -46,6 +52,8 @@ export const XBackendDetails = observer((props: Renderer.Component.KubeObjectDet
           {tls.validation && <BackendTLSValidation object={object} validation={tls.validation} />}
         </>
       )}
+
+      {sessionPersistence && <SessionPersistenceDetails sessionPersistence={sessionPersistence} />}
 
       <PolicyAncestors object={object} ancestors={getBackendAncestors(object.status)} />
     </div>

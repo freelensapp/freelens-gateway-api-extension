@@ -6,12 +6,17 @@ import {
   hasTrueCondition,
   type ParentReference,
   type SecretObjectReference,
+  type SessionPersistence,
 } from "../k8s/types";
 
-export type BackendType = "ExternalHostname";
+/** `"EndpointSelector"` since v1.7 */
+export type BackendType = "ExternalHostname" | "EndpointSelector";
 
-// The Go type also declares `GRPC`, which the enum of the CRD does not accept.
-export type BackendProtocol = "TCP" | "HTTP" | "HTTP2" | "HTTP11" | "H2C" | "MCP";
+/**
+ * `"GRPC"` and `"WSS"` since v1.7. The Go type of v1.6 declares `GRPC` too, but
+ * the enum of its CRD does not accept it.
+ */
+export type BackendProtocol = "TCP" | "HTTP" | "HTTP2" | "HTTP11" | "H2C" | "MCP" | "GRPC" | "WSS";
 
 export type BackendTLSMode = "None" | "ServerOnly" | "ClientAndServer";
 
@@ -28,6 +33,10 @@ export interface ExternalHostnameBackend {
   hostname: string;
 }
 
+export interface EndpointSelectorBackend {
+  matchLabels: Record<string, string>;
+}
+
 export interface BackendTLS {
   mode: BackendTLSMode;
   /** set if and only if `mode` is `"ClientAndServer"` */
@@ -40,6 +49,10 @@ export interface BackendSpec {
   port: BackendPort;
   /** set if and only if `type` is `"ExternalHostname"` */
   externalHostname?: ExternalHostnameBackend;
+  /** since v1.7, set if and only if `type` is `"EndpointSelector"` */
+  endpointSelector?: EndpointSelectorBackend;
+  /** since v1.7, only when `type` is `"EndpointSelector"` */
+  sessionPersistence?: SessionPersistence;
   /** unset: the protocol of the route or listener */
   protocol?: BackendProtocol;
   tls?: BackendTLS;

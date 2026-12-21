@@ -24,6 +24,18 @@ export function formatValueMatch(match: { type?: string; name: string; value: st
   return `${match.name}=${match.value} (${match.type ?? "Exact"})`;
 }
 
+// `key=value` of every label of a selector.
+export function formatSelector(selector: { matchLabels?: Record<string, string | undefined> } | undefined): string {
+  if (!selector?.matchLabels || Object.keys(selector.matchLabels).length === 0) {
+    return "-";
+  }
+
+  return Object.entries(selector.matchLabels)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${value}`)
+    .join(", ");
+}
+
 export interface LocalObjectReference {
   group: string;
   kind: string;
