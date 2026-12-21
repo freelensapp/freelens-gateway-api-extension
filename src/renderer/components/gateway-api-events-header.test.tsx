@@ -57,4 +57,67 @@ describe("customizeEventsHeader", () => {
     expect(screen.getByText("(10 of 25)")).toBeDefined();
     expect(screen.queryByText("3 items")).toBeNull();
   });
+
+  it("shows the errors of the event store in the compact list, whose header replaces the host's warning", () => {
+    const header = customizeEventsHeader(placeholders, {
+      compact: true,
+      shown: 0,
+      total: 0,
+      loadErrors: ["events is forbidden"],
+      listCount: 1,
+    });
+
+    expect(Object.keys(header).sort()).toEqual(["info", "title"]);
+
+    renderHeader(header);
+
+    expect(screen.getByText("Failed to load")).toBeDefined();
+    expect(screen.getByText("events is forbidden")).toBeDefined();
+    expect(screen.queryByText(/ of /)).toBeNull();
+  });
+
+  it("shows the events that could be read as partly loaded, next to their number", () => {
+    const header = customizeEventsHeader(placeholders, {
+      compact: true,
+      shown: 10,
+      total: 25,
+      loadErrors: ["events is forbidden"],
+      listCount: 2,
+    });
+
+    renderHeader(header);
+
+    expect(screen.getByText("(10 of 25)")).toBeDefined();
+    expect(screen.getByText("Partly loaded")).toBeDefined();
+  });
+
+  it("shows events read from some namespaces as partly loaded, also without a Gateway API event among them", () => {
+    const header = customizeEventsHeader(placeholders, {
+      compact: true,
+      shown: 0,
+      total: 0,
+      loadErrors: ["events is forbidden in restricted"],
+      listCount: 3,
+    });
+
+    renderHeader(header);
+
+    expect(screen.getByText("Partly loaded")).toBeDefined();
+    expect(screen.queryByText("Failed to load")).toBeNull();
+  });
+
+  it("shows the events as failed to load when every list failed", () => {
+    const header = customizeEventsHeader(placeholders, {
+      compact: true,
+      shown: 0,
+      total: 0,
+      loadErrors: ["events is forbidden in one", "events is forbidden in two"],
+      listCount: 2,
+    });
+
+    renderHeader(header);
+
+    expect(screen.getByText("Failed to load")).toBeDefined();
+    expect(screen.queryByText("Partly loaded")).toBeNull();
+  });
 });

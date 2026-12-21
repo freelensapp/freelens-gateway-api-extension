@@ -2,7 +2,8 @@ import { Renderer } from "@freelensapp/extensions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as k8s from "../api/k8s";
 import * as xK8s from "../api/x-k8s";
-import { getAvailableResource, kinds } from "./overview-kinds";
+import { getLoadErrorMessage } from "../components/load-errors";
+import { getAvailableResource, getKindLoad, kinds } from "./overview-kinds";
 
 type KubeObjectClass = typeof Renderer.K8sApi.LensExtensionKubeObject<any, any, any>;
 
@@ -105,5 +106,75 @@ describe("kinds", () => {
     const shown = kinds.map((versions) => getAvailableResource(versions)).filter((available) => available);
 
     expect(shown).toEqual([{ resource: k8s.UDPRoute_v1alpha2, store }]);
+  });
+});
+
+// An error of `store.loadErrors` as the host makes it for a list that failed:
+// its `cause` is what the request rejected with.
+function listError(namespace: string) {
+  return new Error("Failed to load /apis/gateway.networking.k8s.io/v1/httproutes", {
+    cause: {
+      message: `httproutes.gateway.networking.k8s.io is forbidden: cannot list resource "httproutes" in the namespace "${namespace}"`,
+    },
+  });
+}
+
+describe("getKindLoad", () => {
+  it("shows the chart of a kind that loaded", () => {
+    const objects = [{ name: "a" }, { name: "b" }];
+
+    expect(getKindLoad({ contextItems: objects, loadErrors: [] }, 2)).toEqual({
+      objects,
+      errors: [],
+      failed: false,
+      view: "chart",
+    });
+  });
+
+  it("hides a kind that loaded without objects", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [] }, 2)).toEqual({
+      objects: [],
+      errors: [],
+      failed: false,
+      view: "hidden",
+    });
+  });
+
+  it("shows the chart of the objects that could be read, with the errors, when the load failed in part", () => {
+    const objects = [{ name: "readable" }];
+
+    expect(getKindLoad({ contextItems: objects, loadErrors: [listError("restricted")] }, 2)).toEqual({
+      objects,
+      errors: [getLoadErrorMessage(listError("restricted"))],
+      failed: false,
+      view: "chart",
+    });
+  });
+
+  it("shows the errors of a load that read no object as a partial one when the other lists were empty", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [listError("restricted")] }, 2)).toEqual({
+      objects: [],
+      errors: [getLoadErrorMessage(listError("restricted"))],
+      failed: false,
+      view: "errors",
+    });
+  });
+
+  it("shows the errors rather than hiding the kind when every list failed", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [listError("one"), listError("two")] }, 2)).toEqual({
+      objects: [],
+      errors: [getLoadErrorMessage(listError("one")), getLoadErrorMessage(listError("two"))],
+      failed: true,
+      view: "errors",
+    });
+  });
+
+  it("takes the one error of a load that listed the kind at once for a failure of every list", () => {
+    expect(getKindLoad({ contextItems: [], loadErrors: [listError("all")] }, 1)).toEqual({
+      objects: [],
+      errors: [getLoadErrorMessage(listError("all"))],
+      failed: true,
+      view: "errors",
+    });
   });
 });

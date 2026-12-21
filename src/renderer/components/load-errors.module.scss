@@ -1,0 +1,9 @@
+@use "../vars";
+
+.loadErrors {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: vars.$gap;
+  color: var(--colorWarning);
+}

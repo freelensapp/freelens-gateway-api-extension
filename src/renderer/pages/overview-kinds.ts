@@ -17,6 +17,8 @@ import {
   XBackendTrafficPolicy as XBackendTrafficPolicy_v1alpha1,
   XMesh as XMesh_v1alpha1,
 } from "../api/x-k8s";
+import { getLoadErrorMessage } from "../components/load-errors";
+import { hasEveryListFailed } from "../components/load-lists";
 
 type KubeObjectClass = typeof Renderer.K8sApi.LensExtensionKubeObject<any, any, any>;
 
@@ -56,4 +58,43 @@ export function getAvailableResource<T extends KubeObjectClass>(versions: readon
     }
   }
   return undefined;
+}
+
+export interface KindLoad<T> {
+  /** The objects of the selected namespaces that could be read. */
+  objects: T[];
+  /** One message for each list of the last load that failed. */
+  errors: string[];
+  /**
+   * Whether every list of the last load failed. A load in which some list was
+   * read, empty or not, failed in part.
+   */
+  failed: boolean;
+  /**
+   * What the Overview shows of the kind: nothing for a kind without objects
+   * that loaded, the chart, with the errors of a load that failed in part, or
+   * the errors alone for a load that read no object, whether every list
+   * failed or only some and the others were empty.
+   */
+  view: "hidden" | "chart" | "errors";
+}
+
+// The part of a store that tells what its last load read and what failed.
+export interface LoadedStore<T> {
+  readonly contextItems: T[];
+  readonly loadErrors: readonly Error[];
+}
+
+// What the Overview shows of a kind, from its store and the number of lists
+// of its last load (`getListCount`). A load with `onLoadFailure` reads every
+// list it can, so a failed list leaves the objects of the others in the store,
+// and its error in `loadErrors`.
+export function getKindLoad<T>(store: LoadedStore<T>, listCount: number): KindLoad<T> {
+  const objects = store.contextItems;
+  const errors = store.loadErrors.map(getLoadErrorMessage);
+  const failed = hasEveryListFailed(errors.length, listCount);
+
+  if (objects.length > 0) return { objects, errors, failed, view: "chart" };
+  if (errors.length > 0) return { objects, errors, failed, view: "errors" };
+  return { objects, errors, failed, view: "hidden" };
 }

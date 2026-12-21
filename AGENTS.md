@@ -132,13 +132,16 @@ src/
                                  #   shared types (types.ts) and the status categories of the charts (statuses.ts)
   renderer/api/x-k8s/            # Models of gateway.networking.x-k8s.io
   renderer/pages/overview.tsx    # Overview page: a pie chart per kind and the events
-  renderer/pages/overview-kinds.ts # The Overview's kinds and the choice of one version per kind
+  renderer/pages/overview-kinds.ts # The Overview's kinds, the choice of one version per kind, and what a
+                                 #   kind's load shows (getKindLoad)
+  renderer/pages/overview-load.ts # Loads the Overview's kinds with the selected namespaces (loadSelected)
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the TLS
                                  #   validation that BackendTLSPolicy and XBackend share, and ReferenceLink
   renderer/details/x-k8s/        # Details panels of the experimental kinds
-  renderer/components/           # createAvailableVersionPage, the pie chart, the events list and its header
+  renderer/components/           # createAvailableVersionPage, the pie chart, the events list and its header,
+                                 #   and the warning of a failed load (LoadErrors)
   renderer/icons/                # SVG icons, imported with ?raw
   renderer/vars.scss             # SCSS variables
 test/freelens-extensions.ts      # Runtime stub of @freelensapp/extensions for Vitest
@@ -248,6 +251,37 @@ rendered before that would otherwise keep showing the kind as not installed. The
 list of kinds and that function are in `src/renderer/pages/overview-kinds.ts`, apart from the page, so that a test
 covers them without rendering it. A model added to the extension fails that test until it is listed there, or, for a
 kind without status like ReferenceGrant, named in the test as omitted.
+
+`KubeObjectStore.loadAll` of the host never rejects, so a `try`/`catch` around it never runs. The host lists a
+cluster-scoped kind once, and a namespaced kind once, cluster-wide, when the load covers every namespace of the
+cluster, has more than one and the cluster has no accessible namespaces configured (`isLoadingAll` of the cluster
+context), and once per namespace otherwise. Without `onLoadFailure`, the first list that fails, such as a namespace
+the user may not read, fails the whole load: the host resets its store of the kind, which its list page shares, and
+logs `[KubeObjectStore] loadAll failed`. With `onLoadFailure` the store loads every list it can. Either way
+`store.loadErrors` (observable, from Freelens 2.2) holds the errors of the last load, one per failed list, and is what
+tells a failed load from an empty kind; `getLoadErrorMessage` gives their text with their causes, as the host's list
+layout shows it.
+
+The Overview loads its kinds with `onLoadFailure` and the selected namespaces (`contextNamespaces` of the cluster
+context), and again when the selection changes, as the host's list layout does: `loadSelected` in
+`src/renderer/pages/overview-load.ts`. Loaded with every namespace of `namespaceStore` instead, a namespaced kind is
+listed cluster-wide, and fails in whole for a user who may read only some namespaces, whatever they selected. The
+extension API of 2.2 has no `subscribeStores` of the host, which does the same for the list layout. A cluster-scoped
+kind is loaded once. The list layout of the compact events list loads the event store in the same way, so the Overview
+does not load it, and the header of the list labels its warning by the same rule as the kinds.
+
+`getKindLoad` decides, from `contextItems` and `loadErrors`, whether a kind shows its chart, its chart with a warning,
+the warning alone (no object read), or nothing. The warning says "Failed to load" only when every list of the load
+failed, as many errors as lists (`getListCount`, `hasEveryListFailed` in `src/renderer/components/load-lists.ts`), and
+"Partly loaded" otherwise, also when no object was read because the lists that were read were empty. The lists are
+counted from the selection, one when it is every namespace (`hasSelectedAll` of the cluster context), so a load with
+other namespaces than the selected ones would get the wrong label. The CRDs and the namespaces are single lists, which
+`onLoadFailure` does not change; their `loadErrors` show as a warning in the header.
+
+The stores that `getStore()` returns, and the host's own, do not have the `context` their type declares.
+`getClusterContext` reads it from a store of the extension API created for it, the only way to it in 2.2: the
+deprecated `contextNamespaces` of `namespaceStore` knows neither the accessible namespaces of the cluster settings nor
+the namespaces the host falls back to when they cannot be listed.
 
 `customResources` lists the model classes of the custom resources the extension presents with pages of its own. The
 host reads the group and plural from each class's `crd`, and while the extension is enabled it leaves those resources
@@ -373,6 +407,15 @@ mechanism; this is the list to check a change against.
   release, inside the effect. The production build has no `StrictMode`, so
   only Freelens dev shows it; the integration tests open the Overview first to
   catch it ("Workflows").
+- **A store's `loadAll` never rejects.** A `try`/`catch` around it never
+  runs; a failed load resolves, and only `store.loadErrors` tells it from an
+  empty kind. Load with `onLoadFailure`, or one namespace the user may not
+  read fails the whole load ("CRD KubeObject Pattern").
+- **A namespaced kind is loaded with the selected namespaces.** The host
+  lists it cluster-wide when the load covers every namespace, which is
+  forbidden to a user who may read only some. It works for a cluster
+  administrator, so only a restricted user shows it. Load through
+  `loadSelected`, which follows the selection ("CRD KubeObject Pattern").
 - **A cluster page gets the extension from its registration.** The host passes
   `params` only. The type check rejects a page that requires another prop, but
   not one that declares it optional ("CRD KubeObject Pattern").
@@ -662,6 +705,9 @@ The stub's static `getStore()` of `LensExtensionKubeObject` always throws, as
 the host's does for a CRD version it has no API for. A test that needs a version
 to be served spies on `getStore` of that model class
 (`src/renderer/components/available-version.test.tsx`).
+
+The stub's `Component.Icon` renders an element with the content of its
+tooltip, so that a test of `LoadErrors` finds the messages of its tooltip.
 
 The stub's `KubeApi` and `KubeObjectStore` are empty classes. Every model module
 defines its Api and Store classes by extending them, so a test that imports the

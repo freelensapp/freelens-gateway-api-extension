@@ -9,6 +9,7 @@
 // Only the surface the tests exercise is stubbed here, and only at runtime: the
 // tests are type-checked against the real declaration of the package. Extend it
 // as the tests need more of the host API.
+import { createElement, type ReactNode } from "react";
 import { vi } from "vitest";
 
 class LensExtensionKubeObject {
@@ -31,7 +32,16 @@ const apiManager = {
   getApi: (): undefined => undefined,
 };
 
+// The host's icon, as an element with the content of its tooltip, so that a
+// test finds the tooltip's text.
+function Icon({ material, tooltip }: { material?: string; tooltip?: { children?: ReactNode } }) {
+  return createElement("i", { "data-material": material }, tooltip?.children);
+}
+
 export const Renderer = {
+  Component: {
+    Icon,
+  },
   K8sApi: {
     apiManager,
     KubeApi,

@@ -2,6 +2,8 @@ import { Common, Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { useState } from "react";
 import { customizeEventsHeader } from "./gateway-api-events-header";
+import { getLoadErrorMessage } from "./load-errors";
+import { getClusterContext, getListCount } from "./load-lists";
 
 const {
   Component: { KubeObjectListLayout, KubeObjectAge, NamespaceSelectBadge, WithTooltip, TabLayout, ReactiveDuration },
@@ -77,8 +79,18 @@ export const GatewayApiEvents = observer((props: GatewayApiEventsProps) => {
 
   const visibleItems = compact ? items.slice(0, compactLimit) : items;
 
+  // The list layout loads the event store with the selected namespaces, and
+  // again when they change, so its last load listed those.
+  const listCount = compact ? getListCount(true, getClusterContext()) : undefined;
+
   const customizeHeader: Renderer.Component.HeaderCustomizer = (placeholders) =>
-    customizeEventsHeader(placeholders, { compact, shown: visibleItems.length, total: items.length });
+    customizeEventsHeader(placeholders, {
+      compact,
+      shown: visibleItems.length,
+      total: items.length,
+      loadErrors: eventStore.loadErrors.map(getLoadErrorMessage),
+      listCount,
+    });
 
   const events = (
     <KubeObjectListLayout

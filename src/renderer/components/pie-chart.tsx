@@ -59,17 +59,30 @@ export function PieChart(props: PieChartProps): React.ReactElement {
 
   return (
     <div className={styles.chart}>
-      <div className={styles.title}>
-        <a
-          onClick={(e) => {
-            e.preventDefault();
-            onTitleClick();
-          }}
-        >
-          {title} ({objects.length})
-        </a>
-      </div>
+      <ChartTitle title={title} count={objects.length} onClick={onTitleClick} />
       <Renderer.Component.PieChart data={chartData} />
+    </div>
+  );
+}
+
+export interface ChartTitleProps {
+  title: string;
+  count: number;
+  onClick: () => void;
+}
+
+/** The title of a chart, with the number of its objects, as a link. */
+export function ChartTitle({ title, count, onClick }: ChartTitleProps): React.ReactElement {
+  return (
+    <div className={styles.title}>
+      <a
+        onClick={(e) => {
+          e.preventDefault();
+          onClick();
+        }}
+      >
+        {title} ({count})
+      </a>
     </div>
   );
 }
