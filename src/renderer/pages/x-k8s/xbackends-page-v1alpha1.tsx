@@ -1,7 +1,7 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { XBackend } from "../../api/x-k8s";
-import { formatBackendPort, isBackendAccepted } from "../../api/x-k8s/xbackend-v1alpha1";
+import { formatBackendPort, getBackendPortNumber, isBackendAccepted } from "../../api/x-k8s/xbackend-v1alpha1";
 import { namespaceCell } from "../k8s/shared";
 import styles from "./xbackends-page-v1alpha1.module.scss";
 
@@ -34,7 +34,7 @@ export const XBackendsPage = observer(() => {
         namespace: (item: XBackend) => item.getNs() ?? "",
         type: (item: XBackend) => item.spec?.type ?? "",
         hostname: (item: XBackend) => getHostname(item),
-        port: (item: XBackend) => item.spec?.port?.port ?? 0,
+        port: (item: XBackend) => getBackendPortNumber(item.spec?.port) ?? 0,
         protocol: (item: XBackend) => getProtocol(item),
         tlsMode: (item: XBackend) => getTLSMode(item),
         accepted: (item: XBackend) => String(isBackendAccepted(item.status)),

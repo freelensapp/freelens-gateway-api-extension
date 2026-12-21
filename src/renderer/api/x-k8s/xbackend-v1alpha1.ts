@@ -16,8 +16,12 @@ export type BackendProtocol = "TCP" | "HTTP" | "HTTP2" | "HTTP11" | "H2C" | "MCP
 export type BackendTLSMode = "None" | "ServerOnly" | "ClientAndServer";
 
 export interface BackendPort {
+  /** since v1.7 */
+  number?: number;
+  /** until v1.6, which requires it */
+  port?: number;
+  /** until v1.6 */
   name?: string;
-  port: number;
 }
 
 export interface ExternalHostnameBackend {
@@ -76,13 +80,19 @@ export function isBackendAccepted(status: BackendStatus | undefined): boolean {
   return getBackendAncestors(status).some((ancestor) => hasTrueCondition(ancestor.conditions, "Accepted"));
 }
 
+export function getBackendPortNumber(port: BackendPort | undefined): number | undefined {
+  return port?.number ?? port?.port;
+}
+
 // The port number, followed by the port's name when it has one.
 export function formatBackendPort(port: BackendPort | undefined): string {
-  if (port?.port === undefined) {
+  const number = getBackendPortNumber(port);
+
+  if (number === undefined) {
     return "-";
   }
 
-  return port.name ? `${port.port} (${port.name})` : String(port.port);
+  return port?.name ? `${number} (${port.name})` : String(number);
 }
 
 export class XBackend extends Renderer.K8sApi.LensExtensionKubeObject<

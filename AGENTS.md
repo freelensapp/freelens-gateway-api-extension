@@ -251,8 +251,9 @@ the CRDs of either, so one model class reads both shapes:
 - **Types**: they hold the fields of both releases, each that only one of them has with a comment that names it
   (`since v1.7`, `until v1.6`). Such a field is optional, also where its own release requires it.
 - **One function per field** chooses between the shapes, next to the type: `getBackendAncestors` for the ancestors of
-  an XBackend, on `getStatusEntries` of `api/k8s/statuses.ts`, which `getStatusCategory` uses too. The list, the
-  details and the status categories of the Overview call it, and none of them reads the fields of a release itself.
+  an XBackend, on `getStatusEntries` of `api/k8s/statuses.ts`, which `getStatusCategory` uses too, and
+  `getBackendPortNumber` for its port. The list, the details and the status categories of the Overview call it, and none
+  of them reads the fields of a release itself.
 - An object has the shape of one release only, as the API server drops the fields that its CRD does not have. After an
   upgrade of the CRDs, an object written before has neither, until its owner writes it again.
 

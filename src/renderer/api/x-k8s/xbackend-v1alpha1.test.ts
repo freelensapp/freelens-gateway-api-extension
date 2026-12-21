@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getStatusCategory } from "../k8s/statuses";
-import { type BackendStatus, formatBackendPort, getBackendAncestors, isBackendAccepted } from "./xbackend-v1alpha1";
+import {
+  type BackendStatus,
+  formatBackendPort,
+  getBackendAncestors,
+  getBackendPortNumber,
+  isBackendAccepted,
+} from "./xbackend-v1alpha1";
 
 import type { Renderer } from "@freelensapp/extensions";
 
@@ -57,17 +63,22 @@ describe("a status without ancestors and parents", () => {
   });
 });
 
-describe("formatBackendPort", () => {
-  it("shows the port number", () => {
-    expect(formatBackendPort({ port: 443 })).toBe("443");
-    expect(formatBackendPort({ name: "", port: 443 })).toBe("443");
+describe("the port of a backend", () => {
+  it("is the number of v1.7", () => {
+    expect(getBackendPortNumber({ number: 443 })).toBe(443);
+    expect(formatBackendPort({ number: 443 })).toBe("443");
   });
 
-  it("adds the port's name", () => {
+  it("is the port of v1.6, shown with its name when it has one", () => {
+    expect(getBackendPortNumber({ port: 443 })).toBe(443);
+    expect(formatBackendPort({ port: 443 })).toBe("443");
+    expect(formatBackendPort({ name: "", port: 443 })).toBe("443");
     expect(formatBackendPort({ name: "https", port: 443 })).toBe("443 (https)");
   });
 
-  it("shows a dash without a port", () => {
-    expect(formatBackendPort(undefined)).toBe("-");
+  // A v1.7 CRD drops the port of an object written with a v1.6 one, and leaves `{}`.
+  it.each([[undefined], [{}]])("is a dash without a number: %o", (port) => {
+    expect(getBackendPortNumber(port)).toBeUndefined();
+    expect(formatBackendPort(port)).toBe("-");
   });
 });
