@@ -11,6 +11,10 @@ const {
   Component: { NamespaceSelectFilter, TabLayout },
 } = Renderer;
 
+// The errors reach the page through `store.loadErrors`; the callback only makes
+// the load go on past a failed list.
+const ignoreLoadFailure = () => {};
+
 export interface OverviewPageProps {
   extension: Renderer.LensExtension;
 }
@@ -68,25 +72,17 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
 
       const namespaces = namespaceStore.items.map((ns) => ns.getName());
 
-      for (const versions of kinds) {
-        const store = getAvailableResource(versions)?.store;
-        if (!store) continue;
-        try {
-          await store.loadAll({ namespaces, reqInit: { signal } });
-          if (signal.aborted) return;
-          watches.push(store.subscribe());
-        } catch (_) {
-          // a kind that fails to load has no chart
-        }
-      }
+      const stores = kinds.map((versions) => getAvailableResource(versions)?.store);
 
-      try {
-        const eventStore = Renderer.K8sApi.eventStore;
-        await eventStore.loadAll({ namespaces, reqInit: { signal } });
+      for (const store of [...stores, Renderer.K8sApi.eventStore]) {
+        if (!store) continue;
+        // `loadAll` never rejects. With `onLoadFailure` it loads every list it
+        // can and keeps the error of each failed one in `store.loadErrors`;
+        // without it, the first failed list fails the whole load and resets
+        // the host's store, which the list page of the kind shares.
+        await store.loadAll({ namespaces, reqInit: { signal }, onLoadFailure: ignoreLoadFailure });
         if (signal.aborted) return;
-        watches.push(eventStore.subscribe());
-      } catch (_) {
-        // events are best-effort
+        watches.push(store.subscribe());
       }
 
       if (!signal.aborted) setLoaded(true);
