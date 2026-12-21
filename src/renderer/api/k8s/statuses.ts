@@ -5,9 +5,10 @@
  * location of those conditions depends on the resource:
  *
  * - Top-level `status.conditions[]`: Gateway, GatewayClass, ListenerSet, Mesh
- * - `status.parents[].conditions[]`: HTTPRoute, GRPCRoute, TCPRoute, TLSRoute, UDPRoute, XBackend
+ * - `status.parents[].conditions[]`: HTTPRoute, GRPCRoute, TCPRoute, TLSRoute, UDPRoute, and
+ *   XBackend until Gateway API v1.6
  * - `status.ancestors[].conditions[]`: BackendTLSPolicy, BackendTrafficPolicy and other
- *   policy resources
+ *   policy resources, and XBackend since Gateway API v1.7
  *
  * ReferenceGrant has no status and is therefore not categorizable.
  *
@@ -79,6 +80,15 @@ function pushNestedConditions(target: NormalizedCondition[], entries: unknown): 
 }
 
 /**
+ * The entries of a status that has one per parent or ancestor. No resource has
+ * both lists; an XBackend has `ancestors` since Gateway API v1.7 and `parents`
+ * until v1.6.
+ */
+export function getStatusEntries<A, P>(status: { ancestors?: A; parents?: P } | undefined): A | P | undefined {
+  return status?.ancestors ?? status?.parents;
+}
+
+/**
  * Collects all conditions from a Gateway API resource status, regardless of
  * whether they live at the top level, under `parents[]`, or under
  * `ancestors[]`.
@@ -100,8 +110,7 @@ function collectConditions(status: unknown): NormalizedCondition[] {
 
   // Route conditions live under each parent reference, policy conditions
   // under each ancestor reference.
-  pushNestedConditions(conditions, record.parents);
-  pushNestedConditions(conditions, record.ancestors);
+  pushNestedConditions(conditions, getStatusEntries(record));
 
   return conditions;
 }

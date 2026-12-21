@@ -1,4 +1,5 @@
 import { Renderer } from "@freelensapp/extensions";
+import { getStatusEntries } from "../k8s/statuses";
 import {
   type BackendTLSPolicyValidation,
   type GatewayKubeObjectCRD,
@@ -40,20 +41,39 @@ export interface BackendSpec {
   tls?: BackendTLS;
 }
 
+/** an entry of `status.ancestors`, since v1.7 */
 export interface BackendAncestorStatus {
+  controllerName: string;
+  ancestorRef: ParentReference;
+  conditions?: Renderer.K8sApi.Condition[];
+}
+
+/** an entry of `status.parents`, until v1.6 */
+export interface BackendParentStatus {
   controllerName: string;
   parentRef: ParentReference;
   conditions?: Renderer.K8sApi.Condition[];
 }
 
 export interface BackendStatus {
-  /** the Go field `Ancestors` */
-  parents?: BackendAncestorStatus[];
+  /** since v1.7 */
+  ancestors?: BackendAncestorStatus[];
+  /** until v1.6 */
+  parents?: BackendParentStatus[];
 }
 
-// Whether any parent has accepted the backend.
+// The ancestors of the backend, those of v1.6 in the shape of v1.7.
+export function getBackendAncestors(status: BackendStatus | undefined): BackendAncestorStatus[] {
+  return (getStatusEntries(status) ?? []).map((entry) =>
+    "ancestorRef" in entry
+      ? entry
+      : { controllerName: entry.controllerName, ancestorRef: entry.parentRef, conditions: entry.conditions },
+  );
+}
+
+// Whether any ancestor has accepted the backend.
 export function isBackendAccepted(status: BackendStatus | undefined): boolean {
-  return status?.parents?.some((parent) => hasTrueCondition(parent.conditions, "Accepted")) ?? false;
+  return getBackendAncestors(status).some((ancestor) => hasTrueCondition(ancestor.conditions, "Accepted"));
 }
 
 // The port number, followed by the port's name when it has one.
