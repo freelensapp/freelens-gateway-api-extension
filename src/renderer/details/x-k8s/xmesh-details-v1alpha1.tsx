@@ -1,8 +1,8 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { XMesh } from "../../api/x-k8s";
+import styles from "../k8s/common.module.scss";
 import { ReferenceLink } from "../k8s/reference-link";
-import styles from "./common.module.scss";
 
 const {
   Component: { BadgeBoolean, DrawerItem, DrawerTitle },

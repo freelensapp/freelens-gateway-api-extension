@@ -392,9 +392,9 @@ does not reject one that declares another prop as optional next to `params`; tha
 - SCSS modules get TypeScript declarations (`*.module.d.scss.ts`), written during the renderer build (see
   "CSS module declarations"). They are committed, because `pnpm type:check` runs without a build; commit the
   regenerated file with a change to its SCSS module. `pnpm clean:dts` removes them.
-- Common detail view styles are in `src/renderer/details/k8s/common.module.scss` and
-  `src/renderer/details/x-k8s/common.module.scss`. SCSS variables are in `src/renderer/vars.scss`, used with
-  `@use` and a relative path, such as `@use "../../vars"`.
+- Common detail view styles are in `src/renderer/details/k8s/common.module.scss`, which the panels of the experimental
+  kinds in `src/renderer/details/x-k8s/` import too. SCSS variables are in `src/renderer/vars.scss`, used with `@use`
+  and a relative path, such as `@use "../../vars"`.
 - Icons are SVG files imported with `?raw` and rendered by `Renderer.Component.Icon` through its `svg` prop.
 
 ## Rules That Fail Silently
