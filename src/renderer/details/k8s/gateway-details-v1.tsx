@@ -1,6 +1,7 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { Gateway } from "../../api/k8s";
+import { formatSelector } from "../../api/k8s/types";
 import styles from "./common.module.scss";
 import { ReferenceLink } from "./reference-link";
 
@@ -28,17 +29,6 @@ function formatAddress(address: GatewaySpecAddress | GatewayStatusAddress): stri
   const value = address.value ?? "-";
 
   return `${type}: ${value}`;
-}
-
-function formatSelector(selector: { matchLabels?: Record<string, string | undefined> } | undefined): string {
-  if (!selector?.matchLabels || Object.keys(selector.matchLabels).length === 0) {
-    return "-";
-  }
-
-  return Object.entries(selector.matchLabels)
-    .filter(([, value]) => value !== undefined)
-    .map(([key, value]) => `${key}=${value}`)
-    .join(", ");
 }
 
 function formatGroupKinds(kinds: Array<{ group?: string; kind: string }> | undefined): string {

@@ -140,8 +140,9 @@ src/
                                  #   their grid
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
-  renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the TLS
-                                 #   validation that BackendTLSPolicy and XBackend share, and ReferenceLink
+  renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
+                                 #   several kinds share (TLS validation, session persistence, ancestors),
+                                 #   and ReferenceLink
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header,
                                  #   and the warning of a failed load (LoadErrors)
@@ -243,6 +244,19 @@ otherwise. Gateway API pairs `+required` with `omitempty` throughout. A field st
 that the type covers, or that the CRD serves, leaves it optional: without a conversion webhook, the API server serves an
 object created through one version through every other as it is (`TLSRouteSpec.hostnames`, required in v1 but not in
 v1alpha2). Code reads a required field without a fallback, and shows `-` for an optional one that is not set.
+
+An experimental field can also change its shape between two releases under the same `apiVersion`: XBackend is
+`v1alpha1` in v1.6 and in v1.7, with `status.parents` in the one and `status.ancestors` in the other. A cluster can run
+the CRDs of either, so one model class reads both shapes:
+
+- **Types**: they hold the fields of both releases, each that only one of them has with a comment that names it
+  (`since v1.7`, `until v1.6`). Such a field is optional, also where its own release requires it.
+- **One function per field** chooses between the shapes, next to the type: `getBackendAncestors` for the ancestors of
+  an XBackend, on `getStatusEntries` of `api/k8s/statuses.ts`, which `getStatusCategory` uses too,
+  `getBackendPortNumber` for its port, and `getSessionCookie` and `getSessionName` for a `SessionPersistence`. The list,
+  the details and the status categories of the Overview call it, and none of them reads the fields of a release itself.
+- An object has the shape of one release only, as the API server drops the fields that its CRD does not have. After an
+  upgrade of the CRDs, an object written before has neither, until its owner writes it again.
 
 A kind served in more than one API version has one model class per version (`TCPRoute_v1`, `TCPRoute_v1alpha2`).
 The host has a store for every served version of a CRD, so the static `getStore()` of every class whose version is
@@ -378,9 +392,9 @@ does not reject one that declares another prop as optional next to `params`; tha
 - SCSS modules get TypeScript declarations (`*.module.d.scss.ts`), written during the renderer build (see
   "CSS module declarations"). They are committed, because `pnpm type:check` runs without a build; commit the
   regenerated file with a change to its SCSS module. `pnpm clean:dts` removes them.
-- Common detail view styles are in `src/renderer/details/k8s/common.module.scss` and
-  `src/renderer/details/x-k8s/common.module.scss`. SCSS variables are in `src/renderer/vars.scss`, used with
-  `@use` and a relative path, such as `@use "../../vars"`.
+- Common detail view styles are in `src/renderer/details/k8s/common.module.scss`, which the panels of the experimental
+  kinds in `src/renderer/details/x-k8s/` import too. SCSS variables are in `src/renderer/vars.scss`, used with `@use`
+  and a relative path, such as `@use "../../vars"`.
 - Icons are SVG files imported with `?raw` and rendered by `Renderer.Component.Icon` through its `svg` prop.
 
 ## Rules That Fail Silently
@@ -413,6 +427,11 @@ mechanism; this is the list to check a change against.
 - **A field is optional as the kubebuilder markers make it, not as
   `omitempty` does.** A field typed required that the API leaves optional
   throws or shows `undefined` where it is missing ("CRD KubeObject Pattern").
+- **A field with two shapes under one `apiVersion` is read through its
+  function.** A view that reads `status.ancestors` or `status.parents` of an
+  XBackend itself shows nothing on a cluster with the CRDs of the other
+  release, and the integration tests run only the newest ones ("CRD
+  KubeObject Pattern").
 - **A details panel is registered through `detailsFor`, and every model
   declares its own `kind` and `apiVersion`.** A registration written as a
   plain object accepts any details component for any kind, and without the

@@ -85,8 +85,8 @@ export const kindViews = {
   referencegrant: { title: "Reference Grants", detailsText: "From" },
   listenerset: { title: "Listener Sets", detailsText: "Parent Reference" },
   backendtlspolicy: { title: "Backend TLS Policies", detailsText: "Target Refs" },
-  xbackendtrafficpolicy: { title: "Backend Traffic Policies", detailsText: "Target Refs" },
-  xbackend: { title: "Backends", detailsText: "Protocol" },
+  xbackendtrafficpolicy: { title: "Backend Traffic Policies", detailsText: "Header Name" },
+  xbackend: { title: "Backends", detailsText: "Endpoint Selector" },
   xmesh: { title: "Meshes", detailsText: "Controller Name" },
 } satisfies Record<string, { title: string; detailsText: string }>;
 

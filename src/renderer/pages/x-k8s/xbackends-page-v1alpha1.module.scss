@@ -1,7 +1,7 @@
 .page {
   :global(.TableCell) {
     &.name {
-      flex-grow: 1.3;
+      flex-grow: 2.4;
     }
 
     &.namespace {
@@ -9,10 +9,10 @@
     }
 
     &.type {
-      flex-grow: 1;
+      flex-grow: 1.7;
     }
 
-    &.hostname {
+    &.endpoint {
       flex-grow: 1.5;
     }
 
@@ -29,11 +29,11 @@
     }
 
     &.accepted {
-      flex-grow: 0.5;
+      flex-grow: 0.7;
     }
 
     &.age {
-      flex-grow: 0.3;
+      flex-grow: 0.6;
     }
   }
 }

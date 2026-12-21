@@ -10,12 +10,18 @@ const {
   Util: { createReactKey },
 } = Renderer;
 
-export interface PolicyAncestorsProps {
-  object: Renderer.K8sApi.KubeObject;
-  ancestors: PolicyAncestorStatus[];
+/** An ancestor of a policy, or of an XBackend, which can have no conditions. */
+export interface AncestorStatus extends Omit<PolicyAncestorStatus, "conditions"> {
+  conditions?: PolicyAncestorStatus["conditions"];
 }
 
-// The `status.ancestors` of a policy: per ancestor, a link to it, the controller that reports it and the conditions.
+export interface PolicyAncestorsProps {
+  object: Renderer.K8sApi.KubeObject;
+  ancestors: AncestorStatus[];
+}
+
+// The ancestors in the status of a policy or an XBackend: per ancestor, a link to it, the controller that reports it
+// and the conditions.
 export const PolicyAncestors = observer(({ object, ancestors }: PolicyAncestorsProps) => {
   const objectNs = object.getNs();
 
@@ -27,6 +33,7 @@ export const PolicyAncestors = observer(({ object, ancestors }: PolicyAncestorsP
           const { ancestorRef } = ancestor;
           const group = ancestorRef.group ?? gatewayApiGroup;
           const kind = ancestorRef.kind ?? "Gateway";
+          const conditions = ancestor.conditions ?? [];
 
           return (
             <div key={`${ancestor.controllerName}/${createReactKey(ancestorRef)}`}>
@@ -54,7 +61,7 @@ export const PolicyAncestors = observer(({ object, ancestors }: PolicyAncestorsP
                 {ancestorRef.port}
               </DrawerItem>
               <DrawerItem name="Conditions">
-                {ancestor.conditions.length > 0 ? ancestor.conditions.map(formatCondition).join(", ") : "-"}
+                {conditions.length > 0 ? conditions.map(formatCondition).join(", ") : "-"}
               </DrawerItem>
             </div>
           );

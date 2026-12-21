@@ -1,17 +1,18 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { XBackend } from "../../api/x-k8s";
-import { formatBackendPort, isBackendAccepted } from "../../api/x-k8s/xbackend-v1alpha1";
+import {
+  formatBackendEndpoint,
+  formatBackendPort,
+  getBackendPortNumber,
+  isBackendAccepted,
+} from "../../api/x-k8s/xbackend-v1alpha1";
 import { namespaceCell } from "../k8s/shared";
 import styles from "./xbackends-page-v1alpha1.module.scss";
 
 const {
   Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
-
-function getHostname(item: XBackend): string {
-  return item.spec?.externalHostname?.hostname ?? "-";
-}
 
 function getProtocol(item: XBackend): string {
   return item.spec?.protocol ?? "-";
@@ -33,20 +34,20 @@ export const XBackendsPage = observer(() => {
         name: (item: XBackend) => item.getName(),
         namespace: (item: XBackend) => item.getNs() ?? "",
         type: (item: XBackend) => item.spec?.type ?? "",
-        hostname: (item: XBackend) => getHostname(item),
-        port: (item: XBackend) => item.spec?.port?.port ?? 0,
+        endpoint: (item: XBackend) => formatBackendEndpoint(item.spec),
+        port: (item: XBackend) => getBackendPortNumber(item.spec?.port) ?? 0,
         protocol: (item: XBackend) => getProtocol(item),
         tlsMode: (item: XBackend) => getTLSMode(item),
         accepted: (item: XBackend) => String(isBackendAccepted(item.status)),
         age: (item: XBackend) => item.getCreationTimestamp(),
       }}
-      searchFilters={[(item: XBackend) => item.getSearchFields(), (item: XBackend) => getHostname(item)]}
+      searchFilters={[(item: XBackend) => item.getSearchFields(), (item: XBackend) => formatBackendEndpoint(item.spec)]}
       renderHeaderTitle={XBackend.crd.title}
       renderTableHeader={[
         { title: "Name", sortBy: "name", className: styles.name },
         { title: "Namespace", sortBy: "namespace", className: styles.namespace },
         { title: "Type", sortBy: "type", className: styles.type },
-        { title: "Hostname", sortBy: "hostname", className: styles.hostname },
+        { title: "Endpoint", sortBy: "endpoint", className: styles.endpoint },
         { title: "Port", sortBy: "port", className: styles.port },
         { title: "Protocol", sortBy: "protocol", className: styles.protocol },
         { title: "TLS Mode", sortBy: "tlsMode", className: styles.tlsMode },
@@ -57,7 +58,7 @@ export const XBackendsPage = observer(() => {
         <WithTooltip>{item.getName()}</WithTooltip>,
         namespaceCell(item.getNs()),
         <WithTooltip>{item.spec?.type ?? "-"}</WithTooltip>,
-        <WithTooltip>{getHostname(item)}</WithTooltip>,
+        <WithTooltip>{formatBackendEndpoint(item.spec)}</WithTooltip>,
         <WithTooltip>{formatBackendPort(item.spec?.port)}</WithTooltip>,
         getProtocol(item),
         getTLSMode(item),

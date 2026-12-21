@@ -3,7 +3,7 @@ declare const classNames: {
   readonly name: "name";
   readonly namespace: "namespace";
   readonly type: "type";
-  readonly hostname: "hostname";
+  readonly endpoint: "endpoint";
   readonly port: "port";
   readonly protocol: "protocol";
   readonly tlsMode: "tlsMode";
