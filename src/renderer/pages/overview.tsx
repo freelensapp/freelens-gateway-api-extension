@@ -65,8 +65,9 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
 
     (async () => {
       const crdStore = Renderer.K8sApi.crdStore;
-      const loadedCrds = (await crdStore.loadAll()) || [];
-      if (!signal.aborted) setCrds(loadedCrds);
+      const loadedCrds = (await crdStore.loadAll({ reqInit: { signal } })) || [];
+      if (signal.aborted) return;
+      setCrds(loadedCrds);
 
       const namespaceStore = Renderer.K8sApi.namespaceStore;
       await namespaceStore.loadAll({ namespaces: [], reqInit: { signal } });
