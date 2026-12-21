@@ -1,8 +1,7 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { TCPRoute } from "../../api/k8s/tcp-route-v1alpha2";
-import { withErrorPage } from "../../components/error-page";
-import { type GatewayPageProps, namespaceCell } from "./shared";
+import { namespaceCell } from "./shared";
 import styles from "./tcp-routes-page-v1alpha2.module.scss";
 
 const {
@@ -17,36 +16,34 @@ function isAccepted(item: TCPRoute): boolean {
   );
 }
 
-export const TCPRoutesPage = observer((props: GatewayPageProps) =>
-  withErrorPage(props, () => {
-    const store = TCPRoute.getStore<TCPRoute>();
+export const TCPRoutesPage = observer(() => {
+  const store = TCPRoute.getStore<TCPRoute>();
 
-    return (
-      <KubeObjectListLayout<TCPRoute, any>
-        tableId={`${TCPRoute.crd.plural}Table`}
-        className={styles.page}
-        store={store}
-        sortingCallbacks={{
-          name: (item: TCPRoute) => item.getName(),
-          namespace: (item: TCPRoute) => item.getNs() ?? "",
-          accepted: (item: TCPRoute) => String(isAccepted(item)),
-          age: (item: TCPRoute) => item.getCreationTimestamp(),
-        }}
-        searchFilters={[(item: TCPRoute) => item.getSearchFields()]}
-        renderHeaderTitle={TCPRoute.crd.title}
-        renderTableHeader={[
-          { title: "Name", sortBy: "name", className: styles.name },
-          { title: "Namespace", sortBy: "namespace", className: styles.namespace },
-          { title: "Accepted", sortBy: "accepted", className: styles.accepted },
-          { title: "Age", sortBy: "age", className: styles.age },
-        ]}
-        renderTableContents={(item: TCPRoute) => [
-          <WithTooltip>{item.getName()}</WithTooltip>,
-          namespaceCell(item.getNs()),
-          <BadgeBoolean value={isAccepted(item)} />,
-          <KubeObjectAge object={item} key="age" />,
-        ]}
-      />
-    );
-  }),
-);
+  return (
+    <KubeObjectListLayout<TCPRoute, any>
+      tableId={`${TCPRoute.crd.plural}Table`}
+      className={styles.page}
+      store={store}
+      sortingCallbacks={{
+        name: (item: TCPRoute) => item.getName(),
+        namespace: (item: TCPRoute) => item.getNs() ?? "",
+        accepted: (item: TCPRoute) => String(isAccepted(item)),
+        age: (item: TCPRoute) => item.getCreationTimestamp(),
+      }}
+      searchFilters={[(item: TCPRoute) => item.getSearchFields()]}
+      renderHeaderTitle={TCPRoute.crd.title}
+      renderTableHeader={[
+        { title: "Name", sortBy: "name", className: styles.name },
+        { title: "Namespace", sortBy: "namespace", className: styles.namespace },
+        { title: "Accepted", sortBy: "accepted", className: styles.accepted },
+        { title: "Age", sortBy: "age", className: styles.age },
+      ]}
+      renderTableContents={(item: TCPRoute) => [
+        <WithTooltip>{item.getName()}</WithTooltip>,
+        namespaceCell(item.getNs()),
+        <BadgeBoolean value={isAccepted(item)} />,
+        <KubeObjectAge object={item} key="age" />,
+      ]}
+    />
+  );
+});

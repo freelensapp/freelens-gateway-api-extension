@@ -2,44 +2,41 @@ import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { BackendTLSPolicy } from "../../api/k8s";
 import { isPolicyAccepted } from "../../api/k8s/types";
-import { withErrorPage } from "../../components/error-page";
 import styles from "./backend-tls-policies-page-v1.module.scss";
-import { type GatewayPageProps, namespaceCell } from "./shared";
+import { namespaceCell } from "./shared";
 
 const {
   Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
-export const BackendTLSPoliciesPage = observer((props: GatewayPageProps) =>
-  withErrorPage(props, () => {
-    const store = BackendTLSPolicy.getStore<BackendTLSPolicy>();
+export const BackendTLSPoliciesPage = observer(() => {
+  const store = BackendTLSPolicy.getStore<BackendTLSPolicy>();
 
-    return (
-      <KubeObjectListLayout<BackendTLSPolicy, any>
-        tableId={`${BackendTLSPolicy.crd.plural}Table`}
-        className={styles.page}
-        store={store}
-        sortingCallbacks={{
-          name: (item: BackendTLSPolicy) => item.getName(),
-          namespace: (item: BackendTLSPolicy) => item.getNs() ?? "",
-          accepted: (item: BackendTLSPolicy) => String(isPolicyAccepted(item.status)),
-          age: (item: BackendTLSPolicy) => item.getCreationTimestamp(),
-        }}
-        searchFilters={[(item: BackendTLSPolicy) => item.getSearchFields()]}
-        renderHeaderTitle={BackendTLSPolicy.crd.title}
-        renderTableHeader={[
-          { title: "Name", sortBy: "name", className: styles.name },
-          { title: "Namespace", sortBy: "namespace", className: styles.namespace },
-          { title: "Accepted", sortBy: "accepted", className: styles.accepted },
-          { title: "Age", sortBy: "age", className: styles.age },
-        ]}
-        renderTableContents={(item: BackendTLSPolicy) => [
-          <WithTooltip>{item.getName()}</WithTooltip>,
-          namespaceCell(item.getNs()),
-          <BadgeBoolean value={isPolicyAccepted(item.status)} />,
-          <KubeObjectAge object={item} key="age" />,
-        ]}
-      />
-    );
-  }),
-);
+  return (
+    <KubeObjectListLayout<BackendTLSPolicy, any>
+      tableId={`${BackendTLSPolicy.crd.plural}Table`}
+      className={styles.page}
+      store={store}
+      sortingCallbacks={{
+        name: (item: BackendTLSPolicy) => item.getName(),
+        namespace: (item: BackendTLSPolicy) => item.getNs() ?? "",
+        accepted: (item: BackendTLSPolicy) => String(isPolicyAccepted(item.status)),
+        age: (item: BackendTLSPolicy) => item.getCreationTimestamp(),
+      }}
+      searchFilters={[(item: BackendTLSPolicy) => item.getSearchFields()]}
+      renderHeaderTitle={BackendTLSPolicy.crd.title}
+      renderTableHeader={[
+        { title: "Name", sortBy: "name", className: styles.name },
+        { title: "Namespace", sortBy: "namespace", className: styles.namespace },
+        { title: "Accepted", sortBy: "accepted", className: styles.accepted },
+        { title: "Age", sortBy: "age", className: styles.age },
+      ]}
+      renderTableContents={(item: BackendTLSPolicy) => [
+        <WithTooltip>{item.getName()}</WithTooltip>,
+        namespaceCell(item.getNs()),
+        <BadgeBoolean value={isPolicyAccepted(item.status)} />,
+        <KubeObjectAge object={item} key="age" />,
+      ]}
+    />
+  );
+});

@@ -858,22 +858,21 @@ async function closeDetails(frame: Frame) {
 }
 
 /**
- * Throws when the extension's error boundary rendered its error page inside
- * the locator.
+ * Throws when the host's error boundary rendered its error view inside the
+ * locator, in place of a page or a panel of the extension that threw.
  */
-async function expectNoErrorPage(locator: Locator, where: string) {
-  // The class of `ErrorPage`, as CSS modules name it in the bundle.
-  const errorPages = await locator.locator('[class*="_errorPage_"]').count();
+async function expectNoErrorView(locator: Locator, where: string) {
+  const errorViews = await locator.locator(".ErrorBoundary").count();
 
-  if (errorPages > 0) {
-    throw new Error(`${where} shows ${errorPages} error page(s) of the extension`);
+  if (errorViews > 0) {
+    throw new Error(`${where} shows ${errorViews} error view(s) in place of the extension's component`);
   }
 }
 
 /**
  * Opens the Overview page of the extension and waits for the chart of each
  * kind, titled with the kind and the number of its objects, such as
- * `Gateways (1)`, after checking that the page rendered no error page. A kind
+ * `Gateways (1)`, after checking that the page rendered no error view. A kind
  * shown twice, once per served version, would match twice and fail the wait.
  */
 export async function openOverview(frame: Frame, pageIds: PageId[]) {
@@ -884,7 +883,7 @@ export async function openOverview(frame: Frame, pageIds: PageId[]) {
     await frame.getByText(`${kindViews[pageId].title} (1)`, { exact: true }).waitFor(viewTimeout);
   }
 
-  await expectNoErrorPage(frame.locator("main"), "The Overview");
+  await expectNoErrorView(frame.locator("main"), "The Overview");
 }
 
 /**
@@ -900,7 +899,7 @@ export async function openListPage(frame: Frame, pageId: PageId): Promise<Locato
     .filter({ has: frame.locator(".TableCell").getByText(testObjectName, { exact: true }) });
 
   await row.waitFor(viewTimeout);
-  await expectNoErrorPage(frame.locator("main"), `The ${kindViews[pageId].title} page`);
+  await expectNoErrorView(frame.locator("main"), `The ${kindViews[pageId].title} page`);
 
   return row;
 }
@@ -930,9 +929,9 @@ async function waitForDetailsApiVersion(frame: Frame): Promise<string> {
 
 /**
  * Opens the details of the row's object, waits for the text that only the
- * extension's details panel of the kind renders, checks that the extension's
- * error boundary rendered no error page in the drawer, and returns the API
- * version that the details URL names: the version the page chose.
+ * extension's details panel of the kind renders, checks that the host's error
+ * boundary rendered no error view in the drawer, and returns the API version
+ * that the details URL names: the version the page chose.
  */
 export async function openDetails(frame: Frame, pageId: PageId, row: Locator): Promise<string> {
   // The name is the first cell after the checkbox; a reference in another
@@ -943,7 +942,7 @@ export async function openDetails(frame: Frame, pageId: PageId, row: Locator): P
   const details = frame.locator(".KubeObjectDetails");
 
   await details.getByText(kindViews[pageId].detailsText, { exact: true }).first().waitFor(viewTimeout);
-  await expectNoErrorPage(details, `The details drawer of the ${kindViews[pageId].title} object`);
+  await expectNoErrorView(details, `The details drawer of the ${kindViews[pageId].title} object`);
 
   return apiVersion;
 }

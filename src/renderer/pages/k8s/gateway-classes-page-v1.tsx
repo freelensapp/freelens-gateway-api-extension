@@ -2,9 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { GatewayClass } from "../../api/k8s";
 import { hasTrueCondition } from "../../api/k8s/types";
-import { withErrorPage } from "../../components/error-page";
 import styles from "./gateway-classes-page-v1.module.scss";
-import { type GatewayPageProps } from "./shared";
 
 const {
   Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
@@ -18,36 +16,34 @@ function isAccepted(item: GatewayClass): boolean {
   return hasTrueCondition(item.status?.conditions, "Accepted");
 }
 
-export const GatewayClassesPage = observer((props: GatewayPageProps) =>
-  withErrorPage(props, () => {
-    const store = GatewayClass.getStore<GatewayClass>();
+export const GatewayClassesPage = observer(() => {
+  const store = GatewayClass.getStore<GatewayClass>();
 
-    return (
-      <KubeObjectListLayout<GatewayClass, any>
-        tableId={`${GatewayClass.crd.plural}Table`}
-        className={styles.page}
-        store={store}
-        sortingCallbacks={{
-          name: (item: GatewayClass) => item.getName(),
-          controller: (item: GatewayClass) => getControllerName(item),
-          accepted: (item: GatewayClass) => String(isAccepted(item)),
-          age: (item: GatewayClass) => item.getCreationTimestamp(),
-        }}
-        searchFilters={[(item: GatewayClass) => item.getSearchFields()]}
-        renderHeaderTitle={GatewayClass.crd.title}
-        renderTableHeader={[
-          { title: "Name", sortBy: "name", className: styles.name },
-          { title: "Controller", sortBy: "controller", className: styles.controller },
-          { title: "Accepted", sortBy: "accepted", className: styles.accepted },
-          { title: "Age", sortBy: "age", className: styles.age },
-        ]}
-        renderTableContents={(item: GatewayClass) => [
-          <WithTooltip>{item.getName()}</WithTooltip>,
-          <WithTooltip>{getControllerName(item)}</WithTooltip>,
-          <BadgeBoolean value={isAccepted(item)} />,
-          <KubeObjectAge object={item} key="age" />,
-        ]}
-      />
-    );
-  }),
-);
+  return (
+    <KubeObjectListLayout<GatewayClass, any>
+      tableId={`${GatewayClass.crd.plural}Table`}
+      className={styles.page}
+      store={store}
+      sortingCallbacks={{
+        name: (item: GatewayClass) => item.getName(),
+        controller: (item: GatewayClass) => getControllerName(item),
+        accepted: (item: GatewayClass) => String(isAccepted(item)),
+        age: (item: GatewayClass) => item.getCreationTimestamp(),
+      }}
+      searchFilters={[(item: GatewayClass) => item.getSearchFields()]}
+      renderHeaderTitle={GatewayClass.crd.title}
+      renderTableHeader={[
+        { title: "Name", sortBy: "name", className: styles.name },
+        { title: "Controller", sortBy: "controller", className: styles.controller },
+        { title: "Accepted", sortBy: "accepted", className: styles.accepted },
+        { title: "Age", sortBy: "age", className: styles.age },
+      ]}
+      renderTableContents={(item: GatewayClass) => [
+        <WithTooltip>{item.getName()}</WithTooltip>,
+        <WithTooltip>{getControllerName(item)}</WithTooltip>,
+        <BadgeBoolean value={isAccepted(item)} />,
+        <KubeObjectAge object={item} key="age" />,
+      ]}
+    />
+  );
+});

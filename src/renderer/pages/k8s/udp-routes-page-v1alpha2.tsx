@@ -1,8 +1,7 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { UDPRoute } from "../../api/k8s/udp-route-v1alpha2";
-import { withErrorPage } from "../../components/error-page";
-import { type GatewayPageProps, namespaceCell } from "./shared";
+import { namespaceCell } from "./shared";
 import styles from "./udp-routes-page-v1alpha2.module.scss";
 
 const {
@@ -17,36 +16,34 @@ function isAccepted(item: UDPRoute): boolean {
   );
 }
 
-export const UDPRoutesPage = observer((props: GatewayPageProps) =>
-  withErrorPage(props, () => {
-    const store = UDPRoute.getStore<UDPRoute>();
+export const UDPRoutesPage = observer(() => {
+  const store = UDPRoute.getStore<UDPRoute>();
 
-    return (
-      <KubeObjectListLayout<UDPRoute, any>
-        tableId={`${UDPRoute.crd.plural}Table`}
-        className={styles.page}
-        store={store}
-        sortingCallbacks={{
-          name: (item: UDPRoute) => item.getName(),
-          namespace: (item: UDPRoute) => item.getNs() ?? "",
-          accepted: (item: UDPRoute) => String(isAccepted(item)),
-          age: (item: UDPRoute) => item.getCreationTimestamp(),
-        }}
-        searchFilters={[(item: UDPRoute) => item.getSearchFields()]}
-        renderHeaderTitle={UDPRoute.crd.title}
-        renderTableHeader={[
-          { title: "Name", sortBy: "name", className: styles.name },
-          { title: "Namespace", sortBy: "namespace", className: styles.namespace },
-          { title: "Accepted", sortBy: "accepted", className: styles.accepted },
-          { title: "Age", sortBy: "age", className: styles.age },
-        ]}
-        renderTableContents={(item: UDPRoute) => [
-          <WithTooltip>{item.getName()}</WithTooltip>,
-          namespaceCell(item.getNs()),
-          <BadgeBoolean value={isAccepted(item)} />,
-          <KubeObjectAge object={item} key="age" />,
-        ]}
-      />
-    );
-  }),
-);
+  return (
+    <KubeObjectListLayout<UDPRoute, any>
+      tableId={`${UDPRoute.crd.plural}Table`}
+      className={styles.page}
+      store={store}
+      sortingCallbacks={{
+        name: (item: UDPRoute) => item.getName(),
+        namespace: (item: UDPRoute) => item.getNs() ?? "",
+        accepted: (item: UDPRoute) => String(isAccepted(item)),
+        age: (item: UDPRoute) => item.getCreationTimestamp(),
+      }}
+      searchFilters={[(item: UDPRoute) => item.getSearchFields()]}
+      renderHeaderTitle={UDPRoute.crd.title}
+      renderTableHeader={[
+        { title: "Name", sortBy: "name", className: styles.name },
+        { title: "Namespace", sortBy: "namespace", className: styles.namespace },
+        { title: "Accepted", sortBy: "accepted", className: styles.accepted },
+        { title: "Age", sortBy: "age", className: styles.age },
+      ]}
+      renderTableContents={(item: UDPRoute) => [
+        <WithTooltip>{item.getName()}</WithTooltip>,
+        namespaceCell(item.getNs()),
+        <BadgeBoolean value={isAccepted(item)} />,
+        <KubeObjectAge object={item} key="age" />,
+      ]}
+    />
+  );
+});

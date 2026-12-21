@@ -1,10 +1,9 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { Gateway, HTTPRoute } from "../../api/k8s";
-import { withErrorPage } from "../../components/error-page";
 import { getHTTPRouteLinks, type HTTPRouteLink } from "./http-route-links";
 import styles from "./http-routes-page-v1.module.scss";
-import { type GatewayPageProps, namespaceCell } from "./shared";
+import { namespaceCell } from "./shared";
 
 const {
   Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
@@ -45,42 +44,40 @@ function renderLinks(links: HTTPRouteLink[]) {
   ));
 }
 
-export const HTTPRoutesPage = observer((props: GatewayPageProps) =>
-  withErrorPage(props, () => {
-    const store = HTTPRoute.getStore<HTTPRoute>();
-    const gatewayStore = getGatewayStore();
-    const getLinkTexts = (item: HTTPRoute) => getHTTPRouteLinks(item, gatewayStore?.items).map((link) => link.text);
+export const HTTPRoutesPage = observer(() => {
+  const store = HTTPRoute.getStore<HTTPRoute>();
+  const gatewayStore = getGatewayStore();
+  const getLinkTexts = (item: HTTPRoute) => getHTTPRouteLinks(item, gatewayStore?.items).map((link) => link.text);
 
-    return (
-      <KubeObjectListLayout<HTTPRoute, any>
-        tableId={`${HTTPRoute.crd.plural}Table`}
-        className={styles.page}
-        store={store}
-        dependentStores={gatewayStore ? [gatewayStore] : []}
-        sortingCallbacks={{
-          name: (item: HTTPRoute) => item.getName(),
-          namespace: (item: HTTPRoute) => item.getNs() ?? "",
-          routes: (item: HTTPRoute) => getLinkTexts(item).join(","),
-          accepted: (item: HTTPRoute) => String(isAccepted(item)),
-          age: (item: HTTPRoute) => item.getCreationTimestamp(),
-        }}
-        searchFilters={[(item: HTTPRoute) => item.getSearchFields(), getLinkTexts]}
-        renderHeaderTitle={HTTPRoute.crd.title}
-        renderTableHeader={[
-          { title: "Name", sortBy: "name", className: styles.name },
-          { title: "Namespace", sortBy: "namespace", className: styles.namespace },
-          { title: "Routes", sortBy: "routes", className: styles.routes },
-          { title: "Accepted", sortBy: "accepted", className: styles.accepted },
-          { title: "Age", sortBy: "age", className: styles.age },
-        ]}
-        renderTableContents={(item: HTTPRoute) => [
-          <WithTooltip>{item.getName()}</WithTooltip>,
-          namespaceCell(item.getNs()),
-          <WithTooltip>{renderLinks(getHTTPRouteLinks(item, gatewayStore?.items))}</WithTooltip>,
-          <BadgeBoolean value={isAccepted(item)} />,
-          <KubeObjectAge object={item} key="age" />,
-        ]}
-      />
-    );
-  }),
-);
+  return (
+    <KubeObjectListLayout<HTTPRoute, any>
+      tableId={`${HTTPRoute.crd.plural}Table`}
+      className={styles.page}
+      store={store}
+      dependentStores={gatewayStore ? [gatewayStore] : []}
+      sortingCallbacks={{
+        name: (item: HTTPRoute) => item.getName(),
+        namespace: (item: HTTPRoute) => item.getNs() ?? "",
+        routes: (item: HTTPRoute) => getLinkTexts(item).join(","),
+        accepted: (item: HTTPRoute) => String(isAccepted(item)),
+        age: (item: HTTPRoute) => item.getCreationTimestamp(),
+      }}
+      searchFilters={[(item: HTTPRoute) => item.getSearchFields(), getLinkTexts]}
+      renderHeaderTitle={HTTPRoute.crd.title}
+      renderTableHeader={[
+        { title: "Name", sortBy: "name", className: styles.name },
+        { title: "Namespace", sortBy: "namespace", className: styles.namespace },
+        { title: "Routes", sortBy: "routes", className: styles.routes },
+        { title: "Accepted", sortBy: "accepted", className: styles.accepted },
+        { title: "Age", sortBy: "age", className: styles.age },
+      ]}
+      renderTableContents={(item: HTTPRoute) => [
+        <WithTooltip>{item.getName()}</WithTooltip>,
+        namespaceCell(item.getNs()),
+        <WithTooltip>{renderLinks(getHTTPRouteLinks(item, gatewayStore?.items))}</WithTooltip>,
+        <BadgeBoolean value={isAccepted(item)} />,
+        <KubeObjectAge object={item} key="age" />,
+      ]}
+    />
+  );
+});
