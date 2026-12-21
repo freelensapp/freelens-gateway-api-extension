@@ -58,7 +58,6 @@ jobs:
 
     env:
       DO_NOT_TRACK: "1"
-      TURBOREPO_CACHE: ${{ github.workspace }}/.turbo
       RUNS_ON: ${{ github.event.inputs.runs-on }}
 
     permissions:
@@ -107,40 +106,9 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
 
-      - name: Get pnpm cache directory
-        working-directory: tmp/freelens
-        shell: bash
-        run: |
-          pnpm_cache_dir="$(pnpm store path)"
-          echo "pnpm_cache_dir=${pnpm_cache_dir}" | tee -a "${GITHUB_ENV}"
-
-      - name: Use pnpm cache
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.pnpm_cache_dir }}
-          key: ${{ env.RUNS_ON }}-node-${{ hashFiles('tmp/freelens/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ env.RUNS_ON }}-node-
-
-      - name: Use Turborepo cache
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.TURBOREPO_CACHE }}
-          key: ${{ env.RUNS_ON }}-turborepo-${{ hashFiles('tmp/freelens/package.json', 'tmp/freelens/freelens/package.json', 'tmp/freelens/packages/**/package.json', 'tmp/freelens/pnpm-lock.yaml','tmp/freelens/turbo.json') }}
-          restore-keys: |
-            ${{ env.RUNS_ON }}-turborepo-
-
-      # Turborepo does not cache the binaries that ensure-binaries downloads,
-      # see "Bundled Binary Versions" in Freelens's AGENTS.md. The build hashes
-      # every restored binary against the lock, so the cache is safe to use.
-      - name: Use bundled binaries cache
-        uses: actions/cache@v6
-        with:
-          path: tmp/freelens/freelens/binaries
-          key: ${{ runner.os }}-${{ runner.arch }}-binaries-${{ hashFiles('tmp/freelens/freelens/binaries.lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-binaries-
-
+      # No caches: an agent session must not save one, as it can change what the
+      # cache holds, and no other workflow saves the build of tmp/freelens that
+      # one would restore.
       - name: Install pnpm dependencies
         id: install-pnpm
         working-directory: tmp/freelens
