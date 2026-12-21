@@ -1,17 +1,10 @@
 import { Common, Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { useState } from "react";
+import { customizeEventsHeader } from "./gateway-api-events-header";
 
 const {
-  Component: {
-    KubeObjectListLayout,
-    Icon,
-    KubeObjectAge,
-    NamespaceSelectBadge,
-    WithTooltip,
-    TabLayout,
-    ReactiveDuration,
-  },
+  Component: { KubeObjectListLayout, KubeObjectAge, NamespaceSelectBadge, WithTooltip, TabLayout, ReactiveDuration },
   Navigation: { getDetailsUrl, navigate },
   K8sApi: { eventStore, apiManager },
 } = Renderer;
@@ -84,39 +77,8 @@ export const GatewayApiEvents = observer((props: GatewayApiEventsProps) => {
 
   const visibleItems = compact ? items.slice(0, compactLimit) : items;
 
-  const customizeHeader: Renderer.Component.HeaderCustomizer = ({ info, title, ...headerPlaceholders }) => {
-    const allEventsAreShown = visibleItems.length === items.length;
-
-    if (compact) {
-      if (allEventsAreShown) {
-        return { title };
-      }
-
-      return {
-        title,
-        info: (
-          <span>
-            {"("}
-            {visibleItems.length}
-            {" of "}
-            {items.length}
-            {")"}
-          </span>
-        ),
-      };
-    }
-
-    return {
-      info: (
-        <>
-          {info}
-          <Icon small material="help_outline" className="help-icon" tooltip={`Limited to ${eventStore.limit}`} />
-        </>
-      ),
-      title,
-      ...headerPlaceholders,
-    };
-  };
+  const customizeHeader: Renderer.Component.HeaderCustomizer = (placeholders) =>
+    customizeEventsHeader(placeholders, { compact, shown: visibleItems.length, total: items.length });
 
   const events = (
     <KubeObjectListLayout

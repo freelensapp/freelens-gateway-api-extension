@@ -138,7 +138,7 @@ src/
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the TLS
                                  #   validation that BackendTLSPolicy and XBackend share, and ReferenceLink
   renderer/details/x-k8s/        # Details panels of the experimental kinds
-  renderer/components/           # createAvailableVersionPage, the pie chart, the events list
+  renderer/components/           # createAvailableVersionPage, the pie chart, the events list and its header
   renderer/icons/                # SVG icons, imported with ?raw
   renderer/vars.scss             # SCSS variables
 test/freelens-extensions.ts      # Runtime stub of @freelensapp/extensions for Vitest

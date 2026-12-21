@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { customizeEventsHeader } from "./gateway-api-events-header";
+
+afterEach(() => {
+  cleanup();
+});
+
+// The placeholders the host's list layout passes to the customizer.
+const placeholders = {
+  title: <h5>Gateway API Events</h5>,
+  info: <span>3 items</span>,
+  filters: <span>filters</span>,
+  searchProps: { placeholder: "Search Events..." },
+};
+
+function renderHeader(header: ReturnType<typeof customizeEventsHeader>) {
+  render(
+    <>
+      {header.title}
+      {header.info}
+      {header.filters}
+    </>,
+  );
+}
+
+describe("customizeEventsHeader", () => {
+  it("keeps the host's placeholders of the full list, with no limit of the event store", () => {
+    const header = customizeEventsHeader(placeholders, { shown: 3, total: 3 });
+
+    expect(header).toBe(placeholders);
+
+    renderHeader(header);
+
+    expect(screen.getByText("Gateway API Events")).toBeDefined();
+    expect(screen.getByText("3 items")).toBeDefined();
+    expect(screen.queryByText(/Limited to/)).toBeNull();
+    expect(document.querySelector(".help-icon")).toBeNull();
+  });
+
+  it("shows the title alone in the compact list when it shows every event", () => {
+    const header = customizeEventsHeader(placeholders, { compact: true, shown: 3, total: 3 });
+
+    expect(header).toEqual({ title: placeholders.title });
+  });
+
+  it("shows how many events the compact list shows when it does not show all of them", () => {
+    const header = customizeEventsHeader(placeholders, { compact: true, shown: 10, total: 25 });
+
+    expect(Object.keys(header).sort()).toEqual(["info", "title"]);
+
+    renderHeader(header);
+
+    expect(screen.getByText("Gateway API Events")).toBeDefined();
+    expect(screen.getByText("(10 of 25)")).toBeDefined();
+    expect(screen.queryByText("3 items")).toBeNull();
+  });
+});
