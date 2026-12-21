@@ -128,21 +128,23 @@ src/
   main/index.ts                  # Main entry (Main.LensExtension), empty
   renderer/index.tsx             # Renderer entry (Renderer.LensExtension): every registration
   renderer/custom-resources.ts   # The model classes of customResources
-  renderer/custom-resource-columns.ts # The printer columns hidden in the host's views (customResourceColumns)
+  renderer/custom-resource-columns.ts # The printer columns hidden or rendered in the host's views
+                                 #   (customResourceColumns)
   renderer/api/k8s/              # Models of gateway.networking.k8s.io, one file per kind and version,
                                  #   shared types (types.ts) and the status categories of the Overview (statuses.ts)
   renderer/api/x-k8s/            # Models of gateway.networking.x-k8s.io
   renderer/pages/overview.tsx    # Overview page: a chart or a card per kind, and the events
   renderer/pages/overview-kinds.ts # The Overview's kinds, the choice of one version per kind, and what a
                                  #   kind's load shows (getKindLoad)
-  renderer/pages/overview-load.ts # Loads the Overview's kinds with the selected namespaces (loadSelected)
+  renderer/pages/overview-load.ts # Loads stores with the selected namespaces: the Overview's kinds (loadSelected),
+                                 #   and one store for several users at a time (loadShared)
   renderer/pages/overview-status.tsx # A kind on the Overview, as a chart or a card by the overview style, and
                                  #   their grid
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
                                  #   several kinds share (TLS validation, session persistence, ancestors),
-                                 #   and ReferenceLink
+                                 #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
                                  #   condition (ConditionBadge), and the warning of a failed load (LoadErrors)
@@ -330,8 +332,8 @@ extension's panels, as a raw value, so a condition that a panel shows as a badge
 the column out of the host's own list of the kind. The registrations are in `src/renderer/custom-resource-columns.ts`,
 built with `Renderer.K8sApi.columnsFor`, which takes `kind` and `apiVersions` from the model class as `detailsFor`
 does, and `src/renderer/index.tsx` assigns them to the field. A column that no panel shows is not named and stays as
-the host shows it, such as `Hostnames` of HTTPRoute and GRPCRoute: a column is hidden once the panel shows its value,
-in the same change, and shown again when the panel stops showing it. The host ignores a name that the definition does
+the host shows it, such as `Hostnames` of GRPCRoute: a column is hidden once the panel shows its value, in the same
+change, and shown again when the panel stops showing it. The host ignores a name that the definition does
 not have, without a word, so a typo leaves the column in place. A test compares the names with the columns of the CRDs
 of both integration sessions, in `integration/fixtures/<session>/printer-columns.json`, so that it needs no network,
 and fails as well on a column of a new release that is neither hidden nor known to stay. The files are made from the
@@ -345,6 +347,24 @@ for session in latest fallback; do
     yq eval-all -o=json '. as $item ireduce ({}; . * $item)' >"integration/fixtures/$session/printer-columns.json"
 done
 ```
+
+`Hostnames` of HTTPRoute is the one column with a `Render`: `HTTPRouteHostnames`
+(`src/renderer/details/k8s/http-route-hostnames.tsx`) shows the links of the list page, from `getHTTPRouteLinks`, one
+per line. `Hostnames` of GRPCRoute stays as text, as a gRPC endpoint is not a page to open. The host mounts a `Render`
+in two places:
+
+- in the details of an object, which it keys by the id of the object: another object, or closing the details, unmounts
+  it, and a new version of the same object, which every change of its status is, does not;
+- in its own list of the kind, which stays reachable by URL and from the command palette, once per row.
+
+The scheme of a link comes from the Gateways that the route names, so the component loads and watches their store in an
+effect that depends on the store alone. It loads through `loadShared` of `src/renderer/pages/overview-load.ts`, on
+`loadSelected`: every mounted instance shares one load, and the last one that unmounts aborts it and ends its watch.
+Loaded by each instance instead, the host's list would list the Gateways once per row. Until they are loaded, on a
+cluster without the Gateway CRD, for a user who may not read them, and for a Gateway outside the selected namespaces,
+the hostnames are text, as in the list page. The rows of the host's list have a fixed height, so the stylesheet of the
+component puts the entries on one line in a `.TableCell`. A `Render` that throws costs its column only: the host shows
+the raw value and logs the error.
 
 The host renders a cluster page with `params` as its only prop. A page that needs the extension instance, as the
 Overview does for its links and the pages of `createAvailableVersionPage` do for their props, is created once at module
@@ -494,6 +514,10 @@ mechanism; this is the list to check a change against.
   fails on a name that the CRDs do not have, but nothing checks that the panel
   shows the value, nor that `src/renderer/index.tsx` assigns the field ("CRD
   KubeObject Pattern").
+- **A `Render` of a printer column loads a store through `loadShared`.** The
+  host mounts it once in the details, but once per row in its own list of the
+  kind, and a load of its own in each would list the store once per row
+  ("CRD KubeObject Pattern").
 - **A reference to another object goes through `ReferenceLink`, a secret
   reference included.** A `LinkToObject` with a fixed or missing
   `apiVersion` leads to a URL that does not exist for a kind of another group,

@@ -1,4 +1,5 @@
-import type { Listener } from "../../api/k8s/gateway-v1";
+import { Gateway, type Listener } from "../../api/k8s/gateway-v1";
+
 import type { HTTPRouteRule } from "../../api/k8s/http-route-v1";
 import type { ParentReference } from "../../api/k8s/types";
 
@@ -21,6 +22,17 @@ interface GatewayForLinks {
   spec?: {
     listeners?: Listener[];
   };
+}
+
+// The host throws when the cluster does not serve the Gateway CRD. The routes
+// are shown without links then. It reads the host's observable API registry, so
+// a component that calls it is an `observer`.
+export function getGatewayStore() {
+  try {
+    return Gateway.getStore<Gateway>();
+  } catch (_) {
+    return undefined;
+  }
 }
 
 type Scheme = "http" | "https";

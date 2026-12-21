@@ -2,7 +2,7 @@ import { observable, runInAction } from "mobx";
 import { describe, expect, it, vi } from "vitest";
 import { getListCount } from "../components/load-lists";
 import { getKindLoad } from "./overview-kinds";
-import { type LoadableStore, loadSelected } from "./overview-load";
+import { type LoadableStore, loadSelected, loadShared } from "./overview-load";
 
 import type { Renderer } from "@freelensapp/extensions";
 
@@ -287,6 +287,44 @@ describe("loadSelected", () => {
     }
 
     dispose();
+  });
+});
+
+describe("loadShared", () => {
+  it("loads a store once for all its users, until the last one releases it", async () => {
+    const { context, select } = createContext(["one"]);
+    const store = new FakeStore({ isNamespaced: true }, context, [route]);
+
+    const releaseFirst = loadShared(store, context);
+    const releaseSecond = loadShared(store, context);
+    await store.answer();
+
+    expect(store.loads).toHaveLength(1);
+    expect(store.activeWatches).toBe(1);
+
+    releaseFirst();
+
+    expect(store.activeWatches).toBe(1);
+
+    releaseSecond();
+    select(["two"]);
+
+    expect(store.activeWatches).toBe(0);
+    expect(store.loads).toHaveLength(1);
+  });
+
+  it("loads again for a user that comes after the last one has released it", async () => {
+    const { context } = createContext(["one"]);
+    const store = new FakeStore({ isNamespaced: true }, context, [route]);
+
+    loadShared(store, context)();
+    const release = loadShared(store, context);
+    await store.answer();
+
+    expect(store.loads.map(({ signal }) => signal.aborted)).toEqual([true, false]);
+    expect(store.activeWatches).toBe(1);
+
+    release();
   });
 });
 

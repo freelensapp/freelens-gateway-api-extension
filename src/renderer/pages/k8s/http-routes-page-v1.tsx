@@ -1,9 +1,10 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
-import { Gateway, HTTPRoute } from "../../api/k8s";
+import { HTTPRoute } from "../../api/k8s";
 import { getConditionStatus } from "../../api/k8s/statuses";
 import { ConditionBadge } from "../../components/condition-badge";
-import { getHTTPRouteLinks, type HTTPRouteLink } from "./http-route-links";
+import { HTTPRouteHostname } from "./http-route-hostname";
+import { getGatewayStore, getHTTPRouteLinks, type HTTPRouteLink } from "./http-route-links";
 import styles from "./http-routes-page-v1.module.scss";
 import { namespaceCell } from "./shared";
 
@@ -11,29 +12,11 @@ const {
   Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
-// The host throws when the cluster does not serve the Gateway CRD. The routes
-// are listed without links then.
-function getGatewayStore() {
-  try {
-    return Gateway.getStore<Gateway>();
-  } catch (_) {
-    return undefined;
-  }
-}
-
-// As the host renders the rules of an Ingress: the link opens in the browser
-// and does not open the details of the row.
 function renderLinks(links: HTTPRouteLink[]) {
   return links.map((link, index) => (
     <span key={link.text}>
       {index > 0 && ", "}
-      {link.url ? (
-        <a href={link.url} rel="noreferrer" target="_blank" onClick={(event) => event.stopPropagation()}>
-          {link.text}
-        </a>
-      ) : (
-        link.text
-      )}
+      <HTTPRouteHostname link={link} />
     </span>
   ));
 }

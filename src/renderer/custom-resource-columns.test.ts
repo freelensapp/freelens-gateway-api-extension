@@ -33,9 +33,19 @@ describe("customResourceColumns", () => {
     expect(registered.map(([version]) => version).filter((version) => !(version in latestColumns))).toEqual([]);
   });
 
+  it("hides every column it names but the hostnames of HTTPRoute, which it renders", () => {
+    const rendered = customResourceColumns.flatMap(({ kind, columns }) =>
+      Object.entries(columns)
+        .filter(([, column]) => !column.hidden)
+        .map(([name]) => `${kind}: ${name}`),
+    );
+
+    expect(rendered).toEqual(["HTTPRoute: Hostnames"]);
+  });
+
   // The host never shows `Age` in the details. A column that a new release
   // adds shows up here, to be hidden if the panel of the kind shows it.
-  it("leaves only the hostnames of the routes to the host", () => {
+  it("leaves only the hostnames of GRPCRoute to the host", () => {
     const columnsOf = new Map(registered);
     const shown = customResources
       .flatMap(({ kind, crd }) => (crd?.apiVersions ?? []).map((apiVersion) => `${kind} ${apiVersion}`))
@@ -46,9 +56,6 @@ describe("customResourceColumns", () => {
       )
       .sort();
 
-    expect(shown).toEqual([
-      "GRPCRoute gateway.networking.k8s.io/v1: Hostnames",
-      "HTTPRoute gateway.networking.k8s.io/v1: Hostnames",
-    ]);
+    expect(shown).toEqual(["GRPCRoute gateway.networking.k8s.io/v1: Hostnames"]);
   });
 });
