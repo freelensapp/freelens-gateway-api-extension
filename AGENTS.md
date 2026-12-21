@@ -128,6 +128,7 @@ src/
   main/index.ts                  # Main entry (Main.LensExtension), empty
   renderer/index.tsx             # Renderer entry (Renderer.LensExtension): every registration
   renderer/custom-resources.ts   # The model classes of customResources
+  renderer/custom-resource-columns.ts # The printer columns hidden in the host's views (customResourceColumns)
   renderer/api/k8s/              # Models of gateway.networking.k8s.io, one file per kind and version,
                                  #   shared types (types.ts) and the status categories of the charts (statuses.ts)
   renderer/api/x-k8s/            # Models of gateway.networking.x-k8s.io
@@ -148,7 +149,8 @@ test/freelens-extensions.ts      # Runtime stub of @freelensapp/extensions for V
 environment-tests/               # Probes for the per-environment programs
 build/                           # Vite plugins: host modules, standard decorators, CSS module declarations
 integration/__tests__/           # Integration tests, run against Freelens dev over CDP, and their shared module
-integration/fixtures/            # Gateway API CRDs and test objects of the integration tests, per session
+integration/fixtures/            # Gateway API CRDs and test objects of the integration tests, per session, and
+                                 #   the printer columns of the CRDs, for a unit test
 docs/images/                     # Screenshot for README.md
 ```
 
@@ -298,6 +300,28 @@ listed there. The host rejects an entry it cannot read (no `kind`, no `crd` with
 the resource stays in the tree (contract C6 of Freelens's `docs/extensions/api.md`). The field is read once, when the
 extension is registered.
 
+`customResourceColumns` hides the printer columns (`additionalPrinterColumns`) that a details panel of the extension
+shows already. The host shows every printer column of a custom resource but `Age` in its details, next to the
+extension's panels, as a raw value, so a condition that a panel shows as a badge would be there twice. Hiding also takes
+the column out of the host's own list of the kind. The registrations are in `src/renderer/custom-resource-columns.ts`,
+built with `Renderer.K8sApi.columnsFor`, which takes `kind` and `apiVersions` from the model class as `detailsFor`
+does, and `src/renderer/index.tsx` assigns them to the field. A column that no panel shows is not named and stays as
+the host shows it, such as `Hostnames` of HTTPRoute and GRPCRoute: a column is hidden once the panel shows its value,
+in the same change, and shown again when the panel stops showing it. The host ignores a name that the definition does
+not have, without a word, so a typo leaves the column in place. A test compares the names with the columns of the CRDs
+of both integration sessions, in `integration/fixtures/<session>/printer-columns.json`, so that it needs no network,
+and fails as well on a column of a new release that is neither hidden nor known to stay. The files are made from the
+CRDs; after a change of the release in `integration/fixtures/latest/crds`, make them again and run `pnpm biome:fix`:
+
+```bash
+for session in latest fallback; do
+  kubectl kustomize "integration/fixtures/$session/crds" |
+    yq 'select(.kind == "CustomResourceDefinition") | .spec as $spec | $spec.versions[] | select(.served) |
+      {$spec.names.kind + " " + $spec.group + "/" + .name: [.additionalPrinterColumns[].name]}' |
+    yq eval-all -o=json '. as $item ireduce ({}; . * $item)' >"integration/fixtures/$session/printer-columns.json"
+done
+```
+
 The host renders a cluster page with `params` as its only prop. A page that needs the extension instance, as the
 Overview does for its links and the pages of `createAvailableVersionPage` do for their props, is created once at module
 level and registered as `Page: () => <Page extension={this} />`. Creating it inside the `clusterPages` initializer with `this`
@@ -424,6 +448,12 @@ mechanism; this is the list to check a change against.
   leaves the tree with nothing in its place. A test fails on a model missing
   from `src/renderer/custom-resources.ts`, but nothing checks that
   `src/renderer/index.tsx` assigns it to the field ("CRD KubeObject Pattern").
+- **A printer column is hidden only while a panel shows its value.** The host
+  ignores a name in `customResourceColumns` that the definition does not have,
+  and a hidden column that no panel shows is nowhere in the details. A test
+  fails on a name that the CRDs do not have, but nothing checks that the panel
+  shows the value, nor that `src/renderer/index.tsx` assigns the field ("CRD
+  KubeObject Pattern").
 - **A reference to another object goes through `ReferenceLink`, a secret
   reference included.** A `LinkToObject` with a fixed or missing
   `apiVersion` leads to a URL that does not exist for a kind of another group,
@@ -708,6 +738,11 @@ to be served spies on `getStore` of that model class
 
 The stub's `Component.Icon` renders an element with the content of its
 tooltip, so that a test of `LoadErrors` finds the messages of its tooltip.
+
+The stub's items of a details panel (`DrawerItem`, `DrawerTitle`,
+`BadgeBoolean`, `LinkToObject`) render plain elements with their name and
+content, so that a test of a panel finds its texts
+(`src/renderer/details/k8s/gateway-details-v1.test.tsx`).
 
 The stub's `KubeApi` and `KubeObjectStore` are empty classes. Every model module
 defines its Api and Store classes by extending them, so a test that imports the

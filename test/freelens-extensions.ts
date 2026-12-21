@@ -32,6 +32,15 @@ const apiManager = {
   getApi: (): undefined => undefined,
 };
 
+// The host's helper takes the kind and the versions of a registration from the
+// model class. Its checks of the class and the columns are left out.
+function columnsFor(
+  { kind, crd }: { kind: string; crd: { apiVersions: readonly string[] } },
+  { columns }: { columns: Record<string, unknown> },
+) {
+  return { kind, apiVersions: [...crd.apiVersions], columns: { ...columns } };
+}
+
 // The host's icon, as an element with the content of its tooltip, so that a
 // test finds the tooltip's text.
 function Icon({ material, tooltip }: { material?: string; tooltip?: { children?: ReactNode } }) {
@@ -67,6 +76,7 @@ export const Renderer = {
   },
   K8sApi: {
     apiManager,
+    columnsFor,
     KubeApi,
     KubeObjectStore,
     LensExtensionKubeObject,

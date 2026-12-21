@@ -21,6 +21,7 @@ import { XBackendTrafficPolicy as XBackendTrafficPolicy_v1alpha1 } from "./api/x
 import { XBackend as XBackend_v1alpha1 } from "./api/x-k8s/xbackend-v1alpha1";
 import { XMesh as XMesh_v1alpha1 } from "./api/x-k8s/xmesh-v1alpha1";
 import { createAvailableVersionPage } from "./components/available-version";
+import { customResourceColumns } from "./custom-resource-columns";
 import { customResources } from "./custom-resources";
 import { BackendTLSPolicyDetails as BackendTLSPolicyDetails_v1 } from "./details/k8s/backend-tls-policy-details-v1";
 import { GatewayClassDetails as GatewayClassDetails_v1 } from "./details/k8s/gateway-class-details-v1";
@@ -128,6 +129,8 @@ export default class GatewayApiRenderer extends Renderer.LensExtension {
   async onActivate() {}
 
   customResources = customResources;
+
+  customResourceColumns = customResourceColumns;
 
   kubeObjectDetailItems = [
     Renderer.K8sApi.detailsFor(GatewayClass_v1, { priority: 10, Details: GatewayClassDetails_v1 }),
