@@ -271,12 +271,17 @@ kind is loaded once. The list layout of the compact events list loads the event 
 does not load it, and the header of the list labels its warning by the same rule as the kinds.
 
 `getKindLoad` decides, from `contextItems` and `loadErrors`, whether a kind shows its chart, its chart with a warning,
-the warning alone (no object read), or nothing. The warning says "Failed to load" only when every list of the load failed, as many errors as lists
-(`getListCount`, `hasEveryListFailed` in `src/renderer/components/load-lists.ts`), and "Partly loaded" otherwise,
-also when no object was read because the lists that were read were empty. The stores that `getStore()` returns, and
-the host's own, do not have the `context` their type declares; `getClusterContext` reads it from a store of the
-extension API created for it. The CRDs and the namespaces are single lists, which `onLoadFailure` does not change;
-their `loadErrors` show as a warning in the header.
+the warning alone (no object read), or nothing. The warning says "Failed to load" only when every list of the load
+failed, as many errors as lists (`getListCount`, `hasEveryListFailed` in `src/renderer/components/load-lists.ts`), and
+"Partly loaded" otherwise, also when no object was read because the lists that were read were empty. The lists are
+counted from the selection, one when it is every namespace (`hasSelectedAll` of the cluster context), so a load with
+other namespaces than the selected ones would get the wrong label. The CRDs and the namespaces are single lists, which
+`onLoadFailure` does not change; their `loadErrors` show as a warning in the header.
+
+The stores that `getStore()` returns, and the host's own, do not have the `context` their type declares.
+`getClusterContext` reads it from a store of the extension API created for it, the only way to it in 2.2: the
+deprecated `contextNamespaces` of `namespaceStore` knows neither the accessible namespaces of the cluster settings nor
+the namespaces the host falls back to when they cannot be listed.
 
 `customResources` lists the model classes of the custom resources the extension presents with pages of its own. The
 host reads the group and plural from each class's `crd`, and while the extension is enabled it leaves those resources

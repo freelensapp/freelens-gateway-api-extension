@@ -100,9 +100,7 @@ class FakeStore implements LoadableStore {
 
   // What the Overview shows of the kind.
   get kindLoad() {
-    const namespaces = this.context.contextNamespaces;
-    const listCount = getListCount(this.api.isNamespaced, namespaces, this.context.isLoadingAll(namespaces));
-    return getKindLoad(this, listCount);
+    return getKindLoad(this, getListCount(this.api.isNamespaced, this.context));
   }
 }
 

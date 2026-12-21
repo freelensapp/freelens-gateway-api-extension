@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest";
 import { getListCount, hasEveryListFailed } from "./load-lists";
 
 describe("getListCount", () => {
-  it("counts one list for a cluster-scoped kind, whatever the namespaces", () => {
-    expect(getListCount(false, ["one", "two", "three"], false)).toBe(1);
-    expect(getListCount(false, [], false)).toBe(1);
+  it("counts one list for a cluster-scoped kind, whatever the selected namespaces", () => {
+    expect(getListCount(false, { contextNamespaces: ["one", "two", "three"], hasSelectedAll: false })).toBe(1);
+    expect(getListCount(false, { contextNamespaces: [], hasSelectedAll: false })).toBe(1);
   });
 
-  it("counts one list for a namespaced kind that the host lists at once, cluster-wide", () => {
-    expect(getListCount(true, ["one", "two", "three"], true)).toBe(1);
+  it("counts one list for a namespaced kind when all namespaces are selected, which the host lists cluster-wide", () => {
+    expect(getListCount(true, { contextNamespaces: ["one", "two", "three"], hasSelectedAll: true })).toBe(1);
   });
 
-  it("counts one list per namespace otherwise", () => {
-    expect(getListCount(true, ["one", "two", "three"], false)).toBe(3);
-    expect(getListCount(true, ["one"], false)).toBe(1);
+  it("counts one list per selected namespace otherwise", () => {
+    expect(getListCount(true, { contextNamespaces: ["one", "two", "three"], hasSelectedAll: false })).toBe(3);
+    expect(getListCount(true, { contextNamespaces: ["one"], hasSelectedAll: false })).toBe(1);
   });
 });
 

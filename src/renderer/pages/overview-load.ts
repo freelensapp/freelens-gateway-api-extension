@@ -2,11 +2,7 @@ import { compareStructural, reaction } from "mobx";
 
 import type { Renderer } from "@freelensapp/extensions";
 
-/** The part of the cluster context that tells which namespaces are selected. */
-export type NamespaceSelection = Pick<
-  Renderer.K8sApi.KubeObjectStore["context"],
-  "contextNamespaces" | "hasSelectedAll"
->;
+import type { NamespaceSelection } from "../components/load-lists";
 
 /** The part of a store that `loadSelected` uses. */
 export interface LoadableStore {

@@ -45,9 +45,7 @@ export const OverviewPage = observer(({ extension }: OverviewPageProps) => {
 
       // The kinds are loaded with the selected namespaces, here and on their
       // list pages, so the errors of a store are of the lists of those.
-      const context = getClusterContext();
-      const namespaces = context.contextNamespaces;
-      const listCount = getListCount(resource.namespaced, namespaces, context.isLoadingAll(namespaces));
+      const listCount = getListCount(resource.namespaced, getClusterContext());
       const { objects, errors, failed, view } = getKindLoad(store, listCount);
       const navigate = () => void extension.navigate(resource.crd.singular);
 

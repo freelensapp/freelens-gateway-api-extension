@@ -81,12 +81,7 @@ export const GatewayApiEvents = observer((props: GatewayApiEventsProps) => {
 
   // The list layout loads the event store with the selected namespaces, and
   // again when they change, so its last load listed those.
-  const listCount = (() => {
-    if (!compact) return undefined;
-    const context = getClusterContext();
-    const namespaces = context.contextNamespaces;
-    return getListCount(true, namespaces, context.isLoadingAll(namespaces));
-  })();
+  const listCount = compact ? getListCount(true, getClusterContext()) : undefined;
 
   const customizeHeader: Renderer.Component.HeaderCustomizer = (placeholders) =>
     customizeEventsHeader(placeholders, {
