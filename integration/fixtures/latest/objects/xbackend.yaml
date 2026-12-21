@@ -8,5 +8,5 @@ spec:
   externalHostname:
     hostname: integration-tests.example.com
   port:
-    port: 443
+    number: 443
   protocol: HTTP
