@@ -20,7 +20,8 @@ export interface PolicyAncestorsProps {
   ancestors: AncestorStatus[];
 }
 
-// The ancestors in the status of a policy or an XBackend: per ancestor, a link to it, the controller that reports it and the conditions.
+// The ancestors in the status of a policy or an XBackend: per ancestor, a link to it, the controller that reports it
+// and the conditions.
 export const PolicyAncestors = observer(({ object, ancestors }: PolicyAncestorsProps) => {
   const objectNs = object.getNs();
 
