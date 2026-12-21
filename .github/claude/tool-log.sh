@@ -12,12 +12,12 @@
 input=$(cat)
 
 # Without a terminal the hook runs once per message, with all of its text. The
-# "> " also keeps a line that starts with "::" from being a command of the
+# ": " also keeps a line that starts with "::" from being a command of the
 # runner, for which a carriage return ends a line too.
 message_text() {
   yq -p json -r '.delta // ""' <<<"$input" 2>/dev/null |
     tr '\r' '\n' |
-    sed -e '/^[[:space:]]*$/d' -e 's/^/> /'
+    sed -e '/^[[:space:]]*$/d' -e 's/^/: /'
 }
 
 # \Q...\E quotes the working directory for the regular expression; an empty
@@ -42,7 +42,7 @@ tool_line() {
     ) as $what |
     (($in.description // "") | sub("\s+"; " ") | .[0:120]) as $description |
     (if $description != "" and $description != $what then "# " + $description + "\n" else "" end) +
-    if $tool == "Bash" then "$ " + $what else "→ " + $tool + (if $what != "" then ": " + $what else "" end) end
+    if $tool == "Bash" then "$ " + $what else "> " + $tool + (if $what != "" then ": " + $what else "" end) end
   ' <<<"$input" 2>/dev/null
 }
 
