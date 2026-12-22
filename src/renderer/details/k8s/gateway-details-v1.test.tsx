@@ -14,6 +14,7 @@ afterEach(() => {
 
 function renderGateway({ spec, status }: { spec?: Partial<GatewaySpec>; status?: GatewayStatus }) {
   const object = {
+    getId: () => "id",
     getNs: () => "default",
     spec: { gatewayClassName: "example", listeners: [], ...spec },
     status,
@@ -142,6 +143,7 @@ describe("GatewayDetails", () => {
       renderGateway({ spec });
 
       expect(getLinks("Backend Client Cert")).toEqual([["client", "default"]]);
+      expect(screen.getByText("Certificates")).toBeDefined();
     });
 
     it("links to the client certificate in another namespace", () => {

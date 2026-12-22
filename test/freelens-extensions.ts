@@ -43,6 +43,10 @@ const apiManager = {
     apiManager.getApi((api) => api.kind === kind && api.apiVersionWithGroup === apiVersion),
 };
 
+// The host's API of one kind. Without a host it finds no object; a test that
+// needs one, or an error, spies on `get`.
+const secretsApi = { get: async (): Promise<unknown> => null };
+
 // The host's helper takes the kind and the versions of a registration from the
 // model class. Its checks of the class and the columns are left out.
 function columnsFor(
@@ -122,6 +126,14 @@ function LinkToObject({ objectRef }: { objectRef?: { name?: string; namespace?: 
   return createElement("a", { "data-namespace": objectRef?.namespace }, objectRef?.name);
 }
 
+// The host parses the certificates in the data and shows those alone. Here every
+// value is shown, decoded, so that a test sees all that the component is given.
+function SecretCertificates({ data }: { data: Partial<Record<string, string>> }) {
+  return Object.entries(data).map(([key, value = ""]) =>
+    createElement("pre", { key, "data-testid": `${key}-certificate` }, Buffer.from(value, "base64").toString("utf-8")),
+  );
+}
+
 interface StatusCardProps {
   title: string;
   statuses: readonly { label: string; count: number }[];
@@ -178,6 +190,7 @@ export const Renderer = {
     DrawerTitle,
     Icon,
     LinkToObject,
+    SecretCertificates,
     StatusCard,
     StatusChart,
     Table: tableElement("table"),
@@ -193,6 +206,7 @@ export const Renderer = {
     KubeApi,
     KubeObjectStore,
     LensExtensionKubeObject,
+    secretsApi,
   },
   Util: {
     createReactKey: (value: unknown) => JSON.stringify(value),

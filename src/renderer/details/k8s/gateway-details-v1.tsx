@@ -7,6 +7,7 @@ import { formatSelector } from "../../api/k8s/types";
 import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
 import { ListenerDetails } from "./listener-details";
+import { ReferenceCertificates } from "./reference-certificates";
 import { ReferenceLink } from "./reference-link";
 
 import type { GatewaySpecAddress, GatewayStatusAddress, ListenerStatus } from "../../api/k8s/gateway-v1";
@@ -128,7 +129,7 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
           <DrawerTitle>TLS</DrawerTitle>
           <DrawerItem name="Backend Client Cert" hidden={!clientCertificateRef}>
             {clientCertificateRef && (
-              <ReferenceLink
+              <ReferenceCertificates
                 object={object}
                 group={clientCertificateRef.group ?? ""}
                 kind={clientCertificateRef.kind ?? "Secret"}

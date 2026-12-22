@@ -19,7 +19,7 @@ function getItems() {
   );
 }
 
-const metadata = { getNs: () => "default" };
+const metadata = { getId: () => "id", getNs: () => "default" };
 
 const panels: [string, (listener: Listener) => void][] = [
   [
@@ -74,9 +74,32 @@ describe.each(panels)("a listener in %s", (_name, renderListener) => {
     expect(getItems()).toMatchObject({
       Listener: "HTTPS:443 example.com",
       "TLS Mode": "Terminate",
-      "TLS Certs": "certificate",
       "TLS Options": "example.com/min-version=1.3",
     });
+    expect(screen.getByText("certificate", { selector: "a" })).toBeDefined();
+  });
+
+  it("offers the certificates of every secret, and none of another kind", () => {
+    renderListener({
+      name: "https",
+      port: 443,
+      protocol: "HTTPS",
+      tls: {
+        certificateRefs: [
+          { name: "one" },
+          { name: "two", kind: "Secret", namespace: "other" },
+          { name: "three", group: "example.com", kind: "Certificate" },
+        ],
+      },
+    });
+
+    const item = screen.getByText("TLS Certs").nextElementSibling;
+
+    expect([...(item?.children ?? [])].map((reference) => reference.textContent)).toEqual([
+      "oneCertificatesShow",
+      "twoCertificatesShow",
+      "three",
+    ]);
   });
 
   it("shows the request filters in their order", () => {

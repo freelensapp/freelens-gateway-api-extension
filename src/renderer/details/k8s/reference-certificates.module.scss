@@ -1,0 +1,20 @@
+@use "../../vars";
+
+.reference + .reference {
+  margin-top: vars.$margin;
+}
+
+.certificates {
+  margin-top: vars.$margin * 0.5;
+
+  // The title that the host's component starts with. The toggler has it already,
+  // and its bar is as wide as the drawer, wider than an item.
+  :global(.DrawerTitle) {
+    display: none;
+  }
+
+  // Instead of 30%, so that the names fit in an item inside others too.
+  :global(.DrawerItem) {
+    --drawer-item-title-width: 110px;
+  }
+}
