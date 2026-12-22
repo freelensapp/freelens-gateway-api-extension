@@ -9,7 +9,7 @@
 // Only the surface the tests exercise is stubbed here, and only at runtime: the
 // tests are type-checked against the real declaration of the package. Extend it
 // as the tests need more of the host API.
-import { createElement, type ReactNode } from "react";
+import { createElement, type ReactNode, useState } from "react";
 import { vi } from "vitest";
 
 class LensExtensionKubeObject {
@@ -57,6 +57,25 @@ function DrawerItem({ name, hidden, children }: { name: ReactNode; hidden?: bool
 function DrawerTitle({ children }: { children?: ReactNode }) {
   return createElement("h2", null, children);
 }
+
+// The host renders the content only while the toggler is open.
+function DrawerParamToggler({ label, children }: { label: ReactNode; children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return createElement(
+    "div",
+    null,
+    createElement("span", null, label),
+    createElement("button", { onClick: () => setOpen(!open) }, open ? "Hide" : "Show"),
+    open && children,
+  );
+}
+
+// The host's table of a details panel, as elements with the roles of a table.
+const tableElement = (role: string) =>
+  function TableElement({ children }: { children?: ReactNode }) {
+    return createElement("div", { role }, children);
+  };
 
 function Badge({ label }: { label?: ReactNode }) {
   return createElement("span", null, label);
@@ -121,11 +140,16 @@ export const Renderer = {
     Badge,
     BadgeBoolean,
     DrawerItem,
+    DrawerParamToggler,
     DrawerTitle,
     Icon,
     LinkToObject,
     StatusCard,
     StatusChart,
+    Table: tableElement("table"),
+    TableCell: tableElement("cell"),
+    TableHead: tableElement("row"),
+    TableRow: tableElement("row"),
   },
   K8sApi: {
     apiManager,

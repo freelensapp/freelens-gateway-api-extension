@@ -4,6 +4,11 @@ import {
   XBackendTrafficPolicyStore as XBackendTrafficPolicyStore_v1alpha1,
 } from "./x-backend-traffic-policy-v1alpha1";
 import {
+  XTelemetryPolicy as XTelemetryPolicy_v1alpha1,
+  XTelemetryPolicyApi as XTelemetryPolicyApi_v1alpha1,
+  XTelemetryPolicyStore as XTelemetryPolicyStore_v1alpha1,
+} from "./x-telemetry-policy-v1alpha1";
+import {
   XBackend as XBackend_v1alpha1,
   XBackendApi as XBackendApi_v1alpha1,
   XBackendStore as XBackendStore_v1alpha1,
@@ -33,4 +38,10 @@ export {
   XMeshApi_v1alpha1 as XMeshApi,
   XMeshStore_v1alpha1,
   XMeshStore_v1alpha1 as XMeshStore,
+  XTelemetryPolicy_v1alpha1,
+  XTelemetryPolicy_v1alpha1 as XTelemetryPolicy,
+  XTelemetryPolicyApi_v1alpha1,
+  XTelemetryPolicyApi_v1alpha1 as XTelemetryPolicyApi,
+  XTelemetryPolicyStore_v1alpha1,
+  XTelemetryPolicyStore_v1alpha1 as XTelemetryPolicyStore,
 };

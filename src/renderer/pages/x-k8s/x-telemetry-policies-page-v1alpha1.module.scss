@@ -1,0 +1,27 @@
+.page {
+  :global(.TableCell) {
+    &.name {
+      flex-grow: 1.5;
+    }
+
+    &.namespace {
+      flex-grow: 1;
+    }
+
+    &.targets {
+      flex-grow: 1.7;
+    }
+
+    &.tracingMode {
+      flex-grow: 1.2;
+    }
+
+    &.accepted {
+      flex-grow: 0.5;
+    }
+
+    &.age {
+      flex-grow: 0.4;
+    }
+  }
+}

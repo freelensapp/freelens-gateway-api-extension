@@ -6,9 +6,9 @@
 // The fallback session: the experimental channel of Gateway API v1.4.1
 // (`integration/fixtures/fallback/crds`), which serves TCPRoute and UDPRoute
 // only in v1alpha2 and ReferenceGrant only in v1beta1, and has no TLSRoute v1,
-// no ListenerSet v1, no XBackend and no XMesh. The pages of the first three
-// fall back to the older version, and the pages of the others say that the
-// cluster does not serve the kind. The session disconnects the kind cluster,
+// no ListenerSet v1, no XTelemetryPolicy, no XBackend and no XMesh. The pages
+// of the first three fall back to the older version, and the pages of the
+// others say that the cluster does not serve the kind. The session disconnects the kind cluster,
 // sets up the CRDs, connects the cluster again, so that the app reads the CRDs
 // anew, and leaves the cluster disconnected; it does not depend on another
 // test file having run.
@@ -43,7 +43,7 @@ const listed: [PageId, string][] = [
 ];
 
 // The kinds of which the CRDs serve no version the extension models.
-const unavailable: PageId[] = ["tlsroute", "listenerset", "xbackend", "xmesh"];
+const unavailable: PageId[] = ["tlsroute", "listenerset", "xtelemetrypolicy", "xbackend", "xmesh"];
 
 describe.skipIf(!(await appReady({ cluster: true })))(`Gateway API views, ${fixtures} CRDs`, () => {
   let session: AppSession | undefined;

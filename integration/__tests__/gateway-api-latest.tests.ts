@@ -46,6 +46,7 @@ const listed: [PageId, string][] = [
   ["listenerset", "gateway.networking.k8s.io/v1"],
   ["backendtlspolicy", "gateway.networking.k8s.io/v1"],
   ["xbackendtrafficpolicy", "gateway.networking.x-k8s.io/v1alpha1"],
+  ["xtelemetrypolicy", "gateway.networking.x-k8s.io/v1alpha1"],
   ["xbackend", "gateway.networking.x-k8s.io/v1alpha1"],
   ["xmesh", "gateway.networking.x-k8s.io/v1alpha1"],
 ];

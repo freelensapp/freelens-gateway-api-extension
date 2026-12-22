@@ -148,7 +148,18 @@ export interface CommonRouteSpec {
 
 export interface Fraction {
   numerator: number;
+  /** default: `100` */
   denominator?: number;
+}
+
+const percentFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6, useGrouping: false });
+
+// The fraction as a percentage, followed by the fraction itself when it is not
+// one of a hundred, as the percentage can be rounded: `5%`, `33.3333% (1/3)`.
+export function formatFraction({ numerator, denominator = 100 }: Fraction): string {
+  const percent = `${percentFormat.format((numerator * 100) / denominator)}%`;
+
+  return denominator === 100 ? percent : `${percent} (${numerator}/${denominator})`;
 }
 
 export interface RouteParentStatus {

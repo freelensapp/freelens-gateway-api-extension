@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   formatCondition,
+  formatFraction,
   formatSelector,
   formatValueMatch,
   getSessionCookie,
@@ -27,6 +28,23 @@ describe("formatValueMatch", () => {
 
   test("takes Exact when the type is not set", () => {
     expect(formatValueMatch({ name: "x-env", value: "canary" })).toBe("x-env=canary (Exact)");
+  });
+});
+
+describe("formatFraction", () => {
+  test("shows a fraction of a hundred, the default denominator, as a percentage", () => {
+    expect(formatFraction({ numerator: 5 })).toBe("5%");
+    expect(formatFraction({ numerator: 0, denominator: 100 })).toBe("0%");
+    expect(formatFraction({ numerator: 100, denominator: 100 })).toBe("100%");
+  });
+
+  test("adds the fraction of any other denominator", () => {
+    expect(formatFraction({ numerator: 1, denominator: 1000 })).toBe("0.1% (1/1000)");
+    expect(formatFraction({ numerator: 1, denominator: 3 })).toBe("33.3333% (1/3)");
+  });
+
+  test("does not round a small fraction to zero", () => {
+    expect(formatFraction({ numerator: 1, denominator: 2_000_000_000 })).toBe("0.00000005% (1/2000000000)");
   });
 });
 

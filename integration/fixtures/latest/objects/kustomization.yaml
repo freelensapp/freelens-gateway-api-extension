@@ -18,5 +18,6 @@ resources:
   - listener-set.yaml
   - backend-tls-policy.yaml
   - x-backend-traffic-policy.yaml
+  - x-telemetry-policy.yaml
   - xbackend.yaml
   - xmesh.yaml
