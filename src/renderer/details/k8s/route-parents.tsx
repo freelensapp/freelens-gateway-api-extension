@@ -16,7 +16,8 @@ export interface RouteParentReferencesProps {
   spec?: CommonRouteSpec;
 }
 
-// The parents that a route of any kind asks for in its spec.
+// The parents that a route of any kind asks for in its spec: the references, and
+// the scope of the default Gateways when it is set.
 export const RouteParentReferences = observer(({ object, spec }: RouteParentReferencesProps) => {
   const parentRefs = spec?.parentRefs ?? [];
 
@@ -72,6 +73,9 @@ export const RouteParentReferences = observer(({ object, spec }: RouteParentRefe
       ) : (
         <DrawerItem name="Parent References">-</DrawerItem>
       )}
+      <DrawerItem name="Use Default Gateways" hidden={!spec?.useDefaultGateways}>
+        {spec?.useDefaultGateways}
+      </DrawerItem>
     </>
   );
 });

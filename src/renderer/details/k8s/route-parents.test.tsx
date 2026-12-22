@@ -110,6 +110,18 @@ describe.each(Object.entries(panels))("the parents in the panel of %s", (_name, 
     expect(screen.getByText("Accepted", { selector: "dt" }).nextElementSibling?.textContent).toBe("True");
   });
 
+  it.each(["All", "None"] as const)("shows the scope %s of the default Gateways", (useDefaultGateways) => {
+    renderRoute({ useDefaultGateways });
+
+    expect(screen.getByText("Use Default Gateways").nextElementSibling?.textContent).toBe(useDefaultGateways);
+  });
+
+  it("leaves out the scope of the default Gateways when it is not set", () => {
+    renderRoute({ parentRefs: [{ name: "gateway" }] });
+
+    expect(screen.queryByText("Use Default Gateways")).toBeNull();
+  });
+
   it("shows a dash without parents and without a status", () => {
     renderRoute({});
 

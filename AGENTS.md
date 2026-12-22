@@ -448,8 +448,8 @@ does not reject one that declares another prop as optional next to `params`; tha
   below it would look like one of the last filter. It shows only what a filter sets, or a default of the CRD: a redirect
   without a hostname or a port takes that of the request or the listener, and the panel does not say which.
 - The parents of a route are shown with the components of `src/renderer/details/k8s/route-parents.tsx`, in the panels of
-  every route kind and version: `RouteParentReferences` for those of the spec, and `RouteParentStatuses`, last in the
-  panel, for the status that each controller reports. The latter is `ReferenceStatuses` from `reference-statuses.tsx`,
+  every route kind and version: `RouteParentReferences` for those of the spec, with `useDefaultGateways` when it is set, and
+  `RouteParentStatuses`, last in the panel, for the status that each controller reports. The latter is `ReferenceStatuses` from `reference-statuses.tsx`,
   as `PolicyAncestors` is for the ancestors of a policy or an XBackend. The same parent can be in a status more than
   once, with another controller, section or port, so an entry shows all of them, and its key is its index.
 - A `SessionPersistence` is shown with `SessionPersistenceDetails` from
