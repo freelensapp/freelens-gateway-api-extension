@@ -97,6 +97,12 @@ describe("kinds", () => {
     expect(versions).toEqual([k8s.TLSRoute_v1, k8s.TLSRoute_v1alpha3, k8s.TLSRoute_v1alpha2]);
   });
 
+  it("prefers v1 to v1alpha3 for BackendTLSPolicy, as the cluster pages do", () => {
+    const versions = kinds.find((versions) => versions[0].kind === "BackendTLSPolicy");
+
+    expect(versions).toEqual([k8s.BackendTLSPolicy_v1, k8s.BackendTLSPolicy_v1alpha3]);
+  });
+
   // As Gateway API v1.4 serves it, of which no integration test session has the CRDs.
   it("shows TLSRoute from v1alpha3 when v1alpha3 and v1alpha2 are served, but not v1", () => {
     const store = serve(k8s.TLSRoute_v1alpha3);

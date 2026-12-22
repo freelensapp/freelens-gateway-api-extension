@@ -5,6 +5,7 @@
 
 import { Renderer } from "@freelensapp/extensions";
 import { BackendTLSPolicy as BackendTLSPolicy_v1 } from "./api/k8s/backend-tls-policy-v1";
+import { BackendTLSPolicy as BackendTLSPolicy_v1alpha3 } from "./api/k8s/backend-tls-policy-v1alpha3";
 import { GatewayClass as GatewayClass_v1 } from "./api/k8s/gateway-class-v1";
 import { Gateway as Gateway_v1 } from "./api/k8s/gateway-v1";
 import { GRPCRoute as GRPCRoute_v1 } from "./api/k8s/grpc-route-v1";
@@ -27,6 +28,7 @@ import { createAvailableVersionPage } from "./components/available-version";
 import { customResourceColumns } from "./custom-resource-columns";
 import { customResources } from "./custom-resources";
 import { BackendTLSPolicyDetails as BackendTLSPolicyDetails_v1 } from "./details/k8s/backend-tls-policy-details-v1";
+import { BackendTLSPolicyDetails as BackendTLSPolicyDetails_v1alpha3 } from "./details/k8s/backend-tls-policy-details-v1alpha3";
 import { GatewayClassDetails as GatewayClassDetails_v1 } from "./details/k8s/gateway-class-details-v1";
 import { GatewayDetails as GatewayDetails_v1 } from "./details/k8s/gateway-details-v1";
 import { GRPCRouteDetails as GRPCRouteDetails_v1 } from "./details/k8s/grpc-route-details-v1";
@@ -47,6 +49,7 @@ import { XBackendDetails as XBackendDetails_v1alpha1 } from "./details/x-k8s/xba
 import { XMeshDetails as XMeshDetails_v1alpha1 } from "./details/x-k8s/xmesh-details-v1alpha1";
 import { GatewayApiIcon } from "./icons";
 import { BackendTLSPoliciesPage as BackendTLSPoliciesPage_v1 } from "./pages/k8s/backend-tls-policies-page-v1";
+import { BackendTLSPoliciesPage as BackendTLSPoliciesPage_v1alpha3 } from "./pages/k8s/backend-tls-policies-page-v1alpha3";
 import { GatewayClassesPage as GatewayClassesPage_v1 } from "./pages/k8s/gateway-classes-page-v1";
 import { GatewaysPage as GatewaysPage_v1 } from "./pages/k8s/gateways-page-v1";
 import { GRPCRoutesPage as GRPCRoutesPage_v1 } from "./pages/k8s/grpc-routes-page-v1";
@@ -110,6 +113,7 @@ const ListenerSetsPage = createAvailableVersionPage("Listener Sets", [
 
 const BackendTLSPoliciesPage = createAvailableVersionPage("Backend TLS Policies", [
   { kubeObjectClass: BackendTLSPolicy_v1, PageComponent: BackendTLSPoliciesPage_v1, version: "v1" },
+  { kubeObjectClass: BackendTLSPolicy_v1alpha3, PageComponent: BackendTLSPoliciesPage_v1alpha3, version: "v1alpha3" },
 ]);
 
 const XBackendTrafficPoliciesPage = createAvailableVersionPage("Backend Traffic Policies", [
@@ -167,6 +171,7 @@ export default class GatewayApiRenderer extends Renderer.LensExtension {
     Renderer.K8sApi.detailsFor(ReferenceGrant_v1beta1, { priority: 10, Details: ReferenceGrantDetails_v1beta1 }),
     Renderer.K8sApi.detailsFor(ListenerSet_v1, { priority: 10, Details: ListenerSetDetails_v1 }),
     Renderer.K8sApi.detailsFor(BackendTLSPolicy_v1, { priority: 10, Details: BackendTLSPolicyDetails_v1 }),
+    Renderer.K8sApi.detailsFor(BackendTLSPolicy_v1alpha3, { priority: 10, Details: BackendTLSPolicyDetails_v1alpha3 }),
     Renderer.K8sApi.detailsFor(XBackendTrafficPolicy_v1alpha1, {
       priority: 10,
       Details: XBackendTrafficPolicyDetails_v1alpha1,

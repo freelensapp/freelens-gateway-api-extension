@@ -1,5 +1,6 @@
 import {
   BackendTLSPolicy_v1,
+  BackendTLSPolicy_v1alpha3,
   Gateway_v1,
   GatewayClass_v1,
   GRPCRoute_v1,
@@ -44,6 +45,7 @@ export const customResources: Common.Types.CustomResourceRegistration[] = [
   ReferenceGrant_v1beta1,
   ListenerSet_v1,
   BackendTLSPolicy_v1,
+  BackendTLSPolicy_v1alpha3,
   XBackendTrafficPolicy_v1alpha1,
   XTelemetryPolicy_v1alpha1,
   XBackend_v1alpha1,

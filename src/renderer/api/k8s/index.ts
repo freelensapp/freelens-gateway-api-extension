@@ -4,6 +4,11 @@ import {
   BackendTLSPolicyStore as BackendTLSPolicyStore_v1,
 } from "./backend-tls-policy-v1";
 import {
+  BackendTLSPolicy as BackendTLSPolicy_v1alpha3,
+  BackendTLSPolicyApi as BackendTLSPolicyApi_v1alpha3,
+  BackendTLSPolicyStore as BackendTLSPolicyStore_v1alpha3,
+} from "./backend-tls-policy-v1alpha3";
+import {
   GatewayClass as GatewayClass_v1,
   GatewayClassApi as GatewayClassApi_v1,
   GatewayClassStore as GatewayClassStore_v1,
@@ -75,10 +80,13 @@ export * from "./types";
 export {
   BackendTLSPolicy_v1,
   BackendTLSPolicy_v1 as BackendTLSPolicy,
+  BackendTLSPolicy_v1alpha3,
   BackendTLSPolicyApi_v1,
   BackendTLSPolicyApi_v1 as BackendTLSPolicyApi,
+  BackendTLSPolicyApi_v1alpha3,
   BackendTLSPolicyStore_v1,
   BackendTLSPolicyStore_v1 as BackendTLSPolicyStore,
+  BackendTLSPolicyStore_v1alpha3,
   Gateway_v1,
   Gateway_v1 as Gateway,
   GatewayApi_v1,

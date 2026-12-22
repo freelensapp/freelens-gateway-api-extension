@@ -64,6 +64,7 @@ export interface BackendTLSPolicyValidation {
   caCertificateRefs?: LocalObjectReference[];
   wellKnownCACertificates?: string;
   hostname: string;
+  /** since v1.2 */
   subjectAltNames?: SubjectAltName[];
 }
 
@@ -177,7 +178,8 @@ export interface RouteStatus {
 export interface PolicyAncestorStatus {
   ancestorRef: ParentReference;
   controllerName: string;
-  conditions: Renderer.K8sApi.Condition[];
+  /** optional until v1.3, required since v1.4 */
+  conditions?: Renderer.K8sApi.Condition[];
 }
 
 export interface PolicyStatus {
