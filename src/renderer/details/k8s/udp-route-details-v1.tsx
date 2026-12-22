@@ -29,16 +29,16 @@ export const UDPRouteDetails = observer((props: Renderer.Component.KubeObjectDet
         <>
           <DrawerTitle>Rules</DrawerTitle>
           {rules.map((rule, index) => {
-            const key = createReactKey(rule);
+            // By index: rules without a name and backends are equal, and a key from their content would be too.
             return (
-              <div key={key}>
+              <div key={`rule-${index}`}>
                 <div className={styles.title}>
                   <Icon small material="list" />
                   <span>Rule {index + 1}</span>
                   {rule.name && <span style={{ color: "var(--textColorSecondary)" }}>({rule.name})</span>}
                 </div>
 
-                {rule.backendRefs.length > 0 && (
+                {rule.backendRefs && rule.backendRefs.length > 0 && (
                   <DrawerItem name="Backend References">
                     <Table selectable tableId="backendRefs" scrollable={false} sortSyncWithUrl={false}>
                       <TableHead flat sticky={false}>
