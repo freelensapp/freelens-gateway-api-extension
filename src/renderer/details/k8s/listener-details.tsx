@@ -20,6 +20,8 @@ export interface ListenerDetailsProps {
 // A listener of the spec, as a Gateway and a ListenerSet have it.
 export function ListenerDetails({ object, listener }: ListenerDetailsProps) {
   const { tls, allowedRoutes, filters } = listener;
+  // Only a listener of a Gateway has it, until v1.3.
+  const frontendValidation = tls && "frontendValidation" in tls ? tls.frontendValidation : undefined;
 
   return (
     <div className={styles.details}>
@@ -40,6 +42,19 @@ export function ListenerDetails({ object, listener }: ListenerDetailsProps) {
               kind={certificateRef.kind ?? "Secret"}
               name={certificateRef.name}
               namespace={certificateRef.namespace ?? object.getNs()}
+            />
+          </div>
+        ))}
+      </DrawerItem>
+      <DrawerItem name="TLS Frontend CA Certs" hidden={!frontendValidation?.caCertificateRefs?.length} labelsOnly>
+        {frontendValidation?.caCertificateRefs?.map((reference) => (
+          <div key={createReactKey(reference)}>
+            <ReferenceLink
+              object={object}
+              group={reference.group}
+              kind={reference.kind}
+              name={reference.name}
+              namespace={reference.namespace ?? object.getNs()}
             />
           </div>
         ))}

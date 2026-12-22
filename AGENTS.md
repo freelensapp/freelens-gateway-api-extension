@@ -280,9 +280,13 @@ both shapes:
   XMesh, which is newer than the list of strings, has `SupportedFeature[]`.
 - **One function per field** chooses between the shapes, next to the type: `getBackendAncestors` for the ancestors of
   an XBackend, on `getStatusEntries` of `api/k8s/statuses.ts`, which `getStatusCategory` uses too,
-  `getBackendPortNumber` for its port, `getSessionCookie` and `getSessionName` for a `SessionPersistence`, and
-  `getSupportedFeatureNames` for the supported features of a GatewayClass. The list, the details and the status
-  categories of the Overview call it, and none of them reads the fields of a release itself.
+  `getBackendPortNumber` for its port, `getSessionCookie` and `getSessionName` for a `SessionPersistence`,
+  `getSupportedFeatureNames` for the supported features of a GatewayClass, and `getBackendClientCertificateRef` for the
+  client certificate of a Gateway, in `spec.backendTLS` in v1.2 and v1.3 and in `spec.tls.backend` since v1.4. The list,
+  the details and the status categories of the Overview call it, and none of them reads the fields of a release itself.
+- A successor with another meaning is not another shape, and the two are not merged: `tls.frontendValidation` of a
+  Gateway's listener, until v1.3, is of that listener and has no `mode`, while `spec.tls.frontend`, since v1.4, is of the
+  whole Gateway. Each is shown where it belongs, the older one in `ListenerDetails`.
 - An object has the shape of one release only, as the API server drops the fields that its CRD does not have. After an
   upgrade of the CRDs, an object written before has neither of two fields with different names, until its owner writes
   it again.
@@ -465,8 +469,9 @@ does not reject one that declares another prop as optional next to `params`; tha
 - Common detail view styles are in `src/renderer/details/k8s/common.module.scss`, which the panels of the experimental
   kinds in `src/renderer/details/x-k8s/` import too. SCSS variables are in `src/renderer/vars.scss`, used with `@use`
   and a relative path, such as `@use "../../vars"`.
-- A listener of a Gateway and an entry of a ListenerSet have the same fields, so both panels show it with
-  `ListenerDetails` from `src/renderer/details/k8s/listener-details.tsx`; a new field of a listener goes there once.
+- A listener of a Gateway and an entry of a ListenerSet have the same fields, but for `tls.frontendValidation` until
+  v1.3, which only the type of the former has, so both panels show it with `ListenerDetails` from
+  `src/renderer/details/k8s/listener-details.tsx`; a new field of a listener goes there once.
   Their statuses are laid out differently and stay in the panels.
 - The filters of a rule, of a listener and of a backend are shown with `Filters` from
   `src/renderer/details/k8s/filters.tsx`, whatever the kind: the types of a GRPCRoute and of a listener are among those
@@ -545,7 +550,8 @@ mechanism; this is the list to check a change against.
   XBackend itself shows nothing on a cluster with the CRDs of the other
   release, and one that reads the `name` of a supported feature of a
   GatewayClass shows features without a name on v1.1. The integration tests
-  do not cover it: no session has the older shape ("CRD KubeObject Pattern").
+  do not cover it: no session has an object with the older shape ("CRD
+  KubeObject Pattern").
 - **A details panel is registered through `detailsFor`, and every model
   declares its own `kind` and `apiVersion`.** A registration written as a
   plain object accepts any details component for any kind, and without the

@@ -1,17 +1,23 @@
 // @vitest-environment jsdom
 
+import { Renderer } from "@freelensapp/extensions";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GatewayDetails } from "./gateway-details-v1";
 
 import type { Gateway, GatewaySpec, GatewayStatus } from "../../api/k8s/gateway-v1";
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 function renderGateway({ spec, status }: { spec?: Partial<GatewaySpec>; status?: GatewayStatus }) {
-  const object = { spec: { gatewayClassName: "example", listeners: [], ...spec }, status } as unknown as Gateway;
+  const object = {
+    getNs: () => "default",
+    spec: { gatewayClassName: "example", listeners: [], ...spec },
+    status,
+  } as unknown as Gateway;
 
   render(<GatewayDetails object={object} />);
 }
@@ -106,5 +112,110 @@ describe("GatewayDetails", () => {
     renderGateway({ spec: { addresses: [{ value: "192.0.2.10" }] } });
 
     expect(itemLines("Addresses")).toEqual(["-"]);
+  });
+
+  describe("the TLS configuration", () => {
+    const secretApi = { apiGroup: "", kind: "Secret", apiVersionWithGroup: "v1", isNamespaced: true };
+    const configMapApi = { ...secretApi, kind: "ConfigMap" };
+    const configMap = { group: "", kind: "ConfigMap", name: "frontend-ca" };
+
+    // The stub's API registry is empty, and a reference is a link only for a registered kind.
+    function registerApis() {
+      vi.spyOn(Renderer.K8sApi.apiManager, "getApi").mockImplementation((pathOrCallback) =>
+        typeof pathOrCallback === "function"
+          ? ([secretApi, configMapApi].find((api) => pathOrCallback(api as never)) as never)
+          : undefined,
+      );
+    }
+
+    /** The name and the namespace of every link in the item. */
+    const getLinks = (name: string) =>
+      [
+        ...(screen.getByText(name, { selector: "dt" }).nextElementSibling?.querySelectorAll<HTMLElement>("a") ?? []),
+      ].map((link) => [link.textContent, link.dataset.namespace]);
+
+    it.each<[string, Partial<GatewaySpec>]>([
+      ["spec.tls.backend, since v1.4", { tls: { backend: { clientCertificateRef: { name: "client" } } } }],
+      ["spec.backendTLS, in v1.2 and v1.3", { backendTLS: { clientCertificateRef: { name: "client" } } }],
+    ])("links to the client certificate of %s", (_field, spec) => {
+      registerApis();
+      renderGateway({ spec });
+
+      expect(getLinks("Backend Client Cert")).toEqual([["client", "default"]]);
+    });
+
+    it("links to the client certificate in another namespace", () => {
+      registerApis();
+      renderGateway({ spec: { backendTLS: { clientCertificateRef: { name: "client", namespace: "certificates" } } } });
+
+      expect(getLinks("Backend Client Cert")).toEqual([["client", "certificates"]]);
+    });
+
+    it("shows the frontend validation of the whole Gateway, since v1.4, apart from the listeners", () => {
+      registerApis();
+      renderGateway({
+        spec: {
+          listeners: [{ name: "https", port: 443, protocol: "HTTPS", tls: {} }],
+          tls: { frontend: { default: { validation: { caCertificateRefs: [configMap], mode: "AllowValidOnly" } } } },
+        },
+      });
+
+      expect(screen.getByText("Frontend Validation Mode").nextElementSibling?.textContent).toBe("AllowValidOnly");
+      expect(getLinks("Frontend CA Certs")).toEqual([["frontend-ca", "default"]]);
+      expect(screen.queryByText("TLS Frontend CA Certs")).toBeNull();
+    });
+
+    it("shows the frontend validation of v1.1 to v1.3 with its listener, without a mode", () => {
+      registerApis();
+      renderGateway({
+        spec: {
+          listeners: [
+            {
+              name: "validated",
+              port: 443,
+              protocol: "HTTPS",
+              tls: {
+                frontendValidation: {
+                  caCertificateRefs: [configMap, { ...configMap, name: "other-ca", namespace: "certificates" }],
+                },
+              },
+            },
+            { name: "plain", port: 8443, protocol: "HTTPS", tls: { frontendValidation: {} } },
+          ],
+        },
+      });
+
+      // One item only, as the second listener has no certificates.
+      expect(getLinks("TLS Frontend CA Certs")).toEqual([
+        ["frontend-ca", "default"],
+        ["other-ca", "certificates"],
+      ]);
+      expect(
+        screen.getByText("validated").compareDocumentPosition(screen.getByText("TLS Frontend CA Certs")) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        screen.getByText("plain").compareDocumentPosition(screen.getByText("TLS Frontend CA Certs")) &
+          Node.DOCUMENT_POSITION_PRECEDING,
+      ).toBeTruthy();
+      expect(screen.queryByText("TLS")).toBeNull();
+      expect(screen.queryByText("Frontend CA Certs")).toBeNull();
+      expect(screen.queryByText("Frontend Validation Mode")).toBeNull();
+    });
+
+    it("shows no frontend of the whole Gateway next to the client certificate of v1.2 and v1.3", () => {
+      renderGateway({ spec: { backendTLS: { clientCertificateRef: { name: "client" } } } });
+
+      expect(screen.getByText("TLS")).toBeDefined();
+      expect(screen.queryByText("Frontend CA Certs")).toBeNull();
+      expect(screen.queryByText("Frontend Validation Mode")).toBeNull();
+    });
+
+    it.each<Partial<GatewaySpec>>([{}, { backendTLS: {} }])("has no section for %j", (spec) => {
+      renderGateway({ spec });
+
+      expect(screen.queryByText("TLS")).toBeNull();
+      expect(screen.queryByText("Backend Client Cert")).toBeNull();
+    });
   });
 });
