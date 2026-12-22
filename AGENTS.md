@@ -257,10 +257,11 @@ as it is after an upgrade of the CRDs, also in the version that the upgrade adds
 releases:
 
 - `optional until v1.3, required since v1.4` for the `backendRefs` of a rule of a TCPRoute, TLSRoute or UDPRoute, in
-  the v1 models too, and for the `conditions` of a parent or an ancestor in a status.
+  the v1 models too, for the `conditions` of a parent or an ancestor in a status, and for the whole `spec` of a
+  GRPCRoute.
 - `optional until v1.5, required since v1.6` for the whole `spec` of a ReferenceGrant. The host types `spec` as the type
-  argument of the model class, so an optional one is `ReferenceGrantSpec | undefined` there, and the type check then
-  rejects a read of it without a guard.
+  argument of the model class, so an optional one is `ReferenceGrantSpec | undefined` there, as it is
+  `GRPCRouteSpec | undefined` for a GRPCRoute, and the type check then rejects a read of it without a guard.
 - `since v1.4` for a field that the releases before do not have, such as `useDefaultGateways`.
 
 The `required` lists of the CRDs of two releases tell what changed: compare those of `experimental-install.yaml` of the
