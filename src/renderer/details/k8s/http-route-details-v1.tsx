@@ -4,6 +4,7 @@ import { HTTPRoute } from "../../api/k8s";
 import { formatValueMatch } from "../../api/k8s/types";
 import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
+import { Filters } from "./filters";
 import { ReferenceLink } from "./reference-link";
 import { gatewayApiGroup } from "./references";
 
@@ -68,9 +69,8 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
         <>
           <DrawerTitle>Rules</DrawerTitle>
           {rules.map((rule, index) => {
-            const key = createReactKey(rule);
             return (
-              <div key={key}>
+              <div key={`rule-${index}`}>
                 <div className={styles.title}>
                   <Icon small material="list" />
                   <span>Rule {index + 1}</span>
@@ -101,15 +101,6 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
                           </DrawerItem>
                         </div>
                       );
-                    })}
-                  </DrawerItem>
-                )}
-
-                {rule.filters && rule.filters.length > 0 && (
-                  <DrawerItem name="Filters">
-                    {rule.filters.map((filter) => {
-                      const key = createReactKey(filter);
-                      return <div key={key}>{filter.type}</div>;
                     })}
                   </DrawerItem>
                 )}
@@ -154,6 +145,11 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
                     <DrawerItem name="Codes">{rule.retry.codes?.length ? rule.retry.codes.join(", ") : "-"}</DrawerItem>
                   </DrawerItem>
                 )}
+
+                {/* Last, below the backends, which can have filters of their own. */}
+                <DrawerItem name="Filters" hidden={!rule.filters?.length}>
+                  <Filters object={object} filters={rule.filters} />
+                </DrawerItem>
               </div>
             );
           })}

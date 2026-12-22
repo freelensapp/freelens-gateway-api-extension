@@ -7,6 +7,33 @@ spec:
   parentRefs:
     - name: integration-tests-object
   rules:
-    - backendRefs:
+    - name: backends
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Integration-Tests-Set
+                value: set
+            add:
+              - name: X-Integration-Tests-Add
+                value: add
+            remove:
+              - X-Integration-Tests-Remove
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            remove:
+              - X-Integration-Tests-Response
+        - type: RequestMirror
+          requestMirror:
+            backendRef:
+              name: integration-tests-object
+              port: 50051
+            percent: 25
+        - type: ExtensionRef
+          extensionRef:
+            group: ""
+            kind: ConfigMap
+            name: integration-tests-object
+      backendRefs:
         - name: integration-tests-object
           port: 50051

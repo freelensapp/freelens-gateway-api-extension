@@ -1,9 +1,8 @@
 import { Renderer } from "@freelensapp/extensions";
-import { formatGroupKinds, type Listener, type ListenerFilter } from "../../api/k8s/gateway-v1";
+import { formatGroupKinds, type Listener } from "../../api/k8s/gateway-v1";
 import { formatSelector } from "../../api/k8s/types";
 import styles from "./common.module.scss";
-import { ExternalAuthDetails } from "./external-auth";
-import { FilterTitle } from "./filter-title";
+import { Filters } from "./filters";
 import { ReferenceLink } from "./reference-link";
 
 import type { ListenerEntry } from "../../api/k8s/listenerset-v1";
@@ -12,36 +11,6 @@ const {
   Component: { DrawerItem, DrawerItemLabels, Icon },
   Util: { createReactKey },
 } = Renderer;
-
-interface ListenerFilterDetailsProps {
-  object: Renderer.K8sApi.KubeObject;
-  filter: ListenerFilter;
-}
-
-function ListenerFilterDetails({ object, filter }: ListenerFilterDetailsProps) {
-  const { externalAuth, extensionRef } = filter;
-
-  return (
-    <>
-      {externalAuth && <ExternalAuthDetails object={object} externalAuth={externalAuth} />}
-      {extensionRef && (
-        <>
-          <DrawerItem name="Group">{extensionRef.group || "-"}</DrawerItem>
-          <DrawerItem name="Kind">{extensionRef.kind}</DrawerItem>
-          <DrawerItem name="Name">
-            <ReferenceLink
-              object={object}
-              group={extensionRef.group}
-              kind={extensionRef.kind}
-              name={extensionRef.name}
-              namespace={object.getNs()}
-            />
-          </DrawerItem>
-        </>
-      )}
-    </>
-  );
-}
 
 export interface ListenerDetailsProps {
   object: Renderer.K8sApi.KubeObject;
@@ -83,13 +52,7 @@ export function ListenerDetails({ object, listener }: ListenerDetailsProps) {
       <DrawerItem name="Allowed Route Kinds" hidden={!allowedRoutes?.kinds}>
         {formatGroupKinds(allowedRoutes?.kinds)}
       </DrawerItem>
-      {/* Last, as an item below them would look like one of a filter. The list can have the same filter twice. */}
-      {filters?.requests?.map((filter, index) => (
-        <div key={`filter-${index}`}>
-          <FilterTitle index={index} type={filter.type} />
-          <ListenerFilterDetails object={object} filter={filter} />
-        </div>
-      ))}
+      <Filters object={object} filters={filters?.requests} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import {
   type BackendRef,
   type CommonRouteSpec,
   type Fraction,
+  formatFraction,
   type GatewayKubeObjectCRD,
   type LocalObjectReference,
   type RouteStatus,
@@ -183,6 +184,24 @@ export interface HTTPRequestRedirectFilter {
 export interface HTTPURLRewriteFilter {
   hostname?: string;
   path?: HTTPPathModifier;
+}
+
+// `Type: value`. An empty value is one of its own: with it, `ReplacePrefixMatch`
+// removes the matched prefix.
+export function formatPathModifier({ type, replaceFullPath, replacePrefixMatch }: HTTPPathModifier): string {
+  const value = replaceFullPath ?? replacePrefixMatch ?? "-";
+
+  return `${type}: ${value || "(empty)"}`;
+}
+
+// The part of the requests that a filter mirrors, or `undefined` when neither
+// field says so.
+export function formatMirroredRequests({ percent, fraction }: HTTPRequestMirrorFilter): string | undefined {
+  if (percent !== undefined) {
+    return formatFraction({ numerator: percent });
+  }
+
+  return fraction && formatFraction(fraction);
 }
 
 export interface HTTPRouteSpec extends CommonRouteSpec {

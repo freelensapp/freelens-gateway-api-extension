@@ -77,8 +77,8 @@ const namespacePageId = "httproute";
 export const kindViews = {
   gatewayclass: { title: "Gateway Classes", detailsText: "Controller Name" },
   gateway: { title: "Gateways", detailsText: "Filter 1: ExternalAuth" },
-  httproute: { title: "HTTP Routes", detailsText: "Parent References" },
-  grpcroute: { title: "gRPC Routes", detailsText: "Parent References" },
+  httproute: { title: "HTTP Routes", detailsText: "Filter 1: RequestHeaderModifier" },
+  grpcroute: { title: "gRPC Routes", detailsText: "Filter 1: RequestHeaderModifier" },
   tcproute: { title: "TCP Routes", detailsText: "Parent References" },
   tlsroute: { title: "TLS Routes", detailsText: "Parent References" },
   udproute: { title: "UDP Routes", detailsText: "Parent References" },

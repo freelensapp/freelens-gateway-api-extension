@@ -143,8 +143,9 @@ src/
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
-                                 #   several kinds share (listeners, the title of a filter, external authorization,
-                                 #   backend references, TLS validation, session persistence, ancestors),
+                                 #   several kinds share (listeners, filters and their titles, the value of a header,
+                                 #   external authorization, backend references, TLS validation, session
+                                 #   persistence, ancestors),
                                  #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
@@ -419,10 +420,12 @@ does not reject one that declares another prop as optional next to `params`; tha
   references show the name only. The defaults of an optional `group` and `kind` differ: `""` for a backend reference,
   `gatewayApiGroup` and `Gateway` for a parent reference, `""` and `Secret` for a secret object reference. A local
   reference (`LocalObjectReference`) takes the namespace of the object.
-- A value that can be a credential, such as that of a tracing provider header of an XTelemetryPolicy, is not shown in
-  plain sight: the panel shows its name, and the value in `Renderer.Component.DrawerParamToggler`, which renders its
-  content only while it is open. The toggler keeps its state while it is mounted, so its key has the id of the object;
-  otherwise the value of the next object would be open too. Keep such a value out of lists, tooltips and search.
+- A value that can be a credential, such as that of a header that a tracing provider of an XTelemetryPolicy or a header
+  modifier filter sends, is not shown in plain sight: the panel shows its name, and the value in
+  `Renderer.Component.DrawerParamToggler`, which renders its content only while it is open. The toggler keeps its state
+  while it is mounted, so its key has the id of the object; otherwise the value of the next object would be open too. A
+  header goes through `HeaderValue` from `src/renderer/details/k8s/header-value.tsx`, which does both. Keep such a value
+  out of lists, tooltips and search.
 - A group shown on its own, as in a "Group" row or column, shows the core group `""` as `-`; a group and kind shown
   together show the kind alone for it.
 - A link to one of the extension's own pages calls `extension.navigate(pageId)`. `Renderer.Navigation.navigate` is
@@ -439,6 +442,11 @@ does not reject one that declares another prop as optional next to `params`; tha
 - A listener of a Gateway and an entry of a ListenerSet have the same fields, so both panels show it with
   `ListenerDetails` from `src/renderer/details/k8s/listener-details.tsx`; a new field of a listener goes there once.
   Their statuses are laid out differently and stay in the panels.
+- The filters of a rule, of a listener and of a backend are shown with `Filters` from
+  `src/renderer/details/k8s/filters.tsx`, whatever the kind: the types of a GRPCRoute and of a listener are among those
+  of an HTTPRoute, so the body of a new type goes there once. It comes last in what the filters belong to, as an item
+  below it would look like one of the last filter. It shows only what a filter sets, or a default of the CRD: a redirect
+  without a hostname or a port takes that of the request or the listener, and the panel does not say which.
 - A filter has the title "Filter 1: ExternalAuth", its position and its type, from `FilterTitle` of
   `src/renderer/details/k8s/filter-title.tsx`, above its items, and no "Type" item. The title is not the name of a
   `DrawerItem`: in an item inside another one, as the backends of a route are, the column of the names is about 140
