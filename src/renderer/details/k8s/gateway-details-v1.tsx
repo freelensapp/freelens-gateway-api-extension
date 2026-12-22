@@ -2,6 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { Gateway } from "../../api/k8s";
 import { formatGroupKinds } from "../../api/k8s/gateway-v1";
+import { hasCondition } from "../../api/k8s/statuses";
 import { formatSelector } from "../../api/k8s/types";
 import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
@@ -60,6 +61,9 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
       </DrawerItem>
       <DrawerItem name="Programmed">
         <ConditionBadge object={object} type="Programmed" />
+      </DrawerItem>
+      <DrawerItem name="Addresses Assigned" hidden={!hasCondition(object, "AddressesAssigned")}>
+        <ConditionBadge object={object} type="AddressesAssigned" />
       </DrawerItem>
       <DrawerItem name="Addresses" labelsOnly>
         {statusAddresses.length > 0 ? (

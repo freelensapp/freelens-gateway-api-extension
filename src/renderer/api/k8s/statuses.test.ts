@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getConditionStatus, getStatusCategory } from "./statuses";
+import { getConditionStatus, getStatusCategory, hasCondition } from "./statuses";
 
 describe("getStatusCategory", () => {
   test("returns Unknown when there is no status", () => {
@@ -194,6 +194,19 @@ describe("getStatusCategory", () => {
     expect(getStatusCategory({ status: { ancestors: [{ ancestorRef: { name: "gw" }, conditions: [] }] } })).toBe(
       "Unknown",
     );
+  });
+});
+
+describe("hasCondition", () => {
+  test.each(["True", "False", "Unknown"])("finds a condition with the status %s", (status) => {
+    expect(hasCondition({ status: { conditions: [{ type: "Accepted", status }] } }, "Accepted")).toBe(true);
+  });
+
+  test("does not find a condition that nothing has reported", () => {
+    const status = { conditions: [{ type: "Accepted", status: "True" }] };
+
+    expect(hasCondition({}, "AddressesAssigned")).toBe(false);
+    expect(hasCondition({ status }, "AddressesAssigned")).toBe(false);
   });
 });
 

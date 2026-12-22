@@ -398,7 +398,8 @@ does not reject one that declares another prop as optional next to `params`; tha
   that reports `True` makes it `True`, and otherwise one that reports `False` makes it `False`. The function reads the
   same conditions as `getStatusCategory` of the Overview, so an object counted there as "Unknown" is never "False" in
   its list. It does not read the reason: a `False` with a transient one, such as `Pending`, is "False" in the list and
-  "In Progress" on the Overview.
+  "In Progress" on the Overview. A condition that only newer releases define, such as `AddressesAssigned` of a Gateway,
+  gets its badge only when `hasCondition` finds it in the status: a controller of an older release never reports it.
 - The badges stay in the panels, and their printer columns are hidden, rather than rendered with a `Render` of
   `customResourceColumns`: the host takes the printer columns from the CRD, so a user who may not read the CRDs would
   not see them.

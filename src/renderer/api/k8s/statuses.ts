@@ -148,6 +148,15 @@ export function getStatusCategory(object: { status?: unknown }): GatewayApiStatu
   return "Unknown";
 }
 
+/**
+ * Whether the status has a condition of the type, whatever its status is. A
+ * condition that only newer releases define is shown only then: a controller of
+ * an older release never reports it, and "Unknown" would promise that it will.
+ */
+export function hasCondition(object: { status?: unknown }, type: string): boolean {
+  return collectConditions(object.status).some((condition) => condition.type === type);
+}
+
 export type ConditionStatus = "True" | "False" | "Unknown";
 
 /**
