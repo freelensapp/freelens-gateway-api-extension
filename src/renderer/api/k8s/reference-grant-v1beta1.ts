@@ -21,7 +21,8 @@ export interface ReferenceGrantSpec {
 export class ReferenceGrant extends Renderer.K8sApi.LensExtensionKubeObject<
   Renderer.K8sApi.KubeObjectMetadata,
   void,
-  ReferenceGrantSpec
+  /** optional until v1.5, required since v1.6, which still serves an object written before without it */
+  ReferenceGrantSpec | undefined
 > {
   declare kind: "ReferenceGrant";
   declare apiVersion: "gateway.networking.k8s.io/v1beta1";
