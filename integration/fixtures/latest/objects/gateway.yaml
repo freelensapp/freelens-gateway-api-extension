@@ -5,6 +5,10 @@ metadata:
   namespace: integration-tests
 spec:
   gatewayClassName: integration-tests-object
+  addresses:
+    - type: IPAddress
+      value: 192.0.2.1
+      routability: Cluster
   listeners:
     - name: http
       port: 80

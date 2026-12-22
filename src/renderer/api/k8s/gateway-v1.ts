@@ -72,6 +72,8 @@ export interface GatewaySpecAddress {
   /** default: `"IPAddress"` */
   type?: string;
   value?: string;
+  /** `"Cluster"` or a domain-prefixed value; unset or empty: the default of the implementation */
+  routability?: string;
 }
 
 export interface LocalParametersReference {
@@ -132,6 +134,8 @@ export interface GatewayStatusAddress {
   /** default: `"IPAddress"` */
   type?: string;
   value: string;
+  /** `"Cluster"` or a domain-prefixed value; unset or empty: the default of the implementation */
+  routability?: string;
 }
 
 export interface ListenerStatus {

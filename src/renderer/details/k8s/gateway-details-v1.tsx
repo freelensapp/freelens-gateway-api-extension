@@ -18,8 +18,9 @@ const {
 function formatAddress(address: GatewaySpecAddress | GatewayStatusAddress): string {
   const type = address.type ?? "IPAddress";
   const value = address.value ?? "-";
+  const text = `${type}: ${value}`;
 
-  return `${type}: ${value}`;
+  return address.routability ? `${text} (Routability: ${address.routability})` : text;
 }
 
 function formatCondition(condition: { type?: string; status?: string }): string {
