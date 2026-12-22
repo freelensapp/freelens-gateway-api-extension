@@ -54,6 +54,14 @@ function DrawerItem({ name, hidden, children }: { name: ReactNode; hidden?: bool
     : createElement("div", null, createElement("dt", null, name), createElement("dd", null, children));
 }
 
+// The host shows a badge per label, with the text `key=value`, and nothing
+// without labels.
+function DrawerItemLabels({ labels, ...props }: { name: ReactNode; labels: Record<string, string>; hidden?: boolean }) {
+  const badges = Object.entries(labels).map(([key, value]) => createElement(Badge, { key, label: `${key}=${value}` }));
+
+  return badges.length > 0 ? createElement(DrawerItem, props, badges) : null;
+}
+
 function DrawerTitle({ children }: { children?: ReactNode }) {
   return createElement("h2", null, children);
 }
@@ -140,6 +148,7 @@ export const Renderer = {
     Badge,
     BadgeBoolean,
     DrawerItem,
+    DrawerItemLabels,
     DrawerParamToggler,
     DrawerTitle,
     Icon,

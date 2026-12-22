@@ -10,3 +10,9 @@ spec:
     - name: http-8080
       port: 8080
       protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: integration-tests

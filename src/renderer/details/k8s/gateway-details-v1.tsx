@@ -1,15 +1,17 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { Gateway } from "../../api/k8s";
+import { formatGroupKinds } from "../../api/k8s/gateway-v1";
 import { formatSelector } from "../../api/k8s/types";
 import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
+import { ListenerDetails } from "./listener-details";
 import { ReferenceLink } from "./reference-link";
 
 import type { GatewaySpecAddress, GatewayStatusAddress, ListenerStatus } from "../../api/k8s/gateway-v1";
 
 const {
-  Component: { DrawerItem, DrawerItemLabels, DrawerTitle, Icon, LinkToObject },
+  Component: { DrawerItem, DrawerItemLabels, DrawerTitle, LinkToObject },
   Util: { createReactKey },
 } = Renderer;
 
@@ -18,19 +20,6 @@ function formatAddress(address: GatewaySpecAddress | GatewayStatusAddress): stri
   const value = address.value ?? "-";
 
   return `${type}: ${value}`;
-}
-
-function formatGroupKinds(kinds: Array<{ group?: string; kind: string }> | undefined): string {
-  if (!kinds || kinds.length === 0) {
-    return "-";
-  }
-
-  return kinds
-    .map((entry) => {
-      const group = entry.group ?? "gateway.networking.k8s.io";
-      return group ? `${group}/${entry.kind}` : entry.kind;
-    })
-    .join(", ");
 }
 
 function formatCondition(condition: { type?: string; status?: string }): string {
@@ -184,42 +173,7 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
         <>
           <DrawerTitle>Listeners</DrawerTitle>
           {object.spec.listeners.map((listener) => (
-            <div key={listener.name}>
-              <div className={styles.title}>
-                <Icon small material="list" /> <span>{listener.name}</span>
-              </div>
-              <DrawerItem name="Listener">{`${listener.protocol}:${listener.port} ${listener.hostname ?? "*"}`}</DrawerItem>
-              <DrawerItem name="TLS Mode" hidden={!listener.tls}>
-                {listener.tls?.mode ?? "Terminate"}
-              </DrawerItem>
-              <DrawerItem name="TLS Certs" hidden={!listener.tls?.certificateRefs?.length} labelsOnly>
-                {listener.tls?.certificateRefs?.map((certificateRef) => (
-                  <div key={createReactKey(certificateRef)}>
-                    <ReferenceLink
-                      object={object}
-                      group={certificateRef.group ?? ""}
-                      kind={certificateRef.kind ?? "Secret"}
-                      name={certificateRef.name}
-                      namespace={certificateRef.namespace ?? object.getNs()}
-                    />
-                  </div>
-                ))}
-              </DrawerItem>
-              <DrawerItemLabels
-                name="TLS Options"
-                labels={listener.tls?.options ?? {}}
-                hidden={!listener.tls?.options}
-              />
-              <DrawerItem name="Allowed Routes Namespaces From">
-                {listener.allowedRoutes?.namespaces?.from ?? "-"}
-              </DrawerItem>
-              <DrawerItem name="Allowed Routes Selector" hidden={!listener.allowedRoutes?.namespaces?.selector}>
-                {formatSelector(listener.allowedRoutes?.namespaces?.selector)}
-              </DrawerItem>
-              <DrawerItem name="Allowed Route Kinds" hidden={!listener.allowedRoutes?.kinds}>
-                {formatGroupKinds(listener.allowedRoutes?.kinds)}
-              </DrawerItem>
-            </div>
+            <ListenerDetails key={listener.name} object={object} listener={listener} />
           ))}
         </>
       )}

@@ -143,7 +143,7 @@ src/
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
-                                 #   several kinds share (TLS validation, session persistence, ancestors),
+                                 #   several kinds share (listeners, TLS validation, session persistence, ancestors),
                                  #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
@@ -429,6 +429,9 @@ does not reject one that declares another prop as optional next to `params`; tha
 - Common detail view styles are in `src/renderer/details/k8s/common.module.scss`, which the panels of the experimental
   kinds in `src/renderer/details/x-k8s/` import too. SCSS variables are in `src/renderer/vars.scss`, used with `@use`
   and a relative path, such as `@use "../../vars"`.
+- A listener of a Gateway and an entry of a ListenerSet have the same fields, so both panels show it with
+  `ListenerDetails` from `src/renderer/details/k8s/listener-details.tsx`; a new field of a listener goes there once.
+  Their statuses are laid out differently and stay in the panels.
 - Icons are SVG files imported with `?raw` and rendered by `Renderer.Component.Icon` through its `svg` prop.
 
 ## Rules That Fail Silently
@@ -807,9 +810,10 @@ to be served spies on `getStore` of that model class
 The stub's `Component.Icon` renders an element with the content of its
 tooltip, so that a test of `LoadErrors` finds the messages of its tooltip.
 
-The stub's items of a details panel (`DrawerItem`, `DrawerTitle`, `Badge`,
-`BadgeBoolean`, `LinkToObject`, `Table` and its rows and cells) render plain
-elements with their name and content, so that a test of a panel finds its texts
+The stub's items of a details panel (`DrawerItem`, `DrawerItemLabels`,
+`DrawerTitle`, `Badge`, `BadgeBoolean`, `LinkToObject`, `Table` and its rows and
+cells) render plain elements with their name and content, so that a test of a
+panel finds its texts
 (`src/renderer/details/k8s/gateway-details-v1.test.tsx`). `DrawerParamToggler`
 has a button and, as the host's, no content in the DOM until it is opened.
 

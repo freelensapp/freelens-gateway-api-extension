@@ -31,6 +31,20 @@ export interface RouteGroupKind {
   kind: string;
 }
 
+// `group/kind` of every kind, or the kind alone for the core group.
+export function formatGroupKinds(kinds: RouteGroupKind[] | undefined): string {
+  if (!kinds || kinds.length === 0) {
+    return "-";
+  }
+
+  return kinds
+    .map((entry) => {
+      const group = entry.group ?? "gateway.networking.k8s.io";
+      return group ? `${group}/${entry.kind}` : entry.kind;
+    })
+    .join(", ");
+}
+
 export interface AllowedRoutes {
   namespaces?: RouteNamespaces;
   kinds?: RouteGroupKind[];
