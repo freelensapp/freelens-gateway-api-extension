@@ -6,6 +6,8 @@ metadata:
 spec:
   parentRefs:
     - name: integration-tests-object
+      sectionName: http
+      port: 80
   rules:
     - name: backends
       sessionPersistence:

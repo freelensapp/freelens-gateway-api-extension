@@ -6,6 +6,8 @@ metadata:
 spec:
   parentRefs:
     - name: integration-tests-object
+      sectionName: http
+      port: 80
   rules:
     # Every type of filter but RequestRedirect, which the CRD accepts neither
     # with URLRewrite nor with backends.

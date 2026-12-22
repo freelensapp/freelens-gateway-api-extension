@@ -6,6 +6,8 @@ metadata:
 spec:
   parentRefs:
     - name: integration-tests-object
+      sectionName: tcp
+      port: 8080
   rules:
     - backendRefs:
         - name: integration-tests-object

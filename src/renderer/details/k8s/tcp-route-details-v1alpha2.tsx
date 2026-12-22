@@ -4,7 +4,7 @@ import { TCPRoute } from "../../api/k8s/tcp-route-v1alpha2";
 import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
 import { ReferenceLink } from "./reference-link";
-import { gatewayApiGroup } from "./references";
+import { RouteParentReferences, RouteParentStatuses } from "./route-parents";
 
 const {
   Component: { DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
@@ -15,7 +15,6 @@ export const TCPRouteDetails = observer((props: Renderer.Component.KubeObjectDet
   const { object } = props;
   const objectNs = object.getNs();
 
-  const parentRefs = object.spec?.parentRefs ?? [];
   const rules = object.spec?.rules ?? [];
 
   return (
@@ -24,44 +23,7 @@ export const TCPRouteDetails = observer((props: Renderer.Component.KubeObjectDet
         <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
 
-      <DrawerTitle>Parent References</DrawerTitle>
-      {parentRefs.length > 0 ? (
-        <Table selectable tableId="parentRefs" scrollable={false} sortSyncWithUrl={false}>
-          <TableHead flat sticky={false}>
-            <TableCell>Group</TableCell>
-            <TableCell>Kind</TableCell>
-            <TableCell>Namespace</TableCell>
-            <TableCell>Section Name</TableCell>
-            <TableCell>Name</TableCell>
-          </TableHead>
-          {parentRefs.map((parentRef) => {
-            const namespace = parentRef.namespace || objectNs;
-            const group = parentRef.group ?? gatewayApiGroup;
-            const kind = parentRef.kind ?? "Gateway";
-            const key = createReactKey(parentRef);
-
-            return (
-              <TableRow key={key} nowrap>
-                <TableCell>{group || "-"}</TableCell>
-                <TableCell>{kind}</TableCell>
-                <TableCell>{namespace ?? "-"}</TableCell>
-                <TableCell>{parentRef.sectionName ?? "-"}</TableCell>
-                <TableCell>
-                  <ReferenceLink
-                    object={object}
-                    group={group}
-                    kind={kind}
-                    name={parentRef.name}
-                    namespace={namespace}
-                  />
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </Table>
-      ) : (
-        <DrawerItem name="Parent References">-</DrawerItem>
-      )}
+      <RouteParentReferences object={object} spec={object.spec} />
 
       {rules.length > 0 && (
         <>
@@ -113,6 +75,8 @@ export const TCPRouteDetails = observer((props: Renderer.Component.KubeObjectDet
           })}
         </>
       )}
+
+      <RouteParentStatuses object={object} status={object.status} />
     </div>
   );
 });

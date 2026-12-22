@@ -6,6 +6,8 @@ metadata:
 spec:
   parentRefs:
     - name: integration-tests-object
+      sectionName: tls
+      port: 443
   hostnames:
     - integration-tests.example.com
   rules:

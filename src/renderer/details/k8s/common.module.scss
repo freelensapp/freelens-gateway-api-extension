@@ -11,6 +11,12 @@
     }
   }
 
+  // A column of a table that needs less room than the others. The host sets the
+  // width of a cell with three classes.
+  :global(.Table) :global(.TableCell).portCell {
+    flex-grow: 0.5;
+  }
+
   // The filters of one backend, set in below it.
   .backendFilters {
     margin-left: vars.$margin;

@@ -6,6 +6,8 @@ metadata:
 spec:
   parentRefs:
     - name: integration-tests-object
+      sectionName: udp
+      port: 53
   rules:
     - backendRefs:
         - name: integration-tests-object

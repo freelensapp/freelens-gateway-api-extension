@@ -145,7 +145,7 @@ src/
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
                                  #   several kinds share (listeners, filters and their titles, the value of a header,
                                  #   external authorization, backend references, the backends of a rule,
-                                 #   TLS validation, session persistence, ancestors),
+                                 #   TLS validation, session persistence, parents, ancestors),
                                  #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
@@ -447,6 +447,11 @@ does not reject one that declares another prop as optional next to `params`; tha
   of an HTTPRoute, so the body of a new type goes there once. It comes last in what the filters belong to, as an item
   below it would look like one of the last filter. It shows only what a filter sets, or a default of the CRD: a redirect
   without a hostname or a port takes that of the request or the listener, and the panel does not say which.
+- The parents of a route are shown with the components of `src/renderer/details/k8s/route-parents.tsx`, in the panels of
+  every route kind and version: `RouteParentReferences` for those of the spec, and `RouteParentStatuses`, last in the
+  panel, for the status that each controller reports. The latter is `ReferenceStatuses` from `reference-statuses.tsx`,
+  as `PolicyAncestors` is for the ancestors of a policy or an XBackend. The same parent can be in a status more than
+  once, with another controller, section or port, so an entry shows all of them, and its key is its index.
 - A `SessionPersistence` is shown with `SessionPersistenceDetails` from
   `src/renderer/details/k8s/session-persistence.tsx`, for the experimental kinds and for the rules of an HTTPRoute and a
   GRPCRoute, which have it in one type. It has no title: the caller has a `DrawerTitle` for it, or an item in a rule.

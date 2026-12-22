@@ -5,21 +5,17 @@ import { formatValueMatch } from "../../api/k8s/types";
 import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
 import { Filters } from "./filters";
-import { ReferenceLink } from "./reference-link";
-import { gatewayApiGroup } from "./references";
 import { RouteBackends } from "./route-backends";
+import { RouteParentReferences, RouteParentStatuses } from "./route-parents";
 import { SessionPersistenceDetails } from "./session-persistence";
 
 const {
-  Component: { DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerTitle, Icon },
   Util: { createReactKey },
 } = Renderer;
 
 export const GRPCRouteDetails = observer((props: Renderer.Component.KubeObjectDetailsProps<GRPCRoute>) => {
   const { object } = props;
-  const objectNs = object.getNs();
-
-  const parentRefs = object.spec?.parentRefs ?? [];
   const rules = object.spec?.rules ?? [];
 
   return (
@@ -28,44 +24,7 @@ export const GRPCRouteDetails = observer((props: Renderer.Component.KubeObjectDe
         <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
 
-      <DrawerTitle>Parent References</DrawerTitle>
-      {parentRefs.length > 0 ? (
-        <Table selectable tableId="parentRefs" scrollable={false} sortSyncWithUrl={false}>
-          <TableHead flat sticky={false}>
-            <TableCell>Group</TableCell>
-            <TableCell>Kind</TableCell>
-            <TableCell>Namespace</TableCell>
-            <TableCell>Section Name</TableCell>
-            <TableCell>Name</TableCell>
-          </TableHead>
-          {parentRefs.map((parentRef) => {
-            const namespace = parentRef.namespace || objectNs;
-            const group = parentRef.group ?? gatewayApiGroup;
-            const kind = parentRef.kind ?? "Gateway";
-            const key = createReactKey(parentRef);
-
-            return (
-              <TableRow key={key} nowrap>
-                <TableCell>{group || "-"}</TableCell>
-                <TableCell>{kind}</TableCell>
-                <TableCell>{namespace ?? "-"}</TableCell>
-                <TableCell>{parentRef.sectionName ?? "-"}</TableCell>
-                <TableCell>
-                  <ReferenceLink
-                    object={object}
-                    group={group}
-                    kind={kind}
-                    name={parentRef.name}
-                    namespace={namespace}
-                  />
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </Table>
-      ) : (
-        <DrawerItem name="Parent References">-</DrawerItem>
-      )}
+      <RouteParentReferences object={object} spec={object.spec} />
 
       {rules.length > 0 && (
         <>
@@ -135,6 +94,8 @@ export const GRPCRouteDetails = observer((props: Renderer.Component.KubeObjectDe
           })}
         </>
       )}
+
+      <RouteParentStatuses object={object} status={object.status} />
     </div>
   );
 });
