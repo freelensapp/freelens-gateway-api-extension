@@ -47,6 +47,7 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
   // The addresses the Gateway got; `spec.addresses` are the requested ones.
   const statusAddresses = object.status?.addresses ?? [];
   const listenerStatuses = (object.status?.listeners ?? []) as ListenerStatus[];
+  const attachedListenerSets = object.status?.attachedListenerSets ?? 0;
 
   return (
     <div className={styles.details}>
@@ -183,26 +184,29 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
         </>
       )}
 
-      <DrawerTitle>Status</DrawerTitle>
-      <DrawerItem name="Attached Listener Sets" hidden={!object.status?.attachedListenerSets}>
-        {object.status?.attachedListenerSets ?? "-"}
-      </DrawerItem>
-      {listenerStatuses &&
-        listenerStatuses.map((listenerStatus) => (
-          <div key={`listener-status-${listenerStatus.name}`}>
-            <DrawerItem name={`Listener ${listenerStatus.name} Attached Routes`}>
-              {listenerStatus.attachedRoutes}
-            </DrawerItem>
-            <DrawerItem name={`Listener ${listenerStatus.name} Supported Kinds`}>
-              {formatGroupKinds(listenerStatus.supportedKinds)}
-            </DrawerItem>
-            <DrawerItem name={`Listener ${listenerStatus.name} Conditions`}>
-              {listenerStatus.conditions.length
-                ? listenerStatus.conditions.map((condition) => formatCondition(condition)).join(", ")
-                : "-"}
-            </DrawerItem>
-          </div>
-        ))}
+      {(attachedListenerSets > 0 || listenerStatuses.length > 0) && (
+        <>
+          <DrawerTitle>Status</DrawerTitle>
+          <DrawerItem name="Attached Listener Sets" hidden={attachedListenerSets === 0}>
+            {attachedListenerSets}
+          </DrawerItem>
+          {listenerStatuses.map((listenerStatus) => (
+            <div key={`listener-status-${listenerStatus.name}`}>
+              <DrawerItem name={`Listener ${listenerStatus.name} Attached Routes`}>
+                {listenerStatus.attachedRoutes}
+              </DrawerItem>
+              <DrawerItem name={`Listener ${listenerStatus.name} Supported Kinds`}>
+                {formatGroupKinds(listenerStatus.supportedKinds)}
+              </DrawerItem>
+              <DrawerItem name={`Listener ${listenerStatus.name} Conditions`}>
+                {listenerStatus.conditions.length
+                  ? listenerStatus.conditions.map((condition) => formatCondition(condition)).join(", ")
+                  : "-"}
+              </DrawerItem>
+            </div>
+          ))}
+        </>
+      )}
     </div>
   );
 });
