@@ -1134,7 +1134,10 @@ connecting and disconnecting the kind cluster, kubectl, the setup and teardown
 of the CRDs, the views of every kind and the selectors. Its name does not
 match `*.tests.ts`, so Vitest does not collect it. The Extensions page lists
 the installed extensions as cards, and the helpers take the extension's card
-by its test ids. `integration/tsconfig.json` compiles the directory with Node and the DOM, because the callbacks of
+by its test id and by its heading, which shows the package name, or, for an
+extension with a name of its own in the marketplace, as this one, that name,
+with the package name in the heading's `title` attribute; the helpers match
+either. `integration/tsconfig.json` compiles the directory with Node and the DOM, because the callbacks of
 `page.evaluate` run in the page, and with the types of
 `@freelensapp/extensions`, which declare `globalThis.FreelensExtensionApi`
 for them.

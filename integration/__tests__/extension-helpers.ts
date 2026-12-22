@@ -473,10 +473,6 @@ async function dismissNotifications(window: Page) {
   }
 }
 
-function escapeRegExp(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 /**
  * The installed extension on the Extensions page, which Freelens shows as a
  * card.
@@ -508,11 +504,8 @@ async function installedEntry(window: Page): Promise<InstalledEntry> {
   // The title of a card is the package name, or the name of the extension's
   // entry in the marketplace ("Gateway API"), with the package name in its
   // `title` attribute only.
-  const packageTitle = window
-    .locator("h3")
-    .filter({ hasText: new RegExp(`^${escapeRegExp(extensionName)}$`) })
-    .or(window.getByTitle(extensionName, { exact: true }));
-  const entry = cards.getByTestId("installed-extension-card").filter({ has: packageTitle });
+  const title = window.getByTitle(extensionName, { exact: true }).or(window.getByText(extensionName, { exact: true }));
+  const entry = cards.getByTestId("installed-extension-card").filter({ has: title });
 
   return {
     entry,
