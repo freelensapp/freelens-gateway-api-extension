@@ -24,7 +24,7 @@ describe.each(Object.entries(panels))("the panel of %s", (_name, Details) => {
   function renderGrant(spec?: ReferenceGrantSpec) {
     const Panel = Details as unknown as ComponentType<{ object: unknown }>;
 
-    render(<Panel object={{ spec, getName: () => "grant", getNs: () => "default" }} />);
+    render(<Panel object={{ spec }} />);
   }
 
   it("shows what the grant allows", () => {
@@ -43,11 +43,16 @@ describe.each(Object.entries(panels))("the panel of %s", (_name, Details) => {
     expect(screen.queryByText("To", { selector: "dt" })).toBeNull();
   });
 
+  it("leaves the name and the namespace to the host, which shows them above the panel", () => {
+    renderGrant({ from: [], to: [] });
+
+    expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(["From", "To"]);
+  });
+
   // `spec` is optional in Gateway API v1.1 to v1.5.
   it("shows a grant without a spec", () => {
     renderGrant();
 
-    expect(getItem("Name")?.textContent).toBe("grant");
     expect(getItem("From")?.textContent).toBe("-");
     expect(getItem("To")?.textContent).toBe("-");
   });

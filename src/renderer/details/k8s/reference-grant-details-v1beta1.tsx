@@ -14,9 +14,6 @@ export const ReferenceGrantDetails = observer((props: Renderer.Component.KubeObj
 
   return (
     <>
-      <DrawerItem name="Name">{object.getName()}</DrawerItem>
-      <DrawerItem name="Namespace">{object.getNs() ?? "-"}</DrawerItem>
-
       <DrawerTitle>From</DrawerTitle>
       {from.length > 0 && (
         <Table selectable tableId="referenceGrantFrom" scrollable={false} sortSyncWithUrl={false}>

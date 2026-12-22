@@ -1,7 +1,7 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { Gateway } from "../../api/k8s";
-import { formatGroupKinds } from "../../api/k8s/gateway-v1";
+import { formatGroupKinds, getBackendClientCertificateRef } from "../../api/k8s/gateway-v1";
 import { hasCondition } from "../../api/k8s/statuses";
 import { formatSelector } from "../../api/k8s/types";
 import { ConditionBadge } from "../../components/condition-badge";
@@ -41,7 +41,7 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
   const { object } = props;
   const allowedListenerNamespaces = object.spec?.allowedListeners?.namespaces;
   const infrastructure = object.spec?.infrastructure;
-  const clientCertificateRef = object.spec?.tls?.backend?.clientCertificateRef;
+  const clientCertificateRef = getBackendClientCertificateRef(object.spec);
   const frontendValidation = object.spec?.tls?.frontend?.default?.validation;
   const frontendPerPort = object.spec?.tls?.frontend?.perPort ?? [];
   // The addresses the Gateway got; `spec.addresses` are the requested ones.
@@ -122,7 +122,8 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
         </>
       )}
 
-      {object.spec?.tls && (
+      {/* The frontend is in `spec.tls` only; until v1.3 each listener has its own. */}
+      {(object.spec.tls || clientCertificateRef) && (
         <>
           <DrawerTitle>TLS</DrawerTitle>
           <DrawerItem name="Backend Client Cert" hidden={!clientCertificateRef}>
@@ -136,8 +137,10 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
               />
             )}
           </DrawerItem>
-          <DrawerItem name="Frontend Validation Mode">{frontendValidation?.mode ?? "-"}</DrawerItem>
-          <DrawerItem name="Frontend CA Certs" labelsOnly>
+          <DrawerItem name="Frontend Validation Mode" hidden={!object.spec.tls}>
+            {frontendValidation?.mode ?? "-"}
+          </DrawerItem>
+          <DrawerItem name="Frontend CA Certs" hidden={!object.spec.tls} labelsOnly>
             {frontendValidation?.caCertificateRefs.length ? (
               frontendValidation.caCertificateRefs.map((reference) => (
                 <div key={createReactKey(reference)}>

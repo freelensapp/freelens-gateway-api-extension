@@ -22,6 +22,17 @@ export interface ListenerTLSConfig {
   options?: Record<string, string>;
 }
 
+/** Of one listener, without a mode; its successor `spec.tls.frontend` is of the whole Gateway. */
+export interface ListenerFrontendTLSValidation {
+  caCertificateRefs?: ObjectReference[];
+}
+
+/** The TLS configuration of a listener of a Gateway; a ListenerSet never had `frontendValidation`. */
+export interface GatewayListenerTLSConfig extends ListenerTLSConfig {
+  /** until v1.3 */
+  frontendValidation?: ListenerFrontendTLSValidation;
+}
+
 export interface RouteNamespaces {
   from?: FromNamespaces;
   selector?: Renderer.K8sApi.LabelSelector;
@@ -71,7 +82,7 @@ export interface Listener {
   hostname?: string;
   port: number;
   protocol: ProtocolType;
-  tls?: ListenerTLSConfig;
+  tls?: GatewayListenerTLSConfig;
   allowedRoutes?: AllowedRoutes;
   /** only when `protocol` is `"HTTP"` or `"HTTPS"` */
   filters?: ListenerFilters;
@@ -143,9 +154,18 @@ export interface GatewaySpec {
   addresses?: GatewaySpecAddress[];
   infrastructure?: GatewayInfrastructure;
   allowedListeners?: AllowedListeners;
+  /** since v1.4 */
   tls?: GatewayTLSConfig;
+  /** since v1.2, until v1.3; `tls.backend` since v1.4 */
+  backendTLS?: GatewayBackendTLS;
   /** default: `"None"` */
   defaultScope?: GatewayDefaultScope;
+}
+
+// The certificate that the Gateway presents to its backends, which v1.2 and
+// v1.3 have in `backendTLS`.
+export function getBackendClientCertificateRef(spec: GatewaySpec): SecretObjectReference | undefined {
+  return spec.tls?.backend?.clientCertificateRef ?? spec.backendTLS?.clientCertificateRef;
 }
 
 export interface GatewayStatusAddress {

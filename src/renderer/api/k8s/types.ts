@@ -91,6 +91,8 @@ export interface SessionPersistence {
   /** until v1.6 */
   sessionName?: string;
   absoluteTimeout?: string;
+  /** until v1.5 */
+  idleTimeout?: string;
   /** default: `"Cookie"` */
   type?: SessionPersistenceType;
   /** since v1.7, set if and only if `type` is `"Cookie"` */

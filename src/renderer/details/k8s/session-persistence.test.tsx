@@ -56,6 +56,15 @@ describe("SessionPersistenceDetails", () => {
     });
   });
 
+  it("shows the idle timeout of v1.5 and earlier", () => {
+    expect(renderItems({ sessionName: "session", absoluteTimeout: "1h", idleTimeout: "10m" })).toEqual({
+      Type: "Cookie",
+      "Cookie Name": "session",
+      "Absolute Timeout": "1h",
+      "Idle Timeout": "10m",
+    });
+  });
+
   it("shows only the type when nothing else is set", () => {
     expect(renderItems({})).toEqual({ Type: "Cookie" });
   });
