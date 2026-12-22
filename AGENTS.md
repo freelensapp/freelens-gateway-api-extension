@@ -148,7 +148,8 @@ src/
                                  #   several kinds share (listeners, filters and their titles, the value of a header,
                                  #   external authorization, backend references, the backends of a rule,
                                  #   TLS validation, session persistence, supported features, parents, ancestors),
-                                 #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
+                                 #   ReferenceLink, the certificates behind a reference (ReferenceCertificates),
+                                 #   and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
                                  #   condition (ConditionBadge), and the warning of a failed load (LoadErrors)
@@ -452,6 +453,26 @@ does not reject one that declares another prop as optional next to `params`; tha
   references show the name only. The defaults of an optional `group` and `kind` differ: `""` for a backend reference,
   `gatewayApiGroup` and `Gateway` for a parent reference, `""` and `Secret` for a secret object reference. A local
   reference (`LocalObjectReference`) takes the namespace of the object.
+- A reference to a TLS certificate or a CA certificate is shown with `ReferenceCertificates` from
+  `src/renderer/details/k8s/reference-certificates.tsx`, which takes the props of `ReferenceLink`. It shows that link
+  and, for a `Secret` or a `ConfigMap` of the core group, a `DrawerParamToggler` with the certificates of the object
+  below it, through `Renderer.Component.SecretCertificates`. Any other kind keeps the link alone.
+  - It loads the object once the toggler is opened, never with the panel, and only that object: a `Secret` comes with
+    its private key. The part that loads is a component inside the toggler, so it mounts when the toggler opens, and
+    its state goes when the toggler closes. The state holds only the values with a certificate block, so the private
+    key of a `kubernetes.io/tls` secret is not kept, and no value goes into a log or an error text.
+  - It loads with `secretsApi.get` and `configMapApi.get`, not through `secretsStore` or `configMapStore`: those are the
+    stores that the host's own pages share, and an object loaded for a panel would stay there. The two `get` methods
+    take no abort signal, so a result that comes after the cleanup of the effect is ignored.
+  - The CRDs accept any text as a name, and the host puts it into the URL as it is. The name `.` would get the list of
+    all secrets of the namespace, and the host quotes a list in its error, so a name that no object can have gets no
+    toggler.
+  - `SecretCertificates` takes base64, so the text of a `ConfigMap` is encoded from its UTF-8 bytes; `btoa` alone throws
+    for a character above U+00FF. It renders nothing without a certificate, so the text for that is decided from the
+    data, by the block that the host looks for. A block that does not parse still leaves the space empty.
+  - The `DrawerItem` around it has no `labelsOnly`, which floats its children next to each other, and it is not in a
+    cell of a table, which is too narrow. Its stylesheet hides the "Certificates" title of the host's component, as the
+    toggler has that label and the bar of the title is as wide as the drawer.
 - A value that can be a credential, such as that of a header that a tracing provider of an XTelemetryPolicy or a header
   modifier filter sends, is not shown in plain sight: the panel shows its name, and the value in
   `Renderer.Component.DrawerParamToggler`, which renders its content only while it is open. The toggler keeps its state
@@ -615,6 +636,11 @@ mechanism; this is the list to check a change against.
   `apiVersion` leads to a URL that does not exist for a kind of another group,
   and `LinkToSecret` links to a Secret whatever the reference's kind
   ("Renderer Components").
+- **A certificate is loaded when its toggler is opened, from the API and not
+  through a store.** A load outside the toggler gets the private key of every
+  secret that a panel refers to, and one through `secretsStore` leaves it in
+  the store of the host's Secrets page. Both look the same in the panel. Use
+  `ReferenceCertificates` ("Renderer Components").
 - **A link to an own page goes through `extension.navigate(pageId)`.**
   `Renderer.Navigation.navigate` with a relative pathname is pushed as it is
   and lands only where the browser happens to resolve it ("Renderer
@@ -901,6 +927,12 @@ cells) render plain elements with their name and content, so that a test of a
 panel finds its texts
 (`src/renderer/details/k8s/gateway-details-v1.test.tsx`). `DrawerParamToggler`
 has a button and, as the host's, no content in the DOM until it is opened.
+`SecretCertificates` shows every value it is given, decoded, so that a test sees
+whether it got more than the certificates; the host's shows only what it parses.
+
+The `get` of the stub's `secretsApi` and `configMapApi` finds no object; a test
+that needs one, or an error, spies on it
+(`src/renderer/details/k8s/reference-certificates.test.tsx`).
 
 The stub's `Component.StatusChart` and `StatusCard` render the title, the total
 and the statuses with items, where the host has them: the title of the chart is
