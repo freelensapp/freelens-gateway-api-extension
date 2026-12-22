@@ -76,14 +76,14 @@ const namespacePageId = "httproute";
  */
 export const kindViews = {
   gatewayclass: { title: "Gateway Classes", detailsText: "Controller Name" },
-  gateway: { title: "Gateways", detailsText: "Gateway Class" },
+  gateway: { title: "Gateways", detailsText: "Filter 1: ExternalAuth" },
   httproute: { title: "HTTP Routes", detailsText: "Parent References" },
   grpcroute: { title: "gRPC Routes", detailsText: "Parent References" },
   tcproute: { title: "TCP Routes", detailsText: "Parent References" },
   tlsroute: { title: "TLS Routes", detailsText: "Parent References" },
   udproute: { title: "UDP Routes", detailsText: "Parent References" },
   referencegrant: { title: "Reference Grants", detailsText: "From" },
-  listenerset: { title: "Listener Sets", detailsText: "Parent Reference" },
+  listenerset: { title: "Listener Sets", detailsText: "Filter 1: ExternalAuth" },
   backendtlspolicy: { title: "Backend TLS Policies", detailsText: "Target Refs" },
   xbackendtrafficpolicy: { title: "Backend Traffic Policies", detailsText: "Header Name" },
   xtelemetrypolicy: { title: "Telemetry Policies", detailsText: "Sampling Rate" },

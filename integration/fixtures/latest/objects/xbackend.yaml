@@ -11,6 +11,14 @@ spec:
   port:
     number: 50051
   protocol: GRPC
+  tls:
+    mode: ServerOnly
+    validation:
+      hostname: integration-tests.example.com
+      caCertificateRefs:
+        - group: certificates.k8s.io
+          kind: ClusterTrustBundle
+          name: integration-tests-object
   sessionPersistence:
     type: Cookie
     cookie:

@@ -10,4 +10,9 @@ spec:
       name: integration-tests-object
   validation:
     hostname: integration-tests.example.com
-    wellKnownCACertificates: System
+    caCertificateRefs:
+      - group: certificates.k8s.io
+        kind: ClusterTrustBundle
+        name: integration-tests-object
+  options:
+    integration-tests.example.com/min-version: "1.3"

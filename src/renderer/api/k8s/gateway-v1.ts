@@ -1,8 +1,10 @@
 import { Renderer } from "@freelensapp/extensions";
+import { type HTTPExternalAuthFilter } from "./http-route-v1";
 import {
   type GatewayCondition,
   type GatewayDefaultScope,
   type GatewayKubeObjectCRD,
+  type LocalObjectReference,
   type ObjectReference,
   type SecretObjectReference,
 } from "./types";
@@ -31,9 +33,37 @@ export interface RouteGroupKind {
   kind: string;
 }
 
+// `group/kind` of every kind, or the kind alone for the core group.
+export function formatGroupKinds(kinds: RouteGroupKind[] | undefined): string {
+  if (!kinds || kinds.length === 0) {
+    return "-";
+  }
+
+  return kinds
+    .map((entry) => {
+      const group = entry.group ?? "gateway.networking.k8s.io";
+      return group ? `${group}/${entry.kind}` : entry.kind;
+    })
+    .join(", ");
+}
+
 export interface AllowedRoutes {
   namespaces?: RouteNamespaces;
   kinds?: RouteGroupKind[];
+}
+
+export type ListenerFilterType = "ExternalAuth" | "ExtensionRef";
+
+export interface ListenerFilter {
+  type: ListenerFilterType;
+  /** set if and only if `type` is `"ExternalAuth"` */
+  externalAuth?: HTTPExternalAuthFilter;
+  /** set if and only if `type` is `"ExtensionRef"` */
+  extensionRef?: LocalObjectReference;
+}
+
+export interface ListenerFilters {
+  requests?: ListenerFilter[];
 }
 
 export interface Listener {
@@ -43,6 +73,8 @@ export interface Listener {
   protocol: ProtocolType;
   tls?: ListenerTLSConfig;
   allowedRoutes?: AllowedRoutes;
+  /** only when `protocol` is `"HTTP"` or `"HTTPS"` */
+  filters?: ListenerFilters;
 }
 
 export interface ListenerNamespaces {
@@ -58,6 +90,8 @@ export interface GatewaySpecAddress {
   /** default: `"IPAddress"` */
   type?: string;
   value?: string;
+  /** `"Cluster"` or a domain-prefixed value; unset or empty: the default of the implementation */
+  routability?: string;
 }
 
 export interface LocalParametersReference {
@@ -118,6 +152,8 @@ export interface GatewayStatusAddress {
   /** default: `"IPAddress"` */
   type?: string;
   value: string;
+  /** `"Cluster"` or a domain-prefixed value; unset or empty: the default of the implementation */
+  routability?: string;
 }
 
 export interface ListenerStatus {

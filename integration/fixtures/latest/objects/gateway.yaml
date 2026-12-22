@@ -5,7 +5,40 @@ metadata:
   namespace: integration-tests
 spec:
   gatewayClassName: integration-tests-object
+  addresses:
+    - type: IPAddress
+      value: 192.0.2.1
+      routability: Cluster
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - group: certificates.k8s.io
+              kind: ClusterTrustBundle
+              name: integration-tests-object
   listeners:
     - name: http
       port: 80
       protocol: HTTP
+      filters:
+        requests:
+          - type: ExternalAuth
+            externalAuth:
+              protocol: HTTP
+              backendRef:
+                name: integration-tests-object
+                port: 8080
+              http:
+                path: /integration-tests
+                allowedHeaders:
+                  - X-Integration-Tests
+                allowedResponseHeaders:
+                  - X-Integration-Tests-User
+              forwardBody:
+                maxSize: 4096
+          - type: ExtensionRef
+            extensionRef:
+              group: ""
+              kind: ConfigMap
+              name: integration-tests-object

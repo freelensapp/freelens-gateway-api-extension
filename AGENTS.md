@@ -143,7 +143,8 @@ src/
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
-                                 #   several kinds share (TLS validation, session persistence, ancestors),
+                                 #   several kinds share (listeners, the title of a filter, external authorization,
+                                 #   backend references, TLS validation, session persistence, ancestors),
                                  #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
@@ -398,20 +399,26 @@ does not reject one that declares another prop as optional next to `params`; tha
   that reports `True` makes it `True`, and otherwise one that reports `False` makes it `False`. The function reads the
   same conditions as `getStatusCategory` of the Overview, so an object counted there as "Unknown" is never "False" in
   its list. It does not read the reason: a `False` with a transient one, such as `Pending`, is "False" in the list and
-  "In Progress" on the Overview.
+  "In Progress" on the Overview. A condition that only newer releases define, such as `AddressesAssigned` of a Gateway,
+  gets its badge only when `hasCondition` finds it in the status: a controller of an older release never reports it.
 - The badges stay in the panels, and their printer columns are hidden, rather than rendered with a `Render` of
   `customResourceColumns`: the host takes the printer columns from the CRD, so a user who may not read the CRDs would
   not see them.
-- A reference to another object is linked through `ReferenceLink` from
-  `src/renderer/details/k8s/reference-link.tsx`, with its `group` and `kind`: backend, parent and policy target
-  references, CA certificate references, parameters references, and secret object references too, which go through
-  it rather than `LinkToSecret`. Passed to `LinkToObject` without an `apiVersion`, or with a fixed one, a reference
-  to another group leads to a URL that does not exist, and `LinkToSecret` links to a Secret whatever the kind.
-  `getReferenceApiVersion` (`references.ts`) takes `v1` for the core group, the first served version of a kind the
-  extension models, as `createAvailableVersionPage` chooses it, and otherwise the API the host has registered for the
-  group and kind; without one, `ReferenceLink` shows the name only. The defaults of an optional `group` and `kind`
-  differ: `""` for a backend reference, `gatewayApiGroup` and `Gateway` for a parent reference, `""` and `Secret`
-  for a secret object reference. A local reference (`LocalObjectReference`) takes the namespace of the object.
+- A reference to another object is linked through `ReferenceLink` from `src/renderer/details/k8s/reference-link.tsx`,
+  with its `group` and `kind`: backend, parent and policy target references, CA certificate references, parameters
+  references, and secret object references too, which go through it rather than `LinkToSecret`. Passed to
+  `LinkToObject` without an `apiVersion`, or with a fixed one, a reference to another group leads to a URL that does
+  not exist, and `LinkToSecret` links to a Secret whatever the kind. `getReferenceApiVersion` (`references.ts`) takes
+  `v1` for the core group, the first served version of a kind the extension models, as `createAvailableVersionPage`
+  chooses it, and otherwise the API the host has registered for the group and kind; without one, `ReferenceLink` shows
+  the name only. A caller passes the namespace of the reference, or that of the object, whatever the kind:
+  `ReferenceLink` leaves it out for a cluster-scoped kind, such as a `ClusterTrustBundle` in the CA certificate
+  references, which it knows from the `isNamespaced` of the API that the host has registered (`isClusterScoped`), not
+  from a list of kinds. The host's `LinkToObject` takes the namespace of the object when it gets none, and drops it
+  itself for a registered cluster-scoped kind. Freelens 2.2 registers no API for `ClusterTrustBundle`, so its
+  references show the name only. The defaults of an optional `group` and `kind` differ: `""` for a backend reference,
+  `gatewayApiGroup` and `Gateway` for a parent reference, `""` and `Secret` for a secret object reference. A local
+  reference (`LocalObjectReference`) takes the namespace of the object.
 - A value that can be a credential, such as that of a tracing provider header of an XTelemetryPolicy, is not shown in
   plain sight: the panel shows its name, and the value in `Renderer.Component.DrawerParamToggler`, which renders its
   content only while it is open. The toggler keeps its state while it is mounted, so its key has the id of the object;
@@ -429,6 +436,18 @@ does not reject one that declares another prop as optional next to `params`; tha
 - Common detail view styles are in `src/renderer/details/k8s/common.module.scss`, which the panels of the experimental
   kinds in `src/renderer/details/x-k8s/` import too. SCSS variables are in `src/renderer/vars.scss`, used with `@use`
   and a relative path, such as `@use "../../vars"`.
+- A listener of a Gateway and an entry of a ListenerSet have the same fields, so both panels show it with
+  `ListenerDetails` from `src/renderer/details/k8s/listener-details.tsx`; a new field of a listener goes there once.
+  Their statuses are laid out differently and stay in the panels.
+- A filter has the title "Filter 1: ExternalAuth", its position and its type, from `FilterTitle` of
+  `src/renderer/details/k8s/filter-title.tsx`, above its items, and no "Type" item. The title is not the name of a
+  `DrawerItem`: in an item inside another one, as the backends of a route are, the column of the names is about 140
+  pixels wide at the default width of the drawer, and breaks `ResponseHeaderModifier` within the word.
+- An `ExternalAuth` filter is shown with `ExternalAuthDetails` from `src/renderer/details/k8s/external-auth.tsx`, for
+  the filters of a listener and of an HTTPRoute alike, which have it in one type; the caller shows the title. It shows
+  what the fields hold, not what a gateway does with them, as Gateway API v1.7.1 changed that under the same schema: an
+  empty `allowedResponseHeaders` is "None", never "all headers". A reference to one backend (`BackendObjectReference`)
+  is shown with `BackendReferenceDetails` from `backend-reference.tsx` next to it.
 - Icons are SVG files imported with `?raw` and rendered by `Renderer.Component.Icon` through its `svg` prop.
 
 ## Rules That Fail Silently
@@ -807,9 +826,10 @@ to be served spies on `getStore` of that model class
 The stub's `Component.Icon` renders an element with the content of its
 tooltip, so that a test of `LoadErrors` finds the messages of its tooltip.
 
-The stub's items of a details panel (`DrawerItem`, `DrawerTitle`, `Badge`,
-`BadgeBoolean`, `LinkToObject`, `Table` and its rows and cells) render plain
-elements with their name and content, so that a test of a panel finds its texts
+The stub's items of a details panel (`DrawerItem`, `DrawerItemLabels`,
+`DrawerTitle`, `Badge`, `BadgeBoolean`, `LinkToObject`, `Table` and its rows and
+cells) render plain elements with their name and content, so that a test of a
+panel finds its texts
 (`src/renderer/details/k8s/gateway-details-v1.test.tsx`). `DrawerParamToggler`
 has a button and, as the host's, no content in the DOM until it is opened.
 

@@ -2,7 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as k8s from "../../api/k8s";
 import * as xK8s from "../../api/x-k8s";
-import { getReferenceApiVersion } from "./references";
+import { getReferenceApiVersion, isClusterScoped } from "./references";
 
 type KubeObjectClass = typeof Renderer.K8sApi.LensExtensionKubeObject<any, any, any>;
 
@@ -10,6 +10,7 @@ interface RegisteredApi {
   apiGroup: string;
   kind: string;
   apiVersionWithGroup: string;
+  isNamespaced?: boolean;
 }
 
 // The stub's `getStore()` throws, as the host's does for a version that is not
@@ -93,5 +94,29 @@ describe("getReferenceApiVersion", () => {
 
     expect(getReferenceApiVersion("example.com", "Backend")).toBeUndefined();
     expect(getReferenceApiVersion("gateway.networking.k8s.io", "TCPRoute")).toBeUndefined();
+  });
+});
+
+describe("isClusterScoped", () => {
+  it("takes the scope from the API that the host has registered for the kind", () => {
+    register([
+      {
+        apiGroup: "certificates.k8s.io",
+        kind: "ClusterTrustBundle",
+        apiVersionWithGroup: "certificates.k8s.io/v1beta1",
+        isNamespaced: false,
+      },
+      { apiGroup: "", kind: "ConfigMap", apiVersionWithGroup: "v1", isNamespaced: true },
+    ]);
+
+    expect(isClusterScoped("certificates.k8s.io/v1beta1", "ClusterTrustBundle")).toBe(true);
+    expect(isClusterScoped("v1", "ConfigMap")).toBe(false);
+  });
+
+  it("does not take a kind without a registered API for cluster-scoped", () => {
+    register([{ apiGroup: "example.com", kind: "Bundle", apiVersionWithGroup: "example.com/v1", isNamespaced: false }]);
+
+    expect(isClusterScoped("example.com/v2", "Bundle")).toBe(false);
+    expect(isClusterScoped("example.org/v1", "Bundle")).toBe(false);
   });
 });

@@ -28,8 +28,16 @@ class KubeObjectStore {}
 
 // The host's registry of the APIs the cluster serves. Without a host it has
 // none; a test that needs one spies on `getApi`.
+interface RegisteredApi {
+  kind: string;
+  apiVersionWithGroup: string;
+}
+
 const apiManager = {
-  getApi: (): undefined => undefined,
+  getApi: (_find: (api: RegisteredApi) => boolean): RegisteredApi | undefined => undefined,
+  // As the host's, a search with `getApi`, so that spying on that is enough.
+  getApiByKind: (kind: string, apiVersion: string) =>
+    apiManager.getApi((api) => api.kind === kind && api.apiVersionWithGroup === apiVersion),
 };
 
 // The host's helper takes the kind and the versions of a registration from the
@@ -52,6 +60,14 @@ function DrawerItem({ name, hidden, children }: { name: ReactNode; hidden?: bool
   return hidden
     ? null
     : createElement("div", null, createElement("dt", null, name), createElement("dd", null, children));
+}
+
+// The host shows a badge per label, with the text `key=value`, and nothing
+// without labels.
+function DrawerItemLabels({ labels, ...props }: { name: ReactNode; labels: Record<string, string>; hidden?: boolean }) {
+  const badges = Object.entries(labels).map(([key, value]) => createElement(Badge, { key, label: `${key}=${value}` }));
+
+  return badges.length > 0 ? createElement(DrawerItem, props, badges) : null;
 }
 
 function DrawerTitle({ children }: { children?: ReactNode }) {
@@ -86,8 +102,8 @@ function BadgeBoolean({ value }: { value?: boolean }) {
   return createElement(Badge, { label: value === undefined ? "-" : value ? "True" : "False" });
 }
 
-function LinkToObject({ objectRef }: { objectRef?: { name?: string } }) {
-  return createElement("a", null, objectRef?.name);
+function LinkToObject({ objectRef }: { objectRef?: { name?: string; namespace?: string } }) {
+  return createElement("a", { "data-namespace": objectRef?.namespace }, objectRef?.name);
 }
 
 interface StatusCardProps {
@@ -140,6 +156,7 @@ export const Renderer = {
     Badge,
     BadgeBoolean,
     DrawerItem,
+    DrawerItemLabels,
     DrawerParamToggler,
     DrawerTitle,
     Icon,

@@ -5,7 +5,7 @@ export interface GatewayKubeObjectCRD extends Renderer.K8sApi.LensExtensionKubeO
 }
 
 export interface GatewayCondition extends Renderer.K8sApi.Condition {
-  type: "Accepted" | "Programmed" | "Ready";
+  type: "Accepted" | "Programmed" | "Ready" | "AddressesAssigned";
 }
 
 // `Type: Status`, followed by the reason when there is one.

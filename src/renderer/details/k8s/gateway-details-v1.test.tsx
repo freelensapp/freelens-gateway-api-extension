@@ -44,6 +44,41 @@ describe("GatewayDetails", () => {
     expect(screen.getByText("Address 1").nextElementSibling?.textContent).toBe("IPAddress: 192.0.2.10");
   });
 
+  it("shows the routability of an address only when it is set", () => {
+    renderGateway({
+      spec: { addresses: [{ type: "Hostname", routability: "example.com/private" }] },
+      status: {
+        addresses: [
+          { value: "192.0.2.1", routability: "Cluster" },
+          { value: "192.0.2.2", routability: "" },
+          { value: "192.0.2.3" },
+        ],
+      },
+    });
+
+    expect(itemLines("Addresses")).toEqual([
+      "IPAddress: 192.0.2.1 (Routability: Cluster)",
+      "IPAddress: 192.0.2.2",
+      "IPAddress: 192.0.2.3",
+    ]);
+    expect(screen.getByText("Address 1").nextElementSibling?.textContent).toBe(
+      "Hostname: - (Routability: example.com/private)",
+    );
+  });
+
+  it.each(["True", "False", "Unknown"])("shows the condition AddressesAssigned with the status %s", (status) => {
+    renderGateway({ status: { conditions: [{ type: "AddressesAssigned", status }] } });
+
+    expect(screen.getByText("Addresses Assigned").nextElementSibling?.textContent).toBe(status);
+  });
+
+  it("leaves out the condition AddressesAssigned when the controller does not report it", () => {
+    renderGateway({ status: { conditions: [{ type: "Accepted", status: "True" }] } });
+
+    expect(screen.queryByText("Addresses Assigned")).toBeNull();
+    expect(screen.getByText("Programmed").nextElementSibling?.textContent).toBe("Unknown");
+  });
+
   it("shows a dash for a Gateway that has no address yet, also when it requests one", () => {
     renderGateway({ spec: { addresses: [{ value: "192.0.2.10" }] } });
 
