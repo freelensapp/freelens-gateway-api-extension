@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TCPRouteDetails } from "./tcp-route-details-v1";
 import { TCPRouteDetails as TCPRouteDetails_v1alpha2 } from "./tcp-route-details-v1alpha2";
 import { TLSRouteDetails } from "./tls-route-details-v1";
+import { TLSRouteDetails as TLSRouteDetails_v1alpha2 } from "./tls-route-details-v1alpha2";
+import { TLSRouteDetails as TLSRouteDetails_v1alpha3 } from "./tls-route-details-v1alpha3";
 import { UDPRouteDetails } from "./udp-route-details-v1";
 import { UDPRouteDetails as UDPRouteDetails_v1alpha2 } from "./udp-route-details-v1alpha2";
 
@@ -21,6 +23,8 @@ const panels = {
   TCPRoute: TCPRouteDetails,
   "TCPRoute v1alpha2": TCPRouteDetails_v1alpha2,
   TLSRoute: TLSRouteDetails,
+  "TLSRoute v1alpha3": TLSRouteDetails_v1alpha3,
+  "TLSRoute v1alpha2": TLSRouteDetails_v1alpha2,
   UDPRoute: UDPRouteDetails,
   "UDPRoute v1alpha2": UDPRouteDetails_v1alpha2,
 };

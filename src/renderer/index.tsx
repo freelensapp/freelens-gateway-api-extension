@@ -15,6 +15,8 @@ import { ReferenceGrant as ReferenceGrant_v1beta1 } from "./api/k8s/reference-gr
 import { TCPRoute as TCPRoute_v1 } from "./api/k8s/tcp-route-v1";
 import { TCPRoute as TCPRoute_v1alpha2 } from "./api/k8s/tcp-route-v1alpha2";
 import { TLSRoute as TLSRoute_v1 } from "./api/k8s/tls-route-v1";
+import { TLSRoute as TLSRoute_v1alpha2 } from "./api/k8s/tls-route-v1alpha2";
+import { TLSRoute as TLSRoute_v1alpha3 } from "./api/k8s/tls-route-v1alpha3";
 import { UDPRoute as UDPRoute_v1 } from "./api/k8s/udp-route-v1";
 import { UDPRoute as UDPRoute_v1alpha2 } from "./api/k8s/udp-route-v1alpha2";
 import { XBackendTrafficPolicy as XBackendTrafficPolicy_v1alpha1 } from "./api/x-k8s/x-backend-traffic-policy-v1alpha1";
@@ -35,6 +37,8 @@ import { ReferenceGrantDetails as ReferenceGrantDetails_v1beta1 } from "./detail
 import { TCPRouteDetails as TCPRouteDetails_v1 } from "./details/k8s/tcp-route-details-v1";
 import { TCPRouteDetails as TCPRouteDetails_v1alpha2 } from "./details/k8s/tcp-route-details-v1alpha2";
 import { TLSRouteDetails as TLSRouteDetails_v1 } from "./details/k8s/tls-route-details-v1";
+import { TLSRouteDetails as TLSRouteDetails_v1alpha2 } from "./details/k8s/tls-route-details-v1alpha2";
+import { TLSRouteDetails as TLSRouteDetails_v1alpha3 } from "./details/k8s/tls-route-details-v1alpha3";
 import { UDPRouteDetails as UDPRouteDetails_v1 } from "./details/k8s/udp-route-details-v1";
 import { UDPRouteDetails as UDPRouteDetails_v1alpha2 } from "./details/k8s/udp-route-details-v1alpha2";
 import { XBackendTrafficPolicyDetails as XBackendTrafficPolicyDetails_v1alpha1 } from "./details/x-k8s/x-backend-traffic-policy-details-v1alpha1";
@@ -53,6 +57,8 @@ import { ReferenceGrantsPage as ReferenceGrantsPage_v1beta1 } from "./pages/k8s/
 import { TCPRoutesPage as TCPRoutesPage_v1 } from "./pages/k8s/tcp-routes-page-v1";
 import { TCPRoutesPage as TCPRoutesPage_v1alpha2 } from "./pages/k8s/tcp-routes-page-v1alpha2";
 import { TLSRoutesPage as TLSRoutesPage_v1 } from "./pages/k8s/tls-routes-page-v1";
+import { TLSRoutesPage as TLSRoutesPage_v1alpha2 } from "./pages/k8s/tls-routes-page-v1alpha2";
+import { TLSRoutesPage as TLSRoutesPage_v1alpha3 } from "./pages/k8s/tls-routes-page-v1alpha3";
 import { UDPRoutesPage as UDPRoutesPage_v1 } from "./pages/k8s/udp-routes-page-v1";
 import { UDPRoutesPage as UDPRoutesPage_v1alpha2 } from "./pages/k8s/udp-routes-page-v1alpha2";
 import { OverviewPage } from "./pages/overview";
@@ -84,6 +90,8 @@ const TCPRoutesPage = createAvailableVersionPage("TCP Routes", [
 
 const TLSRoutesPage = createAvailableVersionPage("TLS Routes", [
   { kubeObjectClass: TLSRoute_v1, PageComponent: TLSRoutesPage_v1, version: "v1" },
+  { kubeObjectClass: TLSRoute_v1alpha3, PageComponent: TLSRoutesPage_v1alpha3, version: "v1alpha3" },
+  { kubeObjectClass: TLSRoute_v1alpha2, PageComponent: TLSRoutesPage_v1alpha2, version: "v1alpha2" },
 ]);
 
 const UDPRoutesPage = createAvailableVersionPage("UDP Routes", [
@@ -151,6 +159,8 @@ export default class GatewayApiRenderer extends Renderer.LensExtension {
     Renderer.K8sApi.detailsFor(TCPRoute_v1, { priority: 10, Details: TCPRouteDetails_v1 }),
     Renderer.K8sApi.detailsFor(TCPRoute_v1alpha2, { priority: 10, Details: TCPRouteDetails_v1alpha2 }),
     Renderer.K8sApi.detailsFor(TLSRoute_v1, { priority: 10, Details: TLSRouteDetails_v1 }),
+    Renderer.K8sApi.detailsFor(TLSRoute_v1alpha3, { priority: 10, Details: TLSRouteDetails_v1alpha3 }),
+    Renderer.K8sApi.detailsFor(TLSRoute_v1alpha2, { priority: 10, Details: TLSRouteDetails_v1alpha2 }),
     Renderer.K8sApi.detailsFor(UDPRoute_v1, { priority: 10, Details: UDPRouteDetails_v1 }),
     Renderer.K8sApi.detailsFor(UDPRoute_v1alpha2, { priority: 10, Details: UDPRouteDetails_v1alpha2 }),
     Renderer.K8sApi.detailsFor(ReferenceGrant_v1, { priority: 10, Details: ReferenceGrantDetails_v1 }),

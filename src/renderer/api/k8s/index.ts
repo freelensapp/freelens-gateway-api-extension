@@ -50,6 +50,16 @@ import {
   TLSRouteStore as TLSRouteStore_v1,
 } from "./tls-route-v1";
 import {
+  TLSRoute as TLSRoute_v1alpha2,
+  TLSRouteApi as TLSRouteApi_v1alpha2,
+  TLSRouteStore as TLSRouteStore_v1alpha2,
+} from "./tls-route-v1alpha2";
+import {
+  TLSRoute as TLSRoute_v1alpha3,
+  TLSRouteApi as TLSRouteApi_v1alpha3,
+  TLSRouteStore as TLSRouteStore_v1alpha3,
+} from "./tls-route-v1alpha3";
+import {
   UDPRoute as UDPRoute_v1,
   UDPRouteApi as UDPRouteApi_v1,
   UDPRouteStore as UDPRouteStore_v1,
@@ -119,10 +129,16 @@ export {
   TCPRouteStore_v1alpha2,
   TLSRoute_v1,
   TLSRoute_v1 as TLSRoute,
+  TLSRoute_v1alpha2,
+  TLSRoute_v1alpha3,
   TLSRouteApi_v1,
   TLSRouteApi_v1 as TLSRouteApi,
+  TLSRouteApi_v1alpha2,
+  TLSRouteApi_v1alpha3,
   TLSRouteStore_v1,
   TLSRouteStore_v1 as TLSRouteStore,
+  TLSRouteStore_v1alpha2,
+  TLSRouteStore_v1alpha3,
   UDPRoute_v1,
   UDPRoute_v1 as UDPRoute,
   UDPRoute_v1alpha2,

@@ -10,6 +10,8 @@ import {
   TCPRoute_v1,
   TCPRoute_v1alpha2,
   TLSRoute_v1,
+  TLSRoute_v1alpha2,
+  TLSRoute_v1alpha3,
   UDPRoute_v1,
   UDPRoute_v1alpha2,
 } from "./api/k8s";
@@ -34,6 +36,8 @@ export const customResources: Common.Types.CustomResourceRegistration[] = [
   TCPRoute_v1,
   TCPRoute_v1alpha2,
   TLSRoute_v1,
+  TLSRoute_v1alpha3,
+  TLSRoute_v1alpha2,
   UDPRoute_v1,
   UDPRoute_v1alpha2,
   ReferenceGrant_v1,
