@@ -43,7 +43,7 @@ standard and experimental resources of the `gateway.networking.k8s.io` and
 
 - Freelens >= 2.2.0
 - Kubernetes >= 1.26
-- Gateway API CRDs installed in the cluster (see the [Gateway API installation guide](https://gateway-api.sigs.k8s.io/guides/))
+- Gateway API CRDs >= 1.1 installed in the cluster (see the [Gateway API installation guide](https://gateway-api.sigs.k8s.io/guides/))
 
 ## Supported APIs
 
@@ -61,6 +61,9 @@ standard and experimental resources of the `gateway.networking.k8s.io` and
 | v1          | `BackendTLSPolicy` | `btlspolicy` | Namespaced | Configures TLS for connections from a Gateway to backends          |
 | v1          | `ReferenceGrant`   | `refgrant`   | Namespaced | Allows cross-namespace references to Gateway API resources         |
 | v1          | `ListenerSet`      | `lset`       | Namespaced | Extends a Gateway with additional listeners                        |
+| v1alpha3    | `TLSRoute`         |              | Namespaced | Routes TLS traffic to backends based on SNI (v1alpha3 variant)     |
+| v1alpha3    | `BackendTLSPolicy` | `btlspolicy` | Namespaced | Configures TLS for connections to backends (v1alpha3 variant)      |
+| v1alpha2    | `TLSRoute`         |              | Namespaced | Routes TLS traffic to backends based on SNI (v1alpha2 variant)     |
 | v1alpha2    | `TCPRoute`         |              | Namespaced | Routes TCP traffic to backends (v1alpha2 variant)                  |
 | v1alpha2    | `UDPRoute`         |              | Namespaced | Routes UDP traffic to backends (v1alpha2 variant)                  |
 | v1beta1     | `ReferenceGrant`   | `refgrant`   | Namespaced | Allows cross-namespace references (v1beta1 variant)                |
