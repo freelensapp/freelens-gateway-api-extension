@@ -18,6 +18,7 @@ import { TLSRoute as TLSRoute_v1 } from "./api/k8s/tls-route-v1";
 import { UDPRoute as UDPRoute_v1 } from "./api/k8s/udp-route-v1";
 import { UDPRoute as UDPRoute_v1alpha2 } from "./api/k8s/udp-route-v1alpha2";
 import { XBackendTrafficPolicy as XBackendTrafficPolicy_v1alpha1 } from "./api/x-k8s/x-backend-traffic-policy-v1alpha1";
+import { XTelemetryPolicy as XTelemetryPolicy_v1alpha1 } from "./api/x-k8s/x-telemetry-policy-v1alpha1";
 import { XBackend as XBackend_v1alpha1 } from "./api/x-k8s/xbackend-v1alpha1";
 import { XMesh as XMesh_v1alpha1 } from "./api/x-k8s/xmesh-v1alpha1";
 import { createAvailableVersionPage } from "./components/available-version";
@@ -37,6 +38,7 @@ import { TLSRouteDetails as TLSRouteDetails_v1 } from "./details/k8s/tls-route-d
 import { UDPRouteDetails as UDPRouteDetails_v1 } from "./details/k8s/udp-route-details-v1";
 import { UDPRouteDetails as UDPRouteDetails_v1alpha2 } from "./details/k8s/udp-route-details-v1alpha2";
 import { XBackendTrafficPolicyDetails as XBackendTrafficPolicyDetails_v1alpha1 } from "./details/x-k8s/x-backend-traffic-policy-details-v1alpha1";
+import { XTelemetryPolicyDetails as XTelemetryPolicyDetails_v1alpha1 } from "./details/x-k8s/x-telemetry-policy-details-v1alpha1";
 import { XBackendDetails as XBackendDetails_v1alpha1 } from "./details/x-k8s/xbackend-details-v1alpha1";
 import { XMeshDetails as XMeshDetails_v1alpha1 } from "./details/x-k8s/xmesh-details-v1alpha1";
 import { GatewayApiIcon } from "./icons";
@@ -55,6 +57,7 @@ import { UDPRoutesPage as UDPRoutesPage_v1 } from "./pages/k8s/udp-routes-page-v
 import { UDPRoutesPage as UDPRoutesPage_v1alpha2 } from "./pages/k8s/udp-routes-page-v1alpha2";
 import { OverviewPage } from "./pages/overview";
 import { XBackendTrafficPoliciesPage as XBackendTrafficPoliciesPage_v1alpha1 } from "./pages/x-k8s/x-backend-traffic-policies-page-v1alpha1";
+import { XTelemetryPoliciesPage as XTelemetryPoliciesPage_v1alpha1 } from "./pages/x-k8s/x-telemetry-policies-page-v1alpha1";
 import { XBackendsPage as XBackendsPage_v1alpha1 } from "./pages/x-k8s/xbackends-page-v1alpha1";
 import { XMeshesPage as XMeshesPage_v1alpha1 } from "./pages/x-k8s/xmeshes-page-v1alpha1";
 
@@ -109,6 +112,14 @@ const XBackendTrafficPoliciesPage = createAvailableVersionPage("Backend Traffic 
   },
 ]);
 
+const XTelemetryPoliciesPage = createAvailableVersionPage("Telemetry Policies", [
+  {
+    kubeObjectClass: XTelemetryPolicy_v1alpha1,
+    PageComponent: XTelemetryPoliciesPage_v1alpha1,
+    version: "v1alpha1",
+  },
+]);
+
 const XBackendsPage = createAvailableVersionPage("Backends", [
   {
     kubeObjectClass: XBackend_v1alpha1,
@@ -150,6 +161,7 @@ export default class GatewayApiRenderer extends Renderer.LensExtension {
       priority: 10,
       Details: XBackendTrafficPolicyDetails_v1alpha1,
     }),
+    Renderer.K8sApi.detailsFor(XTelemetryPolicy_v1alpha1, { priority: 10, Details: XTelemetryPolicyDetails_v1alpha1 }),
     Renderer.K8sApi.detailsFor(XBackend_v1alpha1, { priority: 10, Details: XBackendDetails_v1alpha1 }),
     Renderer.K8sApi.detailsFor(XMesh_v1alpha1, { priority: 10, Details: XMeshDetails_v1alpha1 }),
   ];
@@ -225,6 +237,12 @@ export default class GatewayApiRenderer extends Renderer.LensExtension {
       id: "xbackendtrafficpolicy",
       components: {
         Page: () => <XBackendTrafficPoliciesPage extension={this} />,
+      },
+    },
+    {
+      id: "xtelemetrypolicy",
+      components: {
+        Page: () => <XTelemetryPoliciesPage extension={this} />,
       },
     },
     {
@@ -331,6 +349,13 @@ export default class GatewayApiRenderer extends Renderer.LensExtension {
       parentId: "gateway-api",
       title: "Backend Traffic Policies",
       target: { pageId: "xbackendtrafficpolicy" },
+      components: {},
+    },
+    {
+      id: "xtelemetrypolicy",
+      parentId: "gateway-api",
+      title: "Telemetry Policies",
+      target: { pageId: "xtelemetrypolicy" },
       components: {},
     },
     {

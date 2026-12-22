@@ -412,6 +412,10 @@ does not reject one that declares another prop as optional next to `params`; tha
   group and kind; without one, `ReferenceLink` shows the name only. The defaults of an optional `group` and `kind`
   differ: `""` for a backend reference, `gatewayApiGroup` and `Gateway` for a parent reference, `""` and `Secret`
   for a secret object reference. A local reference (`LocalObjectReference`) takes the namespace of the object.
+- A value that can be a credential, such as that of a tracing provider header of an XTelemetryPolicy, is not shown in
+  plain sight: the panel shows its name, and the value in `Renderer.Component.DrawerParamToggler`, which renders its
+  content only while it is open. The toggler keeps its state while it is mounted, so its key has the id of the object;
+  otherwise the value of the next object would be open too. Keep such a value out of lists, tooltips and search.
 - A group shown on its own, as in a "Group" row or column, shows the core group `""` as `-`; a group and kind shown
   together show the kind alone for it.
 - A link to one of the extension's own pages calls `extension.navigate(pageId)`. `Renderer.Navigation.navigate` is
@@ -804,9 +808,10 @@ The stub's `Component.Icon` renders an element with the content of its
 tooltip, so that a test of `LoadErrors` finds the messages of its tooltip.
 
 The stub's items of a details panel (`DrawerItem`, `DrawerTitle`, `Badge`,
-`BadgeBoolean`, `LinkToObject`) render plain elements with their name and
-content, so that a test of a panel finds its texts
-(`src/renderer/details/k8s/gateway-details-v1.test.tsx`).
+`BadgeBoolean`, `LinkToObject`, `Table` and its rows and cells) render plain
+elements with their name and content, so that a test of a panel finds its texts
+(`src/renderer/details/k8s/gateway-details-v1.test.tsx`). `DrawerParamToggler`
+has a button and, as the host's, no content in the DOM until it is opened.
 
 The stub's `Component.StatusChart` and `StatusCard` render the title, the total
 and the statuses with items, where the host has them: the title of the chart is
@@ -973,10 +978,11 @@ either process:
   the host's error boundary, and the newest version.
 - `gateway-api-fallback.tests.ts` applies the experimental channel of v1.4.1,
   which serves TCPRoute and UDPRoute only in `v1alpha2` and ReferenceGrant only
-  in `v1beta1`, and has no TLSRoute `v1`, no ListenerSet `v1`, no XBackend and
-  no XMesh, with one object of each of the first three. Their pages fall back
-  to the older version, the Overview shows the two routes, and the pages of the
-  other four say that the cluster does not serve the kind.
+  in `v1beta1`, and has no TLSRoute `v1`, no ListenerSet `v1`, no
+  XTelemetryPolicy, no XBackend and no XMesh, with one object of each of the
+  first three. Their pages fall back to the older version, the Overview shows
+  the two routes, and the pages of the other five say that the cluster does not
+  serve the kind.
 
 A page tells which version it chose by the details URL of its row, which names
 it (`kube-details=/apis/<group>/<version>/...` in the URL of the cluster
@@ -1254,8 +1260,8 @@ applied with `kubectl apply --server-side -f <url>`:
   versions of TCPRoute and UDPRoute served and the `gateway.networking.x-k8s.io`
   kinds. Use it for the version choice ("CRD KubeObject Pattern").
 - The standard channel installs no `gateway.networking.x-k8s.io` kind, so the
-  "Backend Traffic Policies" and "Meshes" pages show that the cluster serves
-  none.
+  "Backend Traffic Policies", "Telemetry Policies", "Backends" and "Meshes"
+  pages show that the cluster serves none.
 
 The CRDs come without objects, and the Overview does not show a kind with no
 objects. Create at least one object per kind under check. The integration tests

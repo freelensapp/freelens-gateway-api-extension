@@ -69,11 +69,12 @@ standard and experimental resources of the `gateway.networking.k8s.io` and
 
 Experimental APIs from the Kubernetes SIG Network incubation group.
 
-| API Version | Kind                    | Short Name        | Scope      | Description                                                                                                   |
-| ----------- | ----------------------- | ----------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| v1alpha1    | `XBackendTrafficPolicy` | `xbtrafficpolicy` | Namespaced | Configures backend traffic policies such as retry budgets and session persistence                             |
-| v1alpha1    | `XBackend`              | `xbackend`        | Namespaced | Describes a backend destination, an external hostname or selected endpoints, and how a Gateway connects to it |
-| v1alpha1    | `XMesh`                 | `mesh`            | Cluster    | Describes a service mesh implementation                                                                       |
+| API Version | Kind                    | Short Name         | Scope      | Description                                                                                                   |
+| ----------- | ----------------------- | ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------- |
+| v1alpha1    | `XBackendTrafficPolicy` | `xbtrafficpolicy`  | Namespaced | Configures backend traffic policies such as retry budgets and session persistence                             |
+| v1alpha1    | `XTelemetryPolicy`      | `xtelemetrypolicy` | Namespaced | Configures the distributed tracing of a Gateway: the collector, the sampling and the span attributes          |
+| v1alpha1    | `XBackend`              | `xbackend`         | Namespaced | Describes a backend destination, an external hostname or selected endpoints, and how a Gateway connects to it |
+| v1alpha1    | `XMesh`                 | `mesh`             | Cluster    | Describes a service mesh implementation                                                                       |
 
 ## Install
 

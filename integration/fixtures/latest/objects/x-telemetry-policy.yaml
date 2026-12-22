@@ -1,0 +1,38 @@
+apiVersion: gateway.networking.x-k8s.io/v1alpha1
+kind: XTelemetryPolicy
+metadata:
+  name: integration-tests-object
+  namespace: integration-tests
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: integration-tests-object
+  tracing:
+    mode: Enabled
+    provider:
+      backendRef:
+        name: integration-tests-object
+        port: 4317
+      headers:
+        - name: X-Integration-Tests
+          value: integration-tests-value
+    samplingRate:
+      numerator: 5
+    parentBasedSampling:
+      mode: Enabled
+      samplingRate:
+        numerator: 1
+        denominator: 3
+    serviceName: integration-tests
+    spanName: integration tests span
+    attributes:
+      - name: user.id
+        sourceType: Header
+        headerName: X-User-ID
+      - name: environment
+        sourceType: Literal
+        literalValue: integration-tests
+      - name: method
+        sourceType: Attribute
+        attributeKey: http.request.method
