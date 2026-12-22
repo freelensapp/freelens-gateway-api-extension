@@ -143,8 +143,8 @@ src/
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
-                                 #   several kinds share (listeners, external authorization, backend references, TLS
-                                 #   validation, session persistence, ancestors),
+                                 #   several kinds share (listeners, the title of a filter, external authorization,
+                                 #   backend references, TLS validation, session persistence, ancestors),
                                  #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
@@ -439,8 +439,12 @@ does not reject one that declares another prop as optional next to `params`; tha
 - A listener of a Gateway and an entry of a ListenerSet have the same fields, so both panels show it with
   `ListenerDetails` from `src/renderer/details/k8s/listener-details.tsx`; a new field of a listener goes there once.
   Their statuses are laid out differently and stay in the panels.
+- A filter has the title "Filter 1: ExternalAuth", its position and its type, from `FilterTitle` of
+  `src/renderer/details/k8s/filter-title.tsx`, above its items, and no "Type" item. The title is not the name of a
+  `DrawerItem`: in an item inside another one, as the backends of a route are, the column of the names is about 140
+  pixels wide at the default width of the drawer, and breaks `ResponseHeaderModifier` within the word.
 - An `ExternalAuth` filter is shown with `ExternalAuthDetails` from `src/renderer/details/k8s/external-auth.tsx`, for
-  the filters of a listener and of an HTTPRoute alike, which have it in one type; the caller names the filter. It shows
+  the filters of a listener and of an HTTPRoute alike, which have it in one type; the caller shows the title. It shows
   what the fields hold, not what a gateway does with them, as Gateway API v1.7.1 changed that under the same schema: an
   empty `allowedResponseHeaders` is "None", never "all headers". A reference to one backend (`BackendObjectReference`)
   is shown with `BackendReferenceDetails` from `backend-reference.tsx` next to it.

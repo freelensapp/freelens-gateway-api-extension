@@ -95,21 +95,19 @@ describe.each(panels)("a listener in %s", (_name, renderListener) => {
       },
     });
 
-    // The items of a filter are inside the item of the filter.
-    const filterTerms = (name: string) =>
-      [...(screen.getByText(name).nextElementSibling?.querySelectorAll("dt") ?? [])].map((term) => [
+    // The items of a filter are below its title, in one element with it.
+    const filterTerms = (title: string) =>
+      [...(screen.getByText(title).parentElement?.parentElement?.querySelectorAll("dt") ?? [])].map((term) => [
         term.textContent,
         term.nextElementSibling?.textContent,
       ]);
 
-    expect(filterTerms("Request Filter 1")).toEqual([
-      ["Type", "ExtensionRef"],
+    expect(filterTerms("Filter 1: ExtensionRef")).toEqual([
       ["Group", "example.com"],
       ["Kind", "Projection"],
       ["Name", "claims"],
     ]);
-    expect(filterTerms("Request Filter 2")).toEqual([
-      ["Type", "ExternalAuth"],
+    expect(filterTerms("Filter 2: ExternalAuth")).toEqual([
       ["Protocol", "HTTP"],
       ["Backend", "auth"],
       ["Group", "-"],
@@ -129,6 +127,6 @@ describe.each(panels)("a listener in %s", (_name, renderListener) => {
     expect(items).not.toHaveProperty("Allowed Routes Selector");
     expect(items).not.toHaveProperty("Allowed Route Kinds");
     expect(items).not.toHaveProperty("TLS Mode");
-    expect(items).not.toHaveProperty("Request Filter 1");
+    expect(screen.queryByText(/^Filter 1/)).toBeNull();
   });
 });

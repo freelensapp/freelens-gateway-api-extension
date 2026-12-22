@@ -13,8 +13,8 @@ export interface ExternalAuthDetailsProps {
 }
 
 // The body of an `ExternalAuth` filter, which a listener and a rule of an
-// HTTPRoute have in the same type. It has no title, as the caller names the
-// filter.
+// HTTPRoute have in the same type. It has no title, as the caller shows the
+// one of the filter.
 //
 // The items show what the fields hold, not what a gateway does with them: that
 // differs between releases under the same schema. An empty list of response

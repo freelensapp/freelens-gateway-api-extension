@@ -3,6 +3,7 @@ import { formatGroupKinds, type Listener, type ListenerFilter } from "../../api/
 import { formatSelector } from "../../api/k8s/types";
 import styles from "./common.module.scss";
 import { ExternalAuthDetails } from "./external-auth";
+import { FilterTitle } from "./filter-title";
 import { ReferenceLink } from "./reference-link";
 
 import type { ListenerEntry } from "../../api/k8s/listenerset-v1";
@@ -18,11 +19,10 @@ interface ListenerFilterDetailsProps {
 }
 
 function ListenerFilterDetails({ object, filter }: ListenerFilterDetailsProps) {
-  const { type, externalAuth, extensionRef } = filter;
+  const { externalAuth, extensionRef } = filter;
 
   return (
     <>
-      <DrawerItem name="Type">{type}</DrawerItem>
       {externalAuth && <ExternalAuthDetails object={object} externalAuth={externalAuth} />}
       {extensionRef && (
         <>
@@ -83,11 +83,12 @@ export function ListenerDetails({ object, listener }: ListenerDetailsProps) {
       <DrawerItem name="Allowed Route Kinds" hidden={!allowedRoutes?.kinds}>
         {formatGroupKinds(allowedRoutes?.kinds)}
       </DrawerItem>
-      {/* The filters run in the order of the list, and it can have the same one twice. */}
+      {/* Last, as an item below them would look like one of a filter. The list can have the same filter twice. */}
       {filters?.requests?.map((filter, index) => (
-        <DrawerItem key={`request-filter-${index}`} name={`Request Filter ${index + 1}`}>
+        <div key={`filter-${index}`}>
+          <FilterTitle index={index} type={filter.type} />
           <ListenerFilterDetails object={object} filter={filter} />
-        </DrawerItem>
+        </div>
       ))}
     </div>
   );
