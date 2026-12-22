@@ -1,23 +1,17 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { GRPCRoute } from "../../api/k8s";
+import { getConditionStatus } from "../../api/k8s/statuses";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./grpc-routes-page-v1.module.scss";
 import { namespaceCell } from "./shared";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
 function getHostnames(item: GRPCRoute): string[] {
   return item.spec?.hostnames ?? [];
-}
-
-function isAccepted(item: GRPCRoute): boolean {
-  return (
-    item.status?.parents?.some((parent) =>
-      parent.conditions.some((condition) => condition.type === "Accepted" && condition.status === "True"),
-    ) ?? false
-  );
 }
 
 export const GRPCRoutesPage = observer(() => {
@@ -32,7 +26,7 @@ export const GRPCRoutesPage = observer(() => {
         name: (item: GRPCRoute) => item.getName(),
         namespace: (item: GRPCRoute) => item.getNs() ?? "",
         hostnames: (item: GRPCRoute) => getHostnames(item).join(","),
-        accepted: (item: GRPCRoute) => String(isAccepted(item)),
+        accepted: (item: GRPCRoute) => getConditionStatus(item, "Accepted"),
         age: (item: GRPCRoute) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: GRPCRoute) => item.getSearchFields(), (item: GRPCRoute) => getHostnames(item)]}
@@ -48,7 +42,7 @@ export const GRPCRoutesPage = observer(() => {
         <WithTooltip>{item.getName()}</WithTooltip>,
         namespaceCell(item.getNs()),
         <WithTooltip>{getHostnames(item).join(", ") || "*"}</WithTooltip>,
-        <BadgeBoolean value={isAccepted(item)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

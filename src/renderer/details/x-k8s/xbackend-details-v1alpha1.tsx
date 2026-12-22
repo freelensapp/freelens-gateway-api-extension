@@ -2,7 +2,8 @@ import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { formatSelector } from "../../api/k8s/types";
 import { XBackend } from "../../api/x-k8s";
-import { formatBackendPort, getBackendAncestors, isBackendAccepted } from "../../api/x-k8s/xbackend-v1alpha1";
+import { formatBackendPort, getBackendAncestors } from "../../api/x-k8s/xbackend-v1alpha1";
+import { ConditionBadge } from "../../components/condition-badge";
 import { BackendTLSValidation } from "../k8s/backend-tls-validation";
 import styles from "../k8s/common.module.scss";
 import { PolicyAncestors } from "../k8s/policy-ancestors";
@@ -10,7 +11,7 @@ import { ReferenceLink } from "../k8s/reference-link";
 import { SessionPersistenceDetails } from "../k8s/session-persistence";
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerTitle },
+  Component: { DrawerItem, DrawerTitle },
 } = Renderer;
 
 export const XBackendDetails = observer((props: Renderer.Component.KubeObjectDetailsProps<XBackend>) => {
@@ -23,7 +24,7 @@ export const XBackendDetails = observer((props: Renderer.Component.KubeObjectDet
     <div className={styles.details}>
       <DrawerItem name="Type">{object.spec?.type ?? "-"}</DrawerItem>
       <DrawerItem name="Accepted">
-        <BadgeBoolean value={isBackendAccepted(object.status)} />
+        <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
       <DrawerItem name="Hostname" hidden={!object.spec?.externalHostname}>
         {object.spec?.externalHostname?.hostname ?? "-"}

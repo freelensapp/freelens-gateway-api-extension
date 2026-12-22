@@ -1,17 +1,14 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
+import { getConditionStatus } from "../../api/k8s/statuses";
 import { XBackend } from "../../api/x-k8s";
-import {
-  formatBackendEndpoint,
-  formatBackendPort,
-  getBackendPortNumber,
-  isBackendAccepted,
-} from "../../api/x-k8s/xbackend-v1alpha1";
+import { formatBackendEndpoint, formatBackendPort, getBackendPortNumber } from "../../api/x-k8s/xbackend-v1alpha1";
+import { ConditionBadge } from "../../components/condition-badge";
 import { namespaceCell } from "../k8s/shared";
 import styles from "./xbackends-page-v1alpha1.module.scss";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
 function getProtocol(item: XBackend): string {
@@ -38,7 +35,7 @@ export const XBackendsPage = observer(() => {
         port: (item: XBackend) => getBackendPortNumber(item.spec?.port) ?? 0,
         protocol: (item: XBackend) => getProtocol(item),
         tlsMode: (item: XBackend) => getTLSMode(item),
-        accepted: (item: XBackend) => String(isBackendAccepted(item.status)),
+        accepted: (item: XBackend) => getConditionStatus(item, "Accepted"),
         age: (item: XBackend) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: XBackend) => item.getSearchFields(), (item: XBackend) => formatBackendEndpoint(item.spec)]}
@@ -62,7 +59,7 @@ export const XBackendsPage = observer(() => {
         <WithTooltip>{formatBackendPort(item.spec?.port)}</WithTooltip>,
         getProtocol(item),
         getTLSMode(item),
-        <BadgeBoolean value={isBackendAccepted(item.status)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

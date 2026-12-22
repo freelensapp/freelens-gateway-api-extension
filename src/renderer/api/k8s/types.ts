@@ -8,10 +8,6 @@ export interface GatewayCondition extends Renderer.K8sApi.Condition {
   type: "Accepted" | "Programmed" | "Ready";
 }
 
-export function hasTrueCondition(conditions: Renderer.K8sApi.Condition[] | undefined, type: string): boolean {
-  return conditions?.some((condition) => condition.type === type && condition.status === "True") ?? false;
-}
-
 // `Type: Status`, followed by the reason when there is one.
 export function formatCondition(condition: Renderer.K8sApi.Condition): string {
   const text = `${condition.type}: ${condition.status}`;
@@ -173,9 +169,4 @@ export interface PolicyAncestorStatus {
 
 export interface PolicyStatus {
   ancestors: PolicyAncestorStatus[];
-}
-
-// Whether any ancestor has accepted the policy.
-export function isPolicyAccepted(status: PolicyStatus | undefined): boolean {
-  return status?.ancestors.some((ancestor) => hasTrueCondition(ancestor.conditions, "Accepted")) ?? false;
 }

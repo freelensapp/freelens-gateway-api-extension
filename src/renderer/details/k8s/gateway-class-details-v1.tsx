@@ -1,20 +1,15 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { GatewayClass } from "../../api/k8s";
+import { ConditionBadge } from "../../components/condition-badge";
 import { ReferenceLink } from "./reference-link";
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerTitle },
+  Component: { DrawerItem, DrawerTitle },
 } = Renderer;
 
 function getControllerName(object: GatewayClass): string {
   return object.spec?.controllerName ?? "-";
-}
-
-function isAccepted(object: GatewayClass): boolean {
-  return (object.status?.conditions ?? []).some(
-    (condition) => condition?.type === "Accepted" && condition?.status === "True",
-  );
 }
 
 export const GatewayClassDetails = observer((props: Renderer.Component.KubeObjectDetailsProps<GatewayClass>) => {
@@ -24,7 +19,7 @@ export const GatewayClassDetails = observer((props: Renderer.Component.KubeObjec
     <>
       <DrawerItem name="Controller Name">{getControllerName(object)}</DrawerItem>
       <DrawerItem name="Accepted">
-        <BadgeBoolean value={isAccepted(object)} />
+        <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
       <DrawerItem name="Description" hidden={!object.spec.description}>
         {object.spec.description}

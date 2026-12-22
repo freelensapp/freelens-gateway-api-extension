@@ -2,27 +2,16 @@ import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { Gateway } from "../../api/k8s";
 import { formatSelector } from "../../api/k8s/types";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
 import { ReferenceLink } from "./reference-link";
 
 import type { GatewaySpecAddress, GatewayStatusAddress, ListenerStatus } from "../../api/k8s/gateway-v1";
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerItemLabels, DrawerTitle, Icon, LinkToObject },
+  Component: { DrawerItem, DrawerItemLabels, DrawerTitle, Icon, LinkToObject },
   Util: { createReactKey },
 } = Renderer;
-
-function isAccepted(object: Gateway): boolean {
-  return (object.status?.conditions ?? []).some(
-    (condition) => condition?.type === "Accepted" && condition?.status === "True",
-  );
-}
-
-function isProgrammed(object: Gateway): boolean {
-  return (object.status?.conditions ?? []).some(
-    (condition) => condition?.type === "Programmed" && condition?.status === "True",
-  );
-}
 
 function formatAddress(address: GatewaySpecAddress | GatewayStatusAddress): string {
   const type = address.type ?? "IPAddress";
@@ -77,10 +66,10 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
         />
       </DrawerItem>
       <DrawerItem name="Accepted">
-        <BadgeBoolean value={isAccepted(object)} />
+        <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
       <DrawerItem name="Programmed">
-        <BadgeBoolean value={isProgrammed(object)} />
+        <ConditionBadge object={object} type="Programmed" />
       </DrawerItem>
       <DrawerItem name="Addresses" labelsOnly>
         {statusAddresses.length > 0 ? (

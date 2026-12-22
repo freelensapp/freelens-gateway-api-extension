@@ -46,6 +46,7 @@ const inProgressReasons = new Set<string>([
 ]);
 
 interface NormalizedCondition {
+  type: string;
   status: string;
   reason: string;
 }
@@ -60,6 +61,7 @@ function pushCondition(target: NormalizedCondition[], value: unknown): void {
     return;
   }
   target.push({
+    type: typeof condition.type === "string" ? condition.type : "",
     status: condition.status,
     reason: typeof condition.reason === "string" ? condition.reason : "",
   });
@@ -144,4 +146,31 @@ export function getStatusCategory(object: { status?: unknown }): GatewayApiStatu
   }
 
   return "Unknown";
+}
+
+export type ConditionStatus = "True" | "False" | "Unknown";
+
+/**
+ * The status of the condition of a type, for a badge or a sort. A condition
+ * that is missing is `Unknown`, as nothing has reported it.
+ *
+ * An object with one set of conditions per parent or ancestor has the status
+ * `True` when any of them reports it, otherwise `False` when any reports that,
+ * and `Unknown` when none reports either.
+ *
+ * It reads the same conditions as `getStatusCategory`, so an object that the
+ * Overview counts as "Unknown" is never `False`. It does not read their
+ * reasons: a `False` with a transient reason, such as `Pending`, is `False`
+ * here and "In Progress" on the Overview.
+ */
+export function getConditionStatus(object: { status?: unknown }, type: string): ConditionStatus {
+  const statuses = collectConditions(object.status)
+    .filter((condition) => condition.type === type)
+    .map((condition) => condition.status);
+
+  if (statuses.includes("True")) {
+    return "True";
+  }
+
+  return statuses.includes("False") ? "False" : "Unknown";
 }

@@ -1,23 +1,17 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { TLSRoute } from "../../api/k8s";
+import { getConditionStatus } from "../../api/k8s/statuses";
+import { ConditionBadge } from "../../components/condition-badge";
 import { namespaceCell } from "./shared";
 import styles from "./tls-routes-page-v1.module.scss";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
 function getHostnames(item: TLSRoute): string[] {
   return item.spec?.hostnames ?? [];
-}
-
-function isAccepted(item: TLSRoute): boolean {
-  return (
-    item.status?.parents?.some((parent) =>
-      parent.conditions.some((condition) => condition.type === "Accepted" && condition.status === "True"),
-    ) ?? false
-  );
 }
 
 export const TLSRoutesPage = observer(() => {
@@ -32,7 +26,7 @@ export const TLSRoutesPage = observer(() => {
         name: (item: TLSRoute) => item.getName(),
         namespace: (item: TLSRoute) => item.getNs() ?? "",
         hostnames: (item: TLSRoute) => getHostnames(item).join(","),
-        accepted: (item: TLSRoute) => String(isAccepted(item)),
+        accepted: (item: TLSRoute) => getConditionStatus(item, "Accepted"),
         age: (item: TLSRoute) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: TLSRoute) => item.getSearchFields(), (item: TLSRoute) => getHostnames(item)]}
@@ -48,7 +42,7 @@ export const TLSRoutesPage = observer(() => {
         <WithTooltip>{item.getName()}</WithTooltip>,
         namespaceCell(item.getNs()),
         <WithTooltip>{getHostnames(item).join(", ") || "*"}</WithTooltip>,
-        <BadgeBoolean value={isAccepted(item)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

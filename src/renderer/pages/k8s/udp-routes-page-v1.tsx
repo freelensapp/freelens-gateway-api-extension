@@ -1,20 +1,14 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
+import { getConditionStatus } from "../../api/k8s/statuses";
 import { UDPRoute } from "../../api/k8s/udp-route-v1";
+import { ConditionBadge } from "../../components/condition-badge";
 import { namespaceCell } from "./shared";
 import styles from "./udp-routes-page-v1.module.scss";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
-
-function isAccepted(item: UDPRoute): boolean {
-  return (
-    item.status?.parents?.some((parent) =>
-      parent.conditions.some((condition) => condition.type === "Accepted" && condition.status === "True"),
-    ) ?? false
-  );
-}
 
 export const UDPRoutesPage = observer(() => {
   const store = UDPRoute.getStore<UDPRoute>();
@@ -27,7 +21,7 @@ export const UDPRoutesPage = observer(() => {
       sortingCallbacks={{
         name: (item: UDPRoute) => item.getName(),
         namespace: (item: UDPRoute) => item.getNs() ?? "",
-        accepted: (item: UDPRoute) => String(isAccepted(item)),
+        accepted: (item: UDPRoute) => getConditionStatus(item, "Accepted"),
         age: (item: UDPRoute) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: UDPRoute) => item.getSearchFields()]}
@@ -41,7 +35,7 @@ export const UDPRoutesPage = observer(() => {
       renderTableContents={(item: UDPRoute) => [
         <WithTooltip>{item.getName()}</WithTooltip>,
         namespaceCell(item.getNs()),
-        <BadgeBoolean value={isAccepted(item)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

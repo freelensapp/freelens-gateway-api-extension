@@ -1,0 +1,15 @@
+// The rows of the host's own list have a fixed height, so the entries are on
+// one line there, as in the list page of the extension.
+:global(.TableCell) .hostnames {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  > div {
+    display: inline;
+
+    &:not(:last-child)::after {
+      content: ", ";
+    }
+  }
+}

@@ -1,14 +1,14 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { BackendTLSPolicy } from "../../api/k8s";
-import { isPolicyAccepted } from "../../api/k8s/types";
+import { ConditionBadge } from "../../components/condition-badge";
 import { BackendTLSValidation } from "./backend-tls-validation";
 import styles from "./common.module.scss";
 import { PolicyAncestors } from "./policy-ancestors";
 import { ReferenceLink } from "./reference-link";
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerTitle, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerTitle, Table, TableCell, TableHead, TableRow },
   Util: { createReactKey },
 } = Renderer;
 
@@ -20,7 +20,7 @@ export const BackendTLSPolicyDetails = observer(
     return (
       <div className={styles.details}>
         <DrawerItem name="Accepted">
-          <BadgeBoolean value={isPolicyAccepted(object.status)} />
+          <ConditionBadge object={object} type="Accepted" />
         </DrawerItem>
 
         <DrawerTitle>Target Refs</DrawerTitle>

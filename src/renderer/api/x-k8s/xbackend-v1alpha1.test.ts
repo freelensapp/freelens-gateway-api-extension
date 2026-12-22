@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { getStatusCategory } from "../k8s/statuses";
+import { getConditionStatus, getStatusCategory } from "../k8s/statuses";
 import {
   type BackendStatus,
   formatBackendEndpoint,
   formatBackendPort,
   getBackendAncestors,
   getBackendPortNumber,
-  isBackendAccepted,
 } from "./xbackend-v1alpha1";
 
 import type { Renderer } from "@freelensapp/extensions";
@@ -43,10 +42,10 @@ describe.each(shapes)("the status of %s", (_release, status) => {
   });
 
   it("is accepted when any ancestor has accepted the backend", () => {
-    expect(isBackendAccepted(status(rejected, accepted))).toBe(true);
-    expect(isBackendAccepted(status(rejected))).toBe(false);
-    expect(isBackendAccepted(status(undefined))).toBe(false);
-    expect(isBackendAccepted(status())).toBe(false);
+    expect(getConditionStatus({ status: status(rejected, accepted) }, "Accepted")).toBe("True");
+    expect(getConditionStatus({ status: status(undefined, rejected) }, "Accepted")).toBe("False");
+    expect(getConditionStatus({ status: status(undefined) }, "Accepted")).toBe("Unknown");
+    expect(getConditionStatus({ status: status() }, "Accepted")).toBe("Unknown");
   });
 
   it("counts on the Overview by its conditions", () => {
@@ -57,9 +56,9 @@ describe.each(shapes)("the status of %s", (_release, status) => {
 });
 
 describe("a status without ancestors and parents", () => {
-  it.each([[undefined], [{}]])("has no ancestors and is not accepted: %o", (status) => {
+  it.each([[undefined], [{}]])("has no ancestors and is not known to be accepted: %o", (status) => {
     expect(getBackendAncestors(status)).toEqual([]);
-    expect(isBackendAccepted(status)).toBe(false);
+    expect(getConditionStatus({ status }, "Accepted")).toBe("Unknown");
     expect(getStatusCategory({ status })).toBe("Unknown");
   });
 });

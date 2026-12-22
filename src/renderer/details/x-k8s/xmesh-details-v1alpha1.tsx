@@ -1,21 +1,16 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { XMesh } from "../../api/x-k8s";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "../k8s/common.module.scss";
 import { ReferenceLink } from "../k8s/reference-link";
 
 const {
-  Component: { BadgeBoolean, DrawerItem, DrawerTitle },
+  Component: { DrawerItem, DrawerTitle },
 } = Renderer;
 
 function getControllerName(object: XMesh): string {
   return object.spec.controllerName;
-}
-
-function isAccepted(object: XMesh): boolean {
-  return (object.status?.conditions ?? []).some(
-    (condition) => condition?.type === "Accepted" && condition?.status === "True",
-  );
 }
 
 export const XMeshDetails = observer((props: Renderer.Component.KubeObjectDetailsProps<XMesh>) => {
@@ -25,7 +20,7 @@ export const XMeshDetails = observer((props: Renderer.Component.KubeObjectDetail
     <div className={styles.details}>
       <DrawerItem name="Controller Name">{getControllerName(object)}</DrawerItem>
       <DrawerItem name="Accepted">
-        <BadgeBoolean value={isAccepted(object)} />
+        <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
       <DrawerItem name="Description" hidden={!object.spec?.description}>
         {object.spec?.description ?? "-"}

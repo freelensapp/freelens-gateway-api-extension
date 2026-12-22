@@ -1,19 +1,16 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { GatewayClass } from "../../api/k8s";
-import { hasTrueCondition } from "../../api/k8s/types";
+import { getConditionStatus } from "../../api/k8s/statuses";
+import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./gateway-classes-page-v1.module.scss";
 
 const {
-  Component: { BadgeBoolean, KubeObjectAge, KubeObjectListLayout, WithTooltip },
+  Component: { KubeObjectAge, KubeObjectListLayout, WithTooltip },
 } = Renderer;
 
 function getControllerName(item: GatewayClass): string {
   return item.spec?.controllerName ?? "";
-}
-
-function isAccepted(item: GatewayClass): boolean {
-  return hasTrueCondition(item.status?.conditions, "Accepted");
 }
 
 export const GatewayClassesPage = observer(() => {
@@ -27,7 +24,7 @@ export const GatewayClassesPage = observer(() => {
       sortingCallbacks={{
         name: (item: GatewayClass) => item.getName(),
         controller: (item: GatewayClass) => getControllerName(item),
-        accepted: (item: GatewayClass) => String(isAccepted(item)),
+        accepted: (item: GatewayClass) => getConditionStatus(item, "Accepted"),
         age: (item: GatewayClass) => item.getCreationTimestamp(),
       }}
       searchFilters={[(item: GatewayClass) => item.getSearchFields()]}
@@ -41,7 +38,7 @@ export const GatewayClassesPage = observer(() => {
       renderTableContents={(item: GatewayClass) => [
         <WithTooltip>{item.getName()}</WithTooltip>,
         <WithTooltip>{getControllerName(item)}</WithTooltip>,
-        <BadgeBoolean value={isAccepted(item)} />,
+        <ConditionBadge object={item} type="Accepted" />,
         <KubeObjectAge object={item} key="age" />,
       ]}
     />

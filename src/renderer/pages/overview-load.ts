@@ -77,3 +77,29 @@ export function loadSelected(stores: readonly LoadableStore[], context: Namespac
     clusterController.abort();
   };
 }
+
+// The loads that `loadShared` has started, with the number of their users.
+const sharedLoads = new Map<LoadableStore, { users: number; dispose: () => void }>();
+
+/**
+ * Loads and watches a store as `loadSelected` does, once for all its users at a
+ * time: the first one starts the load, and the last one that releases it,
+ * whichever that is, ends it. For a component that can be mounted many times at
+ * once, such as the `Render` of a printer column, which the host mounts once per
+ * row of its own list of the kind.
+ *
+ * Returns the function that releases the load, to be called once.
+ */
+export function loadShared(store: LoadableStore, context: NamespaceSelection): () => void {
+  const load = sharedLoads.get(store) ?? { users: 0, dispose: loadSelected([store], context) };
+  sharedLoads.set(store, load);
+  load.users += 1;
+
+  return () => {
+    load.users -= 1;
+    if (load.users > 0) return;
+
+    sharedLoads.delete(store);
+    load.dispose();
+  };
+}
