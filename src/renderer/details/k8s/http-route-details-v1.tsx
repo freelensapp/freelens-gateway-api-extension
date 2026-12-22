@@ -4,19 +4,18 @@ import { HTTPRoute } from "../../api/k8s";
 import { formatValueMatch } from "../../api/k8s/types";
 import { ConditionBadge } from "../../components/condition-badge";
 import styles from "./common.module.scss";
-import { ReferenceLink } from "./reference-link";
-import { gatewayApiGroup } from "./references";
+import { Filters } from "./filters";
+import { RouteBackends } from "./route-backends";
+import { RouteParentReferences, RouteParentStatuses } from "./route-parents";
+import { SessionPersistenceDetails } from "./session-persistence";
 
 const {
-  Component: { DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerTitle, Icon },
   Util: { createReactKey },
 } = Renderer;
 
 export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDetailsProps<HTTPRoute>) => {
   const { object } = props;
-  const objectNs = object.getNs();
-
-  const parentRefs = object.spec?.parentRefs ?? [];
   const rules = object.spec?.rules ?? [];
 
   return (
@@ -25,52 +24,14 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
         <ConditionBadge object={object} type="Accepted" />
       </DrawerItem>
 
-      <DrawerTitle>Parent References</DrawerTitle>
-      {parentRefs.length > 0 ? (
-        <Table selectable tableId="parentRefs" scrollable={false} sortSyncWithUrl={false}>
-          <TableHead flat sticky={false}>
-            <TableCell>Group</TableCell>
-            <TableCell>Kind</TableCell>
-            <TableCell>Namespace</TableCell>
-            <TableCell>Section Name</TableCell>
-            <TableCell>Name</TableCell>
-          </TableHead>
-          {parentRefs.map((parentRef) => {
-            const namespace = parentRef.namespace || objectNs;
-            const group = parentRef.group ?? gatewayApiGroup;
-            const kind = parentRef.kind ?? "Gateway";
-            const key = createReactKey(parentRef);
-
-            return (
-              <TableRow key={key} nowrap>
-                <TableCell>{group || "-"}</TableCell>
-                <TableCell>{kind}</TableCell>
-                <TableCell>{namespace ?? "-"}</TableCell>
-                <TableCell>{parentRef.sectionName ?? "-"}</TableCell>
-                <TableCell>
-                  <ReferenceLink
-                    object={object}
-                    group={group}
-                    kind={kind}
-                    name={parentRef.name}
-                    namespace={namespace}
-                  />
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </Table>
-      ) : (
-        <DrawerItem name="Parent References">-</DrawerItem>
-      )}
+      <RouteParentReferences object={object} spec={object.spec} />
 
       {rules.length > 0 && (
         <>
           <DrawerTitle>Rules</DrawerTitle>
           {rules.map((rule, index) => {
-            const key = createReactKey(rule);
             return (
-              <div key={key}>
+              <div key={`rule-${index}`}>
                 <div className={styles.title}>
                   <Icon small material="list" />
                   <span>Rule {index + 1}</span>
@@ -105,45 +66,11 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
                   </DrawerItem>
                 )}
 
-                {rule.filters && rule.filters.length > 0 && (
-                  <DrawerItem name="Filters">
-                    {rule.filters.map((filter) => {
-                      const key = createReactKey(filter);
-                      return <div key={key}>{filter.type}</div>;
-                    })}
-                  </DrawerItem>
-                )}
-
-                {rule.backendRefs && rule.backendRefs.length > 0 && (
-                  <DrawerItem name="Backend References">
-                    <Table selectable tableId="backendRefs" scrollable={false} sortSyncWithUrl={false}>
-                      <TableHead flat sticky={false}>
-                        <TableCell>Reference</TableCell>
-                        <TableCell>Port</TableCell>
-                        <TableCell>Weight</TableCell>
-                      </TableHead>
-                      {rule.backendRefs.map((backend) => {
-                        const kind = backend.kind ?? "Service";
-                        const namespace = backend.namespace || objectNs;
-                        const key = createReactKey(backend);
-
-                        return (
-                          <TableRow key={key} nowrap>
-                            <TableCell>
-                              <ReferenceLink
-                                object={object}
-                                group={backend.group ?? ""}
-                                kind={kind}
-                                name={backend.name}
-                                namespace={namespace}
-                              />
-                            </TableCell>
-                            <TableCell>{backend.port ?? "-"}</TableCell>
-                            <TableCell>{backend.weight ?? "-"}</TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </Table>
+                {/* As they are set: a timeout of "0s" turns it off, one that is not set is up to the implementation. */}
+                {rule.timeouts && (
+                  <DrawerItem name="Timeouts">
+                    <DrawerItem name="Request">{rule.timeouts.request ?? "-"}</DrawerItem>
+                    <DrawerItem name="Backend Request">{rule.timeouts.backendRequest ?? "-"}</DrawerItem>
                   </DrawerItem>
                 )}
 
@@ -154,11 +81,30 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
                     <DrawerItem name="Codes">{rule.retry.codes?.length ? rule.retry.codes.join(", ") : "-"}</DrawerItem>
                   </DrawerItem>
                 )}
+
+                {rule.sessionPersistence && (
+                  <DrawerItem name="Session Persistence">
+                    <SessionPersistenceDetails sessionPersistence={rule.sessionPersistence} />
+                  </DrawerItem>
+                )}
+
+                {rule.backendRefs && rule.backendRefs.length > 0 && (
+                  <DrawerItem name="Backend References">
+                    <RouteBackends object={object} backendRefs={rule.backendRefs} />
+                  </DrawerItem>
+                )}
+
+                {/* Last, below the backends, which can have filters of their own. */}
+                <DrawerItem name="Filters" hidden={!rule.filters?.length}>
+                  <Filters object={object} filters={rule.filters} />
+                </DrawerItem>
               </div>
             );
           })}
         </>
       )}
+
+      <RouteParentStatuses object={object} status={object.status} />
     </div>
   );
 });

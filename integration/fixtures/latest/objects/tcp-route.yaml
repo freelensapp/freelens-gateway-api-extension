@@ -4,8 +4,11 @@ metadata:
   name: integration-tests-object
   namespace: integration-tests
 spec:
+  useDefaultGateways: All
   parentRefs:
     - name: integration-tests-object
+      sectionName: tcp
+      port: 8080
   rules:
     - backendRefs:
         - name: integration-tests-object

@@ -7,7 +7,7 @@ import {
 } from "../../api/k8s/types";
 
 const {
-  Component: { DrawerItem, DrawerTitle },
+  Component: { DrawerItem },
 } = Renderer;
 
 export interface SessionPersistenceDetailsProps {
@@ -15,7 +15,8 @@ export interface SessionPersistenceDetailsProps {
 }
 
 // The session persistence of a backend, as an XBackendTrafficPolicy and an
-// XBackend have it.
+// XBackend have it, and of a rule of an HTTPRoute and a GRPCRoute. It has no
+// title, as in a rule it is inside an item.
 export function SessionPersistenceDetails({ sessionPersistence }: SessionPersistenceDetailsProps) {
   const type = getSessionPersistenceType(sessionPersistence);
   const name = getSessionName(sessionPersistence);
@@ -23,7 +24,6 @@ export function SessionPersistenceDetails({ sessionPersistence }: SessionPersist
 
   return (
     <>
-      <DrawerTitle>Session Persistence</DrawerTitle>
       <DrawerItem name="Type">{type}</DrawerItem>
       <DrawerItem name={`${type} Name`} hidden={!name}>
         {name}

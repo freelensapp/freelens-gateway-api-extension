@@ -102,6 +102,11 @@ function BadgeBoolean({ value }: { value?: boolean }) {
   return createElement(Badge, { label: value === undefined ? "-" : value ? "True" : "False" });
 }
 
+// The host shows the content, and a tooltip on hover.
+function WithTooltip({ children }: { children?: ReactNode }) {
+  return createElement("span", null, children);
+}
+
 function LinkToObject({ objectRef }: { objectRef?: { name?: string; namespace?: string } }) {
   return createElement("a", { "data-namespace": objectRef?.namespace }, objectRef?.name);
 }
@@ -167,6 +172,7 @@ export const Renderer = {
     TableCell: tableElement("cell"),
     TableHead: tableElement("row"),
     TableRow: tableElement("row"),
+    WithTooltip,
   },
   K8sApi: {
     apiManager,

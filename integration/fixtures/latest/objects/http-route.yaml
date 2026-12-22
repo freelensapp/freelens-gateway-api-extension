@@ -4,9 +4,124 @@ metadata:
   name: integration-tests-object
   namespace: integration-tests
 spec:
+  useDefaultGateways: All
   parentRefs:
     - name: integration-tests-object
+      sectionName: http
+      port: 80
   rules:
-    - backendRefs:
+    # Every type of filter but RequestRedirect, which the CRD accepts neither
+    # with URLRewrite nor with backends.
+    - name: backends
+      matches:
+        - path:
+            type: PathPrefix
+            value: /integration-tests
+      timeouts:
+        request: 0s
+        backendRequest: 5s
+      retry:
+        attempts: 2
+        backoff: 100ms
+        codes:
+          - 503
+      sessionPersistence:
+        type: Cookie
+        absoluteTimeout: 1h
+        cookie:
+          name: integration-tests
+          path: /integration-tests
+          lifetimeType: Permanent
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Integration-Tests-Set
+                value: set
+            add:
+              - name: X-Integration-Tests-Add
+                value: add
+            remove:
+              - X-Integration-Tests-Remove
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: X-Integration-Tests-Response
+                value: set
+        - type: RequestMirror
+          requestMirror:
+            backendRef:
+              name: integration-tests-object
+              port: 80
+            fraction:
+              numerator: 1
+              denominator: 3
+        - type: URLRewrite
+          urlRewrite:
+            hostname: integration-tests.example.com
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /rewritten
+        - type: CORS
+          cors:
+            allowOrigins:
+              - https://integration-tests.example.com
+            allowCredentials: true
+            allowMethods:
+              - GET
+              - PUT
+            allowHeaders:
+              - X-Integration-Tests
+            exposeHeaders:
+              - X-Integration-Tests-Response
+            maxAge: 600
+        - type: ExternalAuth
+          externalAuth:
+            protocol: HTTP
+            backendRef:
+              name: integration-tests-object
+              port: 8080
+            http:
+              path: /integration-tests
+              allowedHeaders:
+                - X-Integration-Tests
+              allowedResponseHeaders:
+                - X-Integration-Tests-User
+            forwardBody:
+              maxSize: 4096
+        - type: ExtensionRef
+          extensionRef:
+            group: ""
+            kind: ConfigMap
+            name: integration-tests-object
+      backendRefs:
         - name: integration-tests-object
           port: 80
+        - group: gateway.networking.x-k8s.io
+          kind: XBackend
+          name: integration-tests-object
+          weight: 2
+          filters:
+            - type: RequestHeaderModifier
+              requestHeaderModifier:
+                set:
+                  - name: X-Integration-Tests-Backend
+                    value: set
+            - type: URLRewrite
+              urlRewrite:
+                hostname: backend.integration-tests.example.com
+    - name: redirect
+      matches:
+        - path:
+            type: PathPrefix
+            value: /integration-tests-redirect
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: integration-tests.example.com
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /redirected
+            port: 8443
+            statusCode: 301

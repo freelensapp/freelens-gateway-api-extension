@@ -165,7 +165,7 @@ export function formatFraction({ numerator, denominator = 100 }: Fraction): stri
 export interface RouteParentStatus {
   parentRef: ParentReference;
   controllerName: string;
-  conditions: GatewayCondition[];
+  conditions: Renderer.K8sApi.Condition[];
 }
 
 export interface RouteStatus {

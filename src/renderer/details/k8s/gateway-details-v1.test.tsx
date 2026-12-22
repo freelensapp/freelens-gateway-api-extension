@@ -79,6 +79,29 @@ describe("GatewayDetails", () => {
     expect(screen.getByText("Programmed").nextElementSibling?.textContent).toBe("Unknown");
   });
 
+  it.each([undefined, {}, { listeners: [], attachedListenerSets: 0 }])(
+    "has no section for the status %j, which has nothing to show there",
+    (status) => {
+      renderGateway({ status });
+
+      expect(screen.queryByText("Status")).toBeNull();
+    },
+  );
+
+  it.each([
+    [{ attachedListenerSets: 2 }, "Attached Listener Sets", "2"],
+    [
+      { listeners: [{ name: "http", attachedRoutes: 0, supportedKinds: [], conditions: [] }] },
+      "Listener http Attached Routes",
+      "0",
+    ],
+  ])("has a section for the status %j", (status, name, content) => {
+    renderGateway({ status });
+
+    expect(screen.getByText("Status")).toBeDefined();
+    expect(screen.getByText(name).nextElementSibling?.textContent).toBe(content);
+  });
+
   it("shows a dash for a Gateway that has no address yet, also when it requests one", () => {
     renderGateway({ spec: { addresses: [{ value: "192.0.2.10" }] } });
 

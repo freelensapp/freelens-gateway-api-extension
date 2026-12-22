@@ -54,7 +54,12 @@ export const XBackendDetails = observer((props: Renderer.Component.KubeObjectDet
         </>
       )}
 
-      {sessionPersistence && <SessionPersistenceDetails sessionPersistence={sessionPersistence} />}
+      {sessionPersistence && (
+        <>
+          <DrawerTitle>Session Persistence</DrawerTitle>
+          <SessionPersistenceDetails sessionPersistence={sessionPersistence} />
+        </>
+      )}
 
       <PolicyAncestors object={object} ancestors={getBackendAncestors(object.status)} />
     </div>

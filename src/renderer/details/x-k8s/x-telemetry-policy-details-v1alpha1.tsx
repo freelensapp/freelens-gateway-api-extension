@@ -11,11 +11,12 @@ import {
 import { ConditionBadge } from "../../components/condition-badge";
 import { BackendReferenceDetails } from "../k8s/backend-reference";
 import styles from "../k8s/common.module.scss";
+import { HeaderValue } from "../k8s/header-value";
 import { PolicyAncestors } from "../k8s/policy-ancestors";
 import { ReferenceLink } from "../k8s/reference-link";
 
 const {
-  Component: { DrawerItem, DrawerParamToggler, DrawerTitle, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerTitle, Table, TableCell, TableHead, TableRow },
 } = Renderer;
 
 interface TracingProviderDetailsProps {
@@ -34,11 +35,9 @@ function TracingProviderDetails({ object, provider }: TracingProviderDetailsProp
       {headers.length > 0 && (
         <>
           <DrawerTitle>Tracing Provider Headers</DrawerTitle>
-          {/* A value can be a credential: the toggler renders it only once it is opened. The key has the id of the
-              object, so that a value shown for one policy does not leave that of the next one open. */}
           {headers.map((header) => (
-            <DrawerItem key={`${object.getId()}/${header.name}`} name={header.name}>
-              <DrawerParamToggler label="Value">{header.value}</DrawerParamToggler>
+            <DrawerItem key={header.name} name={header.name}>
+              <HeaderValue object={object} header={header} label="Value" />
             </DrawerItem>
           ))}
         </>
