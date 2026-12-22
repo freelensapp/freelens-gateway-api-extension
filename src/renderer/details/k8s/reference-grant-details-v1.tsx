@@ -9,6 +9,8 @@ const {
 
 export const ReferenceGrantDetails = observer((props: Renderer.Component.KubeObjectDetailsProps<ReferenceGrant>) => {
   const { object } = props;
+  const from = object.spec?.from ?? [];
+  const to = object.spec?.to ?? [];
 
   return (
     <>
@@ -16,14 +18,14 @@ export const ReferenceGrantDetails = observer((props: Renderer.Component.KubeObj
       <DrawerItem name="Namespace">{object.getNs() ?? "-"}</DrawerItem>
 
       <DrawerTitle>From</DrawerTitle>
-      {object.spec.from && object.spec.from.length > 0 && (
+      {from.length > 0 && (
         <Table selectable tableId="referenceGrantFrom" scrollable={false} sortSyncWithUrl={false}>
           <TableHead flat sticky={false}>
             <TableCell>Group</TableCell>
             <TableCell>Kind</TableCell>
             <TableCell>Namespace</TableCell>
           </TableHead>
-          {object.spec.from.map((entry) => {
+          {from.map((entry) => {
             const key = createReactKey(entry);
 
             return (
@@ -36,17 +38,17 @@ export const ReferenceGrantDetails = observer((props: Renderer.Component.KubeObj
           })}
         </Table>
       )}
-      {!object.spec.from?.length && <DrawerItem name="From">-</DrawerItem>}
+      {from.length === 0 && <DrawerItem name="From">-</DrawerItem>}
 
       <DrawerTitle>To</DrawerTitle>
-      {object.spec.to && object.spec.to.length > 0 && (
+      {to.length > 0 && (
         <Table selectable tableId="referenceGrantTo" scrollable={false} sortSyncWithUrl={false}>
           <TableHead flat sticky={false}>
             <TableCell>Group</TableCell>
             <TableCell>Kind</TableCell>
             <TableCell>Name</TableCell>
           </TableHead>
-          {object.spec.to.map((entry) => {
+          {to.map((entry) => {
             const key = createReactKey(entry);
 
             return (
@@ -59,7 +61,7 @@ export const ReferenceGrantDetails = observer((props: Renderer.Component.KubeObj
           })}
         </Table>
       )}
-      {!object.spec.to?.length && <DrawerItem name="To">-</DrawerItem>}
+      {to.length === 0 && <DrawerItem name="To">-</DrawerItem>}
     </>
   );
 });

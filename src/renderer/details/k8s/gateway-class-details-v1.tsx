@@ -1,8 +1,10 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
 import { GatewayClass } from "../../api/k8s";
+import { getSupportedFeatureNames } from "../../api/k8s/gateway-class-v1";
 import { ConditionBadge } from "../../components/condition-badge";
 import { ReferenceLink } from "./reference-link";
+import { SupportedFeatures } from "./supported-features";
 
 const {
   Component: { DrawerItem, DrawerTitle },
@@ -47,16 +49,7 @@ export const GatewayClassDetails = observer((props: Renderer.Component.KubeObjec
           )}
         </div>
       )}
-      {object.status?.supportedFeatures && (
-        <div>
-          <DrawerTitle>Supported Features</DrawerTitle>
-          {object.status.supportedFeatures.map((feature, index) => (
-            <DrawerItem key={`feature-${index}`} name={`Feature ${index + 1}`}>
-              {feature.name}
-            </DrawerItem>
-          ))}
-        </div>
-      )}
+      <SupportedFeatures names={getSupportedFeatureNames(object.status)} />
     </>
   );
 });

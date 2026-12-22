@@ -4,6 +4,7 @@ import { XMesh } from "../../api/x-k8s";
 import { ConditionBadge } from "../../components/condition-badge";
 import styles from "../k8s/common.module.scss";
 import { ReferenceLink } from "../k8s/reference-link";
+import { SupportedFeatures } from "../k8s/supported-features";
 
 const {
   Component: { DrawerItem, DrawerTitle },
@@ -44,16 +45,7 @@ export const XMeshDetails = observer((props: Renderer.Component.KubeObjectDetail
           </DrawerItem>
         </div>
       )}
-      {object.status?.supportedFeatures && (
-        <div>
-          <DrawerTitle>Supported Features</DrawerTitle>
-          {object.status.supportedFeatures.map((feature, index) => (
-            <DrawerItem key={`feature-${index}`} name={`Feature ${index + 1}`}>
-              {feature.name}
-            </DrawerItem>
-          ))}
-        </div>
-      )}
+      <SupportedFeatures names={object.status?.supportedFeatures?.map(({ name }) => name)} />
     </div>
   );
 });
