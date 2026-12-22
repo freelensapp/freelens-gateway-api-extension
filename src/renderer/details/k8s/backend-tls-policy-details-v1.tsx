@@ -8,7 +8,7 @@ import { PolicyAncestors } from "./policy-ancestors";
 import { ReferenceLink } from "./reference-link";
 
 const {
-  Component: { DrawerItem, DrawerTitle, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerItemLabels, DrawerTitle, Table, TableCell, TableHead, TableRow },
   Util: { createReactKey },
 } = Renderer;
 
@@ -22,6 +22,7 @@ export const BackendTLSPolicyDetails = observer(
         <DrawerItem name="Accepted">
           <ConditionBadge object={object} type="Accepted" />
         </DrawerItem>
+        <DrawerItemLabels name="Options" labels={object.spec.options ?? {}} hidden={!object.spec.options} />
 
         <DrawerTitle>Target Refs</DrawerTitle>
         {targetRefs.length > 0 ? (

@@ -11,3 +11,5 @@ spec:
   validation:
     hostname: integration-tests.example.com
     wellKnownCACertificates: System
+  options:
+    integration-tests.example.com/min-version: "1.3"
