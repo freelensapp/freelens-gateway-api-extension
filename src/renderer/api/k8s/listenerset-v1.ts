@@ -1,5 +1,11 @@
 import { Renderer } from "@freelensapp/extensions";
-import { type AllowedRoutes, type ListenerTLSConfig, type ProtocolType, type RouteGroupKind } from "./gateway-v1";
+import {
+  type AllowedRoutes,
+  type ListenerFilters,
+  type ListenerTLSConfig,
+  type ProtocolType,
+  type RouteGroupKind,
+} from "./gateway-v1";
 import { type GatewayKubeObjectCRD } from "./types";
 
 export interface ParentGatewayReference {
@@ -18,6 +24,8 @@ export interface ListenerEntry {
   protocol: ProtocolType;
   tls?: ListenerTLSConfig;
   allowedRoutes?: AllowedRoutes;
+  /** only when `protocol` is `"HTTP"` or `"HTTPS"` */
+  filters?: ListenerFilters;
 }
 
 export interface ListenerSetSpec {

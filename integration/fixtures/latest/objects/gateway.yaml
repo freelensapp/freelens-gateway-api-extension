@@ -13,3 +13,24 @@ spec:
     - name: http
       port: 80
       protocol: HTTP
+      filters:
+        requests:
+          - type: ExternalAuth
+            externalAuth:
+              protocol: HTTP
+              backendRef:
+                name: integration-tests-object
+                port: 8080
+              http:
+                path: /integration-tests
+                allowedHeaders:
+                  - X-Integration-Tests
+                allowedResponseHeaders:
+                  - X-Integration-Tests-User
+              forwardBody:
+                maxSize: 4096
+          - type: ExtensionRef
+            extensionRef:
+              group: ""
+              kind: ConfigMap
+              name: integration-tests-object

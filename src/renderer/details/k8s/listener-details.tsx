@@ -1,7 +1,8 @@
 import { Renderer } from "@freelensapp/extensions";
-import { formatGroupKinds, type Listener } from "../../api/k8s/gateway-v1";
+import { formatGroupKinds, type Listener, type ListenerFilter } from "../../api/k8s/gateway-v1";
 import { formatSelector } from "../../api/k8s/types";
 import styles from "./common.module.scss";
+import { ExternalAuthDetails } from "./external-auth";
 import { ReferenceLink } from "./reference-link";
 
 import type { ListenerEntry } from "../../api/k8s/listenerset-v1";
@@ -11,6 +12,37 @@ const {
   Util: { createReactKey },
 } = Renderer;
 
+interface ListenerFilterDetailsProps {
+  object: Renderer.K8sApi.KubeObject;
+  filter: ListenerFilter;
+}
+
+function ListenerFilterDetails({ object, filter }: ListenerFilterDetailsProps) {
+  const { type, externalAuth, extensionRef } = filter;
+
+  return (
+    <>
+      <DrawerItem name="Type">{type}</DrawerItem>
+      {externalAuth && <ExternalAuthDetails object={object} externalAuth={externalAuth} />}
+      {extensionRef && (
+        <>
+          <DrawerItem name="Group">{extensionRef.group || "-"}</DrawerItem>
+          <DrawerItem name="Kind">{extensionRef.kind}</DrawerItem>
+          <DrawerItem name="Name">
+            <ReferenceLink
+              object={object}
+              group={extensionRef.group}
+              kind={extensionRef.kind}
+              name={extensionRef.name}
+              namespace={object.getNs()}
+            />
+          </DrawerItem>
+        </>
+      )}
+    </>
+  );
+}
+
 export interface ListenerDetailsProps {
   object: Renderer.K8sApi.KubeObject;
   listener: Listener | ListenerEntry;
@@ -18,7 +50,7 @@ export interface ListenerDetailsProps {
 
 // A listener of the spec, as a Gateway and a ListenerSet have it.
 export function ListenerDetails({ object, listener }: ListenerDetailsProps) {
-  const { tls, allowedRoutes } = listener;
+  const { tls, allowedRoutes, filters } = listener;
 
   return (
     <div className={styles.details}>
@@ -51,6 +83,12 @@ export function ListenerDetails({ object, listener }: ListenerDetailsProps) {
       <DrawerItem name="Allowed Route Kinds" hidden={!allowedRoutes?.kinds}>
         {formatGroupKinds(allowedRoutes?.kinds)}
       </DrawerItem>
+      {/* The filters run in the order of the list, and it can have the same one twice. */}
+      {filters?.requests?.map((filter, index) => (
+        <DrawerItem key={`request-filter-${index}`} name={`Request Filter ${index + 1}`}>
+          <ListenerFilterDetails object={object} filter={filter} />
+        </DrawerItem>
+      ))}
     </div>
   );
 }

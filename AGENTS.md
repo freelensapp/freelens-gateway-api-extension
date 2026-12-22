@@ -143,7 +143,8 @@ src/
   renderer/pages/k8s/            # List page per kind and version, with its CSS module
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
-                                 #   several kinds share (listeners, TLS validation, session persistence, ancestors),
+                                 #   several kinds share (listeners, external authorization, backend references, TLS
+                                 #   validation, session persistence, ancestors),
                                  #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
@@ -433,6 +434,11 @@ does not reject one that declares another prop as optional next to `params`; tha
 - A listener of a Gateway and an entry of a ListenerSet have the same fields, so both panels show it with
   `ListenerDetails` from `src/renderer/details/k8s/listener-details.tsx`; a new field of a listener goes there once.
   Their statuses are laid out differently and stay in the panels.
+- An `ExternalAuth` filter is shown with `ExternalAuthDetails` from `src/renderer/details/k8s/external-auth.tsx`, for
+  the filters of a listener and of an HTTPRoute alike, which have it in one type; the caller names the filter. It shows
+  what the fields hold, not what a gateway does with them, as Gateway API v1.7.1 changed that under the same schema: an
+  empty `allowedResponseHeaders` is "None", never "all headers". A reference to one backend (`BackendObjectReference`)
+  is shown with `BackendReferenceDetails` from `backend-reference.tsx` next to it.
 - Icons are SVG files imported with `?raw` and rendered by `Renderer.Component.Icon` through its `svg` prop.
 
 ## Rules That Fail Silently

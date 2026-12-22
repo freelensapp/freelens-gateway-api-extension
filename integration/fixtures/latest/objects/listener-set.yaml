@@ -16,3 +16,15 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: integration-tests
+      filters:
+        requests:
+          - type: ExternalAuth
+            externalAuth:
+              protocol: GRPC
+              backendRef:
+                group: gateway.networking.x-k8s.io
+                kind: XBackend
+                name: integration-tests-object
+              grpc:
+                allowedHeaders:
+                  - X-Integration-Tests

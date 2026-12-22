@@ -1,8 +1,10 @@
 import { Renderer } from "@freelensapp/extensions";
+import { type HTTPExternalAuthFilter } from "./http-route-v1";
 import {
   type GatewayCondition,
   type GatewayDefaultScope,
   type GatewayKubeObjectCRD,
+  type LocalObjectReference,
   type ObjectReference,
   type SecretObjectReference,
 } from "./types";
@@ -50,6 +52,20 @@ export interface AllowedRoutes {
   kinds?: RouteGroupKind[];
 }
 
+export type ListenerFilterType = "ExternalAuth" | "ExtensionRef";
+
+export interface ListenerFilter {
+  type: ListenerFilterType;
+  /** set if and only if `type` is `"ExternalAuth"` */
+  externalAuth?: HTTPExternalAuthFilter;
+  /** set if and only if `type` is `"ExtensionRef"` */
+  extensionRef?: LocalObjectReference;
+}
+
+export interface ListenerFilters {
+  requests?: ListenerFilter[];
+}
+
 export interface Listener {
   name: string;
   hostname?: string;
@@ -57,6 +73,8 @@ export interface Listener {
   protocol: ProtocolType;
   tls?: ListenerTLSConfig;
   allowedRoutes?: AllowedRoutes;
+  /** only when `protocol` is `"HTTP"` or `"HTTPS"` */
+  filters?: ListenerFilters;
 }
 
 export interface ListenerNamespaces {

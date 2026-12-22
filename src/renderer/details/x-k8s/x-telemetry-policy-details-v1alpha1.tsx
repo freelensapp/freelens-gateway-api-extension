@@ -9,6 +9,7 @@ import {
   type TracingProvider,
 } from "../../api/x-k8s/x-telemetry-policy-v1alpha1";
 import { ConditionBadge } from "../../components/condition-badge";
+import { BackendReferenceDetails } from "../k8s/backend-reference";
 import styles from "../k8s/common.module.scss";
 import { PolicyAncestors } from "../k8s/policy-ancestors";
 import { ReferenceLink } from "../k8s/reference-link";
@@ -24,29 +25,11 @@ interface TracingProviderDetailsProps {
 
 function TracingProviderDetails({ object, provider }: TracingProviderDetailsProps) {
   const { backendRef, headers = [] } = provider;
-  const group = backendRef.group ?? "";
-  const kind = backendRef.kind ?? "Service";
 
   return (
     <>
       <DrawerTitle>Tracing Provider</DrawerTitle>
-      <DrawerItem name="Backend">
-        <ReferenceLink
-          object={object}
-          group={group}
-          kind={kind}
-          name={backendRef.name}
-          namespace={backendRef.namespace ?? object.getNs()}
-        />
-      </DrawerItem>
-      <DrawerItem name="Group">{group || "-"}</DrawerItem>
-      <DrawerItem name="Kind">{kind}</DrawerItem>
-      <DrawerItem name="Namespace" hidden={!backendRef.namespace}>
-        {backendRef.namespace}
-      </DrawerItem>
-      <DrawerItem name="Port" hidden={backendRef.port === undefined}>
-        {backendRef.port}
-      </DrawerItem>
+      <BackendReferenceDetails object={object} backendRef={backendRef} />
 
       {headers.length > 0 && (
         <>
