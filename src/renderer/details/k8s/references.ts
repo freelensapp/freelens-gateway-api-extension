@@ -38,3 +38,14 @@ export function getReferenceApiVersion(group: string, kind: string): string | un
 
   return Renderer.K8sApi.apiManager.getApi((api) => api.apiGroup === group && api.kind === kind)?.apiVersionWithGroup;
 }
+
+/**
+ * Whether a kind is cluster-scoped, by the API that the host has registered for it: for a custom resource from the
+ * scope of its definition, for a kind of Kubernetes from the host's own class. A kind without a registered API is not
+ * known to be, and `getReferenceApiVersion` gives it no link unless it is one of the core group.
+ *
+ * It reads the host's observable API registry, so a component that calls it is an `observer`.
+ */
+export function isClusterScoped(apiVersion: string, kind: string): boolean {
+  return Renderer.K8sApi.apiManager.getApiByKind(kind, apiVersion)?.isNamespaced === false;
+}

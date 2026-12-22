@@ -9,6 +9,14 @@ spec:
     - type: IPAddress
       value: 192.0.2.1
       routability: Cluster
+  tls:
+    frontend:
+      default:
+        validation:
+          caCertificateRefs:
+            - group: certificates.k8s.io
+              kind: ClusterTrustBundle
+              name: integration-tests-object
   listeners:
     - name: http
       port: 80

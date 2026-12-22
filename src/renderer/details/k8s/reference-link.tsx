@@ -1,6 +1,6 @@
 import { Renderer } from "@freelensapp/extensions";
 import { observer } from "mobx-react";
-import { getReferenceApiVersion } from "./references";
+import { getReferenceApiVersion, isClusterScoped } from "./references";
 
 const {
   Component: { LinkToObject },
@@ -11,6 +11,7 @@ export interface ReferenceLinkProps {
   group: string;
   kind: string;
   name: string;
+  /** Left out of the link when the kind is cluster-scoped, so a caller need not know the scope. */
   namespace?: string;
 }
 
@@ -23,5 +24,7 @@ export const ReferenceLink = observer(({ object, group, kind, name, namespace }:
     return <span>{name}</span>;
   }
 
-  return <LinkToObject object={object} objectRef={{ apiVersion, kind, name, namespace }} />;
+  const objectRef = { apiVersion, kind, name, namespace: isClusterScoped(apiVersion, kind) ? undefined : namespace };
+
+  return <LinkToObject object={object} objectRef={objectRef} />;
 });

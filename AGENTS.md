@@ -404,16 +404,21 @@ does not reject one that declares another prop as optional next to `params`; tha
 - The badges stay in the panels, and their printer columns are hidden, rather than rendered with a `Render` of
   `customResourceColumns`: the host takes the printer columns from the CRD, so a user who may not read the CRDs would
   not see them.
-- A reference to another object is linked through `ReferenceLink` from
-  `src/renderer/details/k8s/reference-link.tsx`, with its `group` and `kind`: backend, parent and policy target
-  references, CA certificate references, parameters references, and secret object references too, which go through
-  it rather than `LinkToSecret`. Passed to `LinkToObject` without an `apiVersion`, or with a fixed one, a reference
-  to another group leads to a URL that does not exist, and `LinkToSecret` links to a Secret whatever the kind.
-  `getReferenceApiVersion` (`references.ts`) takes `v1` for the core group, the first served version of a kind the
-  extension models, as `createAvailableVersionPage` chooses it, and otherwise the API the host has registered for the
-  group and kind; without one, `ReferenceLink` shows the name only. The defaults of an optional `group` and `kind`
-  differ: `""` for a backend reference, `gatewayApiGroup` and `Gateway` for a parent reference, `""` and `Secret`
-  for a secret object reference. A local reference (`LocalObjectReference`) takes the namespace of the object.
+- A reference to another object is linked through `ReferenceLink` from `src/renderer/details/k8s/reference-link.tsx`,
+  with its `group` and `kind`: backend, parent and policy target references, CA certificate references, parameters
+  references, and secret object references too, which go through it rather than `LinkToSecret`. Passed to
+  `LinkToObject` without an `apiVersion`, or with a fixed one, a reference to another group leads to a URL that does
+  not exist, and `LinkToSecret` links to a Secret whatever the kind. `getReferenceApiVersion` (`references.ts`) takes
+  `v1` for the core group, the first served version of a kind the extension models, as `createAvailableVersionPage`
+  chooses it, and otherwise the API the host has registered for the group and kind; without one, `ReferenceLink` shows
+  the name only. A caller passes the namespace of the reference, or that of the object, whatever the kind:
+  `ReferenceLink` leaves it out for a cluster-scoped kind, such as a `ClusterTrustBundle` in the CA certificate
+  references, which it knows from the `isNamespaced` of the API that the host has registered (`isClusterScoped`), not
+  from a list of kinds. The host's `LinkToObject` takes the namespace of the object when it gets none, and drops it
+  itself for a registered cluster-scoped kind. Freelens 2.2 registers no API for `ClusterTrustBundle`, so its
+  references show the name only. The defaults of an optional `group` and `kind` differ: `""` for a backend reference,
+  `gatewayApiGroup` and `Gateway` for a parent reference, `""` and `Secret` for a secret object reference. A local
+  reference (`LocalObjectReference`) takes the namespace of the object.
 - A value that can be a credential, such as that of a tracing provider header of an XTelemetryPolicy, is not shown in
   plain sight: the panel shows its name, and the value in `Renderer.Component.DrawerParamToggler`, which renders its
   content only while it is open. The toggler keeps its state while it is mounted, so its key has the id of the object;
