@@ -147,7 +147,7 @@ src/
                                  #   (TLSRoutePanel, BackendTLSPolicyPanel), their common CSS module, the parts that
                                  #   several kinds share (listeners, filters and their titles, the value of a header,
                                  #   external authorization, backend references, the backends of a rule,
-                                 #   TLS validation, session persistence, parents, ancestors),
+                                 #   TLS validation, session persistence, supported features, parents, ancestors),
                                  #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
@@ -268,17 +268,23 @@ releases rather than the Go types. A test object of the integration tests can ha
 session has.
 
 An experimental field can also change its shape between two releases under the same `apiVersion`: XBackend is
-`v1alpha1` in v1.6 and in v1.7, with `status.parents` in the one and `status.ancestors` in the other. A cluster can run
-the CRDs of either, so one model class reads both shapes:
+`v1alpha1` in v1.6 and in v1.7, with `status.parents` in the one and `status.ancestors` in the other. So can one of a
+kind that is stable itself: `status.supportedFeatures` of a GatewayClass `v1`, experimental until v1.3, is a list of
+strings in v1.1 and of objects with a `name` since v1.2. A cluster can run the CRDs of either, so one model class reads
+both shapes:
 
 - **Types**: they hold the fields of both releases, each that only one of them has with a comment that names it
-  (`since v1.7`, `until v1.6`). Such a field is optional, also where its own release requires it.
+  (`since v1.7`, `until v1.6`). Such a field is optional, also where its own release requires it. A field with the same
+  name in both has the union of the two types (`SupportedFeature[] | string[]`), and only in the kind that had both: an
+  XMesh, which is newer than the list of strings, has `SupportedFeature[]`.
 - **One function per field** chooses between the shapes, next to the type: `getBackendAncestors` for the ancestors of
   an XBackend, on `getStatusEntries` of `api/k8s/statuses.ts`, which `getStatusCategory` uses too,
-  `getBackendPortNumber` for its port, and `getSessionCookie` and `getSessionName` for a `SessionPersistence`. The list,
-  the details and the status categories of the Overview call it, and none of them reads the fields of a release itself.
+  `getBackendPortNumber` for its port, `getSessionCookie` and `getSessionName` for a `SessionPersistence`, and
+  `getSupportedFeatureNames` for the supported features of a GatewayClass. The list, the details and the status
+  categories of the Overview call it, and none of them reads the fields of a release itself.
 - An object has the shape of one release only, as the API server drops the fields that its CRD does not have. After an
-  upgrade of the CRDs, an object written before has neither, until its owner writes it again.
+  upgrade of the CRDs, an object written before has neither of two fields with different names, until its owner writes
+  it again.
 
 A kind served in more than one API version has one model class per version (`TCPRoute_v1`, `TCPRoute_v1alpha2`).
 The host has a store for every served version of a CRD, so the static `getStore()` of every class whose version is
@@ -483,6 +489,9 @@ does not reject one that declares another prop as optional next to `params`; tha
 - A `SessionPersistence` is shown with `SessionPersistenceDetails` from
   `src/renderer/details/k8s/session-persistence.tsx`, for the experimental kinds and for the rules of an HTTPRoute and a
   GRPCRoute, which have it in one type. It has no title: the caller has a `DrawerTitle` for it, or an item in a rule.
+- The supported features of a GatewayClass and an XMesh are shown with `SupportedFeatures` from
+  `src/renderer/details/k8s/supported-features.tsx`, title included. It takes their names, as the two kinds do not have
+  the same type.
 - The backends of a rule of an HTTPRoute or a GRPCRoute are shown with `RouteBackends` from
   `src/renderer/details/k8s/route-backends.tsx`: per backend the title "Backend 1: web", the reference, the weight and
   the filters of the backend, set in below it (`backendFilters`), so that they are apart from the next backend and from
@@ -533,8 +542,9 @@ mechanism; this is the list to check a change against.
 - **A field with two shapes under one `apiVersion` is read through its
   function.** A view that reads `status.ancestors` or `status.parents` of an
   XBackend itself shows nothing on a cluster with the CRDs of the other
-  release, and the integration tests run only the newest ones ("CRD
-  KubeObject Pattern").
+  release, and one that reads the `name` of a supported feature of a
+  GatewayClass shows features without a name on v1.1. The integration tests
+  do not cover it: no session has the older shape ("CRD KubeObject Pattern").
 - **A details panel is registered through `detailsFor`, and every model
   declares its own `kind` and `apiVersion`.** A registration written as a
   plain object accepts any details component for any kind, and without the
