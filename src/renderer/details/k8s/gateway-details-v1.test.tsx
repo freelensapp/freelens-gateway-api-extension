@@ -192,6 +192,7 @@ describe("GatewayDetails", () => {
         ["frontend-ca", "default"],
         ["other-ca", "certificates"],
       ]);
+      expect(screen.getAllByText("Certificates")).toHaveLength(2);
       expect(
         screen.getByText("validated").compareDocumentPosition(screen.getByText("TLS Frontend CA Certs")) &
           Node.DOCUMENT_POSITION_FOLLOWING,

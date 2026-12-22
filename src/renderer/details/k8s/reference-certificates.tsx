@@ -17,11 +17,28 @@ interface ObjectName {
   namespace?: string;
 }
 
+// The values of a ConfigMap are plain text, while `btoa` takes only characters up
+// to U+00FF, so it gets the UTF-8 bytes. `binaryData` is encoded already.
+function encodeText(text: string): string {
+  return btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(""));
+}
+
+async function loadConfigMap(descriptor: ObjectName): Promise<EncodedData | undefined> {
+  const configMap = await Renderer.K8sApi.configMapApi.get(descriptor);
+
+  if (!configMap) return undefined;
+
+  const encoded = Object.entries(configMap.data).map(([key, value]) => [key, encodeText(value ?? "")]);
+
+  return { ...Object.fromEntries(encoded), ...configMap.binaryData };
+}
+
 // The kinds of the core group that can hold certificates. Each loads the one
 // object from the API and not through the host's store, which the host's own
 // pages share.
 const loaders = new Map<string, (descriptor: ObjectName) => Promise<EncodedData | undefined>>([
   ["Secret", async (descriptor) => (await Renderer.K8sApi.secretsApi.get(descriptor))?.data],
+  ["ConfigMap", loadConfigMap],
 ]);
 
 // The names that an object of these kinds can have. The CRDs accept any text,

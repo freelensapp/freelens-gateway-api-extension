@@ -25,6 +25,7 @@ const reference: ReferenceLinkProps = {
   namespace: "default",
 };
 
+const getConfigMap = vi.spyOn(Renderer.K8sApi.configMapApi, "get");
 const getSecret = vi.spyOn(Renderer.K8sApi.secretsApi, "get");
 
 /** A request that the test answers. */
@@ -40,6 +41,7 @@ function pendingRequest() {
 const toggle = () => act(async () => void fireEvent.click(screen.getByRole("button")));
 
 beforeEach(() => {
+  getConfigMap.mockReset().mockResolvedValue(null);
   getSecret.mockReset().mockResolvedValue(secret({ "tls.crt": encode(pem("web")) }));
 });
 
@@ -185,6 +187,48 @@ describe("ReferenceCertificates", () => {
 
     expect(getSecret).toHaveBeenCalledTimes(2);
     expect(screen.getByTestId("tls.crt-certificate").textContent).toBe(pem("web"));
+  });
+
+  describe("of a ConfigMap", () => {
+    const configMap = (data: Record<string, string>, binaryData: Record<string, string> = {}) =>
+      ({ data, binaryData }) as unknown as Renderer.K8sApi.ConfigMap;
+
+    it("shows the certificates of its text, with any character, and of its binary data", async () => {
+      // A bundle often names each certificate in a comment.
+      const text = `# Łódź, 東京, 🔒\n${pem("text")}`;
+
+      getConfigMap.mockResolvedValue(configMap({ "ca.crt": text, note: "ż" }, { "binary.crt": encode(pem("binary")) }));
+      render(<ReferenceCertificates {...reference} kind="ConfigMap" />);
+
+      expect(getConfigMap).not.toHaveBeenCalled();
+
+      await toggle();
+
+      expect(getConfigMap.mock.calls).toEqual([[{ name: "web", namespace: "default" }]]);
+      expect(getSecret).not.toHaveBeenCalled();
+      expect(screen.getByTestId("ca.crt-certificate").textContent).toBe(text);
+      expect(screen.getByTestId("binary.crt-certificate").textContent).toBe(pem("binary"));
+      expect(screen.queryByTestId("note-certificate")).toBeNull();
+    });
+
+    it.each([
+      ["without a certificate", configMap({ note: "none" })],
+      ["that the host does not return", null],
+    ])("says so for one %s", async (_name, value) => {
+      getConfigMap.mockResolvedValue(value);
+      render(<ReferenceCertificates {...reference} kind="ConfigMap" />);
+      await toggle();
+
+      expect(screen.getByText("No certificate in the ConfigMap")).toBeDefined();
+    });
+
+    it("shows the message of a request that failed", async () => {
+      getConfigMap.mockRejectedValue({ kind: "Status", code: 403, message: "forbidden" });
+      render(<ReferenceCertificates {...reference} kind="ConfigMap" />);
+      await toggle();
+
+      expect(screen.getByText("Failed to load the ConfigMap: forbidden")).toBeDefined();
+    });
   });
 
   it.each<[string, Partial<ReferenceLinkProps>]>([

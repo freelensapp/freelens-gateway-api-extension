@@ -4,7 +4,6 @@ import { formatSelector } from "../../api/k8s/types";
 import styles from "./common.module.scss";
 import { Filters } from "./filters";
 import { ReferenceCertificates } from "./reference-certificates";
-import { ReferenceLink } from "./reference-link";
 
 import type { ListenerEntry } from "../../api/k8s/listenerset-v1";
 
@@ -46,17 +45,16 @@ export function ListenerDetails({ object, listener }: ListenerDetailsProps) {
           />
         ))}
       </DrawerItem>
-      <DrawerItem name="TLS Frontend CA Certs" hidden={!frontendValidation?.caCertificateRefs?.length} labelsOnly>
+      <DrawerItem name="TLS Frontend CA Certs" hidden={!frontendValidation?.caCertificateRefs?.length}>
         {frontendValidation?.caCertificateRefs?.map((reference) => (
-          <div key={createReactKey(reference)}>
-            <ReferenceLink
-              object={object}
-              group={reference.group}
-              kind={reference.kind}
-              name={reference.name}
-              namespace={reference.namespace ?? object.getNs()}
-            />
-          </div>
+          <ReferenceCertificates
+            key={createReactKey(reference)}
+            object={object}
+            group={reference.group}
+            kind={reference.kind}
+            name={reference.name}
+            namespace={reference.namespace ?? object.getNs()}
+          />
         ))}
       </DrawerItem>
       <DrawerItemLabels name="TLS Options" labels={tls?.options ?? {}} hidden={!tls?.options} />

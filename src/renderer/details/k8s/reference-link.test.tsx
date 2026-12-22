@@ -9,7 +9,7 @@ import { ReferenceLink } from "./reference-link";
 
 import type { Gateway } from "../../api/k8s";
 
-const object = { getNs: () => "default" } as unknown as Renderer.K8sApi.KubeObject;
+const object = { getId: () => "id", getNs: () => "default" } as unknown as Renderer.K8sApi.KubeObject;
 
 const bundle = { group: "certificates.k8s.io", kind: "ClusterTrustBundle", name: "bundle" };
 const configMap = { group: "", kind: "ConfigMap", name: "config-map" };
@@ -72,16 +72,25 @@ describe("the CA certificate references", () => {
 
     expect(linkNamespace("bundle")).toBeUndefined();
     expect(linkNamespace("config-map")).toBe("default");
+    expect(screen.getAllByRole("term").map((term) => [term.textContent, term.nextElementSibling?.textContent])).toEqual(
+      [
+        ["Hostname", "example.com"],
+        ["certificates.k8s.io/ClusterTrustBundle", "bundle"],
+        ["ConfigMap", "config-mapCertificatesShow"],
+      ],
+    );
   });
 
   it("of the frontend of a Gateway link to a ClusterTrustBundle without a namespace", () => {
     const portBundle = { ...bundle, name: "port-bundle" };
+    const portConfigMap = { ...configMap, name: "port-config-map" };
 
     register(clusterTrustBundleApi, configMapApi);
     render(
       <GatewayDetails
         object={
           {
+            getId: () => "id",
             getNs: () => "default",
             spec: {
               gatewayClassName: "example",
@@ -89,7 +98,7 @@ describe("the CA certificate references", () => {
               tls: {
                 frontend: {
                   default: { validation: { caCertificateRefs: [bundle, { ...configMap, namespace: "shared" }] } },
-                  perPort: [{ port: 8443, tls: { validation: { caCertificateRefs: [portBundle] } } }],
+                  perPort: [{ port: 8443, tls: { validation: { caCertificateRefs: [portBundle, portConfigMap] } } }],
                 },
               },
             },
@@ -101,5 +110,8 @@ describe("the CA certificate references", () => {
     expect(linkNamespace("bundle")).toBeUndefined();
     expect(linkNamespace("port-bundle")).toBeUndefined();
     expect(linkNamespace("config-map")).toBe("shared");
+    expect(linkNamespace("port-config-map")).toBe("default");
+    // Of the two ConfigMaps only.
+    expect(screen.getAllByText("Certificates")).toHaveLength(2);
   });
 });

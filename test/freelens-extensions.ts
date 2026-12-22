@@ -43,8 +43,9 @@ const apiManager = {
     apiManager.getApi((api) => api.kind === kind && api.apiVersionWithGroup === apiVersion),
 };
 
-// The host's API of one kind. Without a host it finds no object; a test that
-// needs one, or an error, spies on `get`.
+// The host's APIs of one kind each. Without a host they find no object; a test
+// that needs one, or an error, spies on `get`.
+const configMapApi = { get: async (): Promise<unknown> => null };
 const secretsApi = { get: async (): Promise<unknown> => null };
 
 // The host's helper takes the kind and the versions of a registration from the
@@ -202,6 +203,7 @@ export const Renderer = {
   K8sApi: {
     apiManager,
     columnsFor,
+    configMapApi,
     detailsFor,
     KubeApi,
     KubeObjectStore,

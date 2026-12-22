@@ -141,18 +141,17 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
           <DrawerItem name="Frontend Validation Mode" hidden={!object.spec.tls}>
             {frontendValidation?.mode ?? "-"}
           </DrawerItem>
-          <DrawerItem name="Frontend CA Certs" hidden={!object.spec.tls} labelsOnly>
+          <DrawerItem name="Frontend CA Certs" hidden={!object.spec.tls}>
             {frontendValidation?.caCertificateRefs.length ? (
               frontendValidation.caCertificateRefs.map((reference) => (
-                <div key={createReactKey(reference)}>
-                  <ReferenceLink
-                    object={object}
-                    group={reference.group}
-                    kind={reference.kind}
-                    name={reference.name}
-                    namespace={reference.namespace ?? object.getNs()}
-                  />
-                </div>
+                <ReferenceCertificates
+                  key={createReactKey(reference)}
+                  object={object}
+                  group={reference.group}
+                  kind={reference.kind}
+                  name={reference.name}
+                  namespace={reference.namespace ?? object.getNs()}
+                />
               ))
             ) : (
               <div>-</div>
@@ -160,18 +159,17 @@ export const GatewayDetails = observer((props: Renderer.Component.KubeObjectDeta
           </DrawerItem>
           <DrawerItem name="Frontend Per Port TLS" hidden={frontendPerPort.length === 0}>
             {frontendPerPort.map((entry) => (
-              <DrawerItem name={entry.port} key={`frontend-port-${entry.port}`} labelsOnly>
+              <DrawerItem name={entry.port} key={`frontend-port-${entry.port}`}>
                 <div>{entry.tls?.validation?.mode ?? "-"}:</div>
                 {entry.tls?.validation?.caCertificateRefs.map((reference) => (
-                  <div key={createReactKey(reference)}>
-                    <ReferenceLink
-                      object={object}
-                      group={reference.group}
-                      kind={reference.kind}
-                      name={reference.name}
-                      namespace={reference.namespace ?? object.getNs()}
-                    />
-                  </div>
+                  <ReferenceCertificates
+                    key={createReactKey(reference)}
+                    object={object}
+                    group={reference.group}
+                    kind={reference.kind}
+                    name={reference.name}
+                    namespace={reference.namespace ?? object.getNs()}
+                  />
                 ))}
               </DrawerItem>
             ))}
