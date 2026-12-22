@@ -1010,20 +1010,26 @@ either process:
   needs no cluster.
 - `gateway-api-latest.tests.ts` applies the experimental channel of the newest
   Gateway API release, which serves every kind the extension shows at its
-  newest version, TCPRoute and UDPRoute in `v1` next to `v1alpha2`, and
-  ReferenceGrant in `v1` next to `v1beta1`, and one test object of every kind.
+  newest version, TCPRoute, TLSRoute, UDPRoute, BackendTLSPolicy and
+  ReferenceGrant in `v1` next to their older versions, and one test object of
+  every kind.
   The Overview shows one object for every kind but ReferenceGrant, which has no
   status, as a chart or a card, whichever the profile has as its overview
   style; every list page shows a row for the object, and its details show a
   text that only the extension's panel of the kind renders, no error view of
   the host's error boundary, and the newest version.
-- `gateway-api-fallback.tests.ts` applies the experimental channel of v1.4.1,
-  which serves TCPRoute and UDPRoute only in `v1alpha2` and ReferenceGrant only
-  in `v1beta1`, and has no TLSRoute `v1`, no ListenerSet `v1`, no
-  XTelemetryPolicy, no XBackend and no XMesh, with one object of each of the
-  first three. Their pages fall back to the older version, the Overview shows
-  the two routes, and the pages of the other five say that the cluster does not
-  serve the kind.
+- `gateway-api-fallback.tests.ts` applies the experimental channel of v1.3.0,
+  which serves TCPRoute, TLSRoute and UDPRoute only in `v1alpha2`,
+  BackendTLSPolicy only in `v1alpha3` and ReferenceGrant only in `v1beta1`, and
+  has no ListenerSet `v1`, no XTelemetryPolicy, no XBackend and no XMesh, with
+  one object of each of the first five. Their pages fall back to the older
+  version, the Overview shows all of them but the ReferenceGrant, and the pages
+  of the other four say that the cluster does not serve the kind. The objects
+  have only fields of v1.3.0, as the API server rejects any other, so a field
+  of a later release, such as `useDefaultGateways`, is checked in the latest
+  session only. No session serves TLSRoute `v1alpha3` as the newest version, as
+  v1.4 does; unit tests cover that choice (`overview-kinds.test.ts` and
+  `src/renderer/index.test.tsx`).
 
 A page tells which version it chose by the details URL of its row, which names
 it (`kube-details=/apis/<group>/<version>/...` in the URL of the cluster
@@ -1063,7 +1069,7 @@ The CRDs come from kubernetes-sigs/gateway-api, through kustomize, as a remote
 resource of `config/crd/experimental` at a release tag:
 `integration/fixtures/<session>/crds/kustomization.yaml`. Renovate's kustomize
 manager updates the tag of the latest session; a rule in `.renovaterc.json`
-keeps the fallback session at v1.4.1. There is no controller: nothing
+keeps the fallback session at v1.3.0. There is no controller: nothing
 reconciles the objects of `integration/fixtures/<session>/objects`, which need
 only be valid for the CRDs. Each namespaced object names the namespace
 `integration-tests` itself, because kustomize does not know which custom

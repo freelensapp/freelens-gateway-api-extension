@@ -1,0 +1,15 @@
+apiVersion: gateway.networking.k8s.io/v1alpha3
+kind: BackendTLSPolicy
+metadata:
+  name: integration-tests-object
+  namespace: integration-tests
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: integration-tests-object
+  validation:
+    hostname: integration-tests.example.com
+    wellKnownCACertificates: System
+  options:
+    integration-tests.example.com/min-version: "1.3"

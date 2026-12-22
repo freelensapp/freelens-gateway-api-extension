@@ -5,12 +5,13 @@
 
 // The latest session: the experimental channel of the newest Gateway API
 // release (`integration/fixtures/latest/crds`), which serves every kind the
-// extension shows at its newest version, TCPRoute and UDPRoute in v1 next to
-// v1alpha2, and ReferenceGrant in v1 next to v1beta1. Every page lists its test
-// object, and its details open at the newest version with the extension's own
-// panel. The session disconnects the kind cluster, sets up the CRDs, connects
-// the cluster again, so that the app reads the CRDs anew, and leaves the
-// cluster disconnected; it does not depend on another test file having run.
+// extension shows at its newest version, TCPRoute, TLSRoute, UDPRoute,
+// BackendTLSPolicy and ReferenceGrant in v1 next to their older versions. Every
+// page lists its test object, and its details open at the newest version with
+// the extension's own panel. The session disconnects the kind cluster, sets up
+// the CRDs, connects the cluster again, so that the app reads the CRDs anew,
+// and leaves the cluster disconnected; it does not depend on another test file
+// having run.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {

@@ -1,0 +1,19 @@
+# The second rule has no backends, which only v1alpha2 of Gateway API v1.1 to
+# v1.3 allows.
+apiVersion: gateway.networking.k8s.io/v1alpha2
+kind: TLSRoute
+metadata:
+  name: integration-tests-object
+  namespace: integration-tests
+spec:
+  parentRefs:
+    - name: integration-tests-object
+      sectionName: tls
+      port: 443
+  hostnames:
+    - integration-tests.example.com
+  rules:
+    - backendRefs:
+        - name: integration-tests-object
+          port: 443
+    - name: without-backends
