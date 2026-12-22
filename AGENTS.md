@@ -263,6 +263,8 @@ releases:
   argument of the model class, so an optional one is `ReferenceGrantSpec | undefined` there, as it is
   `GRPCRouteSpec | undefined` for a GRPCRoute, and the type check then rejects a read of it without a guard.
 - `since v1.4` for a field that the releases before do not have, such as `useDefaultGateways`.
+- `until v1.5` for a field that a later release removed, such as `idleTimeout` of a `SessionPersistence`. Without a
+  successor it is shown when it is set.
 
 The `required` lists of the CRDs of two releases tell what changed: compare those of `experimental-install.yaml` of the
 releases rather than the Go types. A test object of the integration tests can have only fields that the release of its

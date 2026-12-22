@@ -37,6 +37,9 @@ export function SessionPersistenceDetails({ sessionPersistence }: SessionPersist
       <DrawerItem name="Absolute Timeout" hidden={!sessionPersistence.absoluteTimeout}>
         {sessionPersistence.absoluteTimeout}
       </DrawerItem>
+      <DrawerItem name="Idle Timeout" hidden={!sessionPersistence.idleTimeout}>
+        {sessionPersistence.idleTimeout}
+      </DrawerItem>
     </>
   );
 }
