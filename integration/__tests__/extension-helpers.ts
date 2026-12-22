@@ -948,9 +948,15 @@ async function waitForDetailsApiVersion(frame: Frame): Promise<string> {
  * Opens the details of the row's object, waits for the text that only the
  * extension's details panel of the kind renders, checks that the host's error
  * boundary rendered no error view in the drawer, and returns the API version
- * that the details URL names: the version the page chose.
+ * that the details URL names: the version the page chose. A session whose test
+ * object has no field with the text of `kindViews` passes another one.
  */
-export async function openDetails(frame: Frame, pageId: PageId, row: Locator): Promise<string> {
+export async function openDetails(
+  frame: Frame,
+  pageId: PageId,
+  row: Locator,
+  detailsText: string = kindViews[pageId].detailsText,
+): Promise<string> {
   // The name is the first cell after the checkbox; a reference in another
   // column can have the same name.
   await row.locator(".TableCell:not(.checkbox)").first().getByText(testObjectName, { exact: true }).click();
@@ -958,7 +964,7 @@ export async function openDetails(frame: Frame, pageId: PageId, row: Locator): P
   const apiVersion = await waitForDetailsApiVersion(frame);
   const details = frame.locator(".KubeObjectDetails");
 
-  await details.getByText(kindViews[pageId].detailsText, { exact: true }).first().waitFor(viewTimeout);
+  await details.getByText(detailsText, { exact: true }).first().waitFor(viewTimeout);
   await expectNoErrorView(details, `The details drawer of the ${kindViews[pageId].title} object`);
 
   return apiVersion;

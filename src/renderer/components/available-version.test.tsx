@@ -60,6 +60,7 @@ describe("createAvailableVersionPage", () => {
 
     expect(screen.getByText("Routes Not Available")).toBeDefined();
     expect(screen.getByText("v1, v1alpha2")).toBeDefined();
+    expect(screen.getByText(/The CRDs are not installed, or they serve only other versions\./)).toBeDefined();
   });
 
   it("renders the version's page once the host serves it after the first render", () => {

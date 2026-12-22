@@ -19,7 +19,8 @@ interface VersionVariant<T extends AvailableVersionPageProps> {
  * Creates a page component that automatically selects the correct API version based on cluster availability.
  *
  * Tries versions in order and renders the first available one.
- * Shows a helpful message if no versions are available (CRD not installed).
+ * Shows a message when the cluster serves none of them. The host has no store for a version either way, so the page
+ * cannot tell a CRD that is not installed from one that serves only versions the extension does not support.
  *
  * The component is an observer: `getStore()` reads the host's observable API registry, so the page renders again
  * when the host registers an API after the page was first rendered, as it does for a page opened while the cluster
@@ -61,10 +62,10 @@ export function createAvailableVersionPage<T extends AvailableVersionPageProps>(
       }
     }
 
-    // No version available - CRD not installed in cluster
+    // No version available: the CRD is not installed, or serves only other versions
     const triedVersions = variants.map((v) => v.version).join(", ");
     Common.logger.info(
-      `[@freelensapp/gateway-api-extension]: ${resourceName} CRD not found in cluster (tried versions: ${triedVersions})`,
+      `[@freelensapp/gateway-api-extension]: The cluster serves no supported version of ${resourceName} (tried versions: ${triedVersions})`,
     );
 
     return (
@@ -72,7 +73,8 @@ export function createAvailableVersionPage<T extends AvailableVersionPageProps>(
         <div className={styles.unavailableContent}>
           <h3 className={styles.unavailableTitle}>{resourceName} Not Available</h3>
           <p className={styles.unavailableMessage}>
-            The <strong>{resourceName}</strong> CRDs are not installed in this cluster.
+            This cluster does not serve <strong>{resourceName}</strong> in an API version that the extension supports.
+            The CRDs are not installed, or they serve only other versions.
           </p>
           <p className={styles.unavailableDetails}>
             Tried API versions: <code>{triedVersions}</code>

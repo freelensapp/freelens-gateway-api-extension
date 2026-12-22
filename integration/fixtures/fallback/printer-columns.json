@@ -1,6 +1,5 @@
 {
-  "BackendTLSPolicy gateway.networking.k8s.io/v1": ["Age"],
-  "BackendTLSPolicy gateway.networking.k8s.io/v1alpha3": [],
+  "BackendTLSPolicy gateway.networking.k8s.io/v1alpha3": ["Age"],
   "GatewayClass gateway.networking.k8s.io/v1": ["Controller", "Accepted", "Age", "Description"],
   "GatewayClass gateway.networking.k8s.io/v1beta1": ["Controller", "Accepted", "Age", "Description"],
   "Gateway gateway.networking.k8s.io/v1": ["Class", "Address", "Programmed", "Age"],
@@ -11,7 +10,6 @@
   "ReferenceGrant gateway.networking.k8s.io/v1beta1": ["Age"],
   "TCPRoute gateway.networking.k8s.io/v1alpha2": ["Age"],
   "TLSRoute gateway.networking.k8s.io/v1alpha2": ["Age"],
-  "TLSRoute gateway.networking.k8s.io/v1alpha3": ["Age"],
   "UDPRoute gateway.networking.k8s.io/v1alpha2": ["Age"],
   "XBackendTrafficPolicy gateway.networking.x-k8s.io/v1alpha1": ["Age"],
   "XListenerSet gateway.networking.x-k8s.io/v1alpha1": ["Accepted", "Programmed", "Age"]

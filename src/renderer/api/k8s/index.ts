@@ -4,6 +4,11 @@ import {
   BackendTLSPolicyStore as BackendTLSPolicyStore_v1,
 } from "./backend-tls-policy-v1";
 import {
+  BackendTLSPolicy as BackendTLSPolicy_v1alpha3,
+  BackendTLSPolicyApi as BackendTLSPolicyApi_v1alpha3,
+  BackendTLSPolicyStore as BackendTLSPolicyStore_v1alpha3,
+} from "./backend-tls-policy-v1alpha3";
+import {
   GatewayClass as GatewayClass_v1,
   GatewayClassApi as GatewayClassApi_v1,
   GatewayClassStore as GatewayClassStore_v1,
@@ -50,6 +55,16 @@ import {
   TLSRouteStore as TLSRouteStore_v1,
 } from "./tls-route-v1";
 import {
+  TLSRoute as TLSRoute_v1alpha2,
+  TLSRouteApi as TLSRouteApi_v1alpha2,
+  TLSRouteStore as TLSRouteStore_v1alpha2,
+} from "./tls-route-v1alpha2";
+import {
+  TLSRoute as TLSRoute_v1alpha3,
+  TLSRouteApi as TLSRouteApi_v1alpha3,
+  TLSRouteStore as TLSRouteStore_v1alpha3,
+} from "./tls-route-v1alpha3";
+import {
   UDPRoute as UDPRoute_v1,
   UDPRouteApi as UDPRouteApi_v1,
   UDPRouteStore as UDPRouteStore_v1,
@@ -65,10 +80,13 @@ export * from "./types";
 export {
   BackendTLSPolicy_v1,
   BackendTLSPolicy_v1 as BackendTLSPolicy,
+  BackendTLSPolicy_v1alpha3,
   BackendTLSPolicyApi_v1,
   BackendTLSPolicyApi_v1 as BackendTLSPolicyApi,
+  BackendTLSPolicyApi_v1alpha3,
   BackendTLSPolicyStore_v1,
   BackendTLSPolicyStore_v1 as BackendTLSPolicyStore,
+  BackendTLSPolicyStore_v1alpha3,
   Gateway_v1,
   Gateway_v1 as Gateway,
   GatewayApi_v1,
@@ -119,10 +137,16 @@ export {
   TCPRouteStore_v1alpha2,
   TLSRoute_v1,
   TLSRoute_v1 as TLSRoute,
+  TLSRoute_v1alpha2,
+  TLSRoute_v1alpha3,
   TLSRouteApi_v1,
   TLSRouteApi_v1 as TLSRouteApi,
+  TLSRouteApi_v1alpha2,
+  TLSRouteApi_v1alpha3,
   TLSRouteStore_v1,
   TLSRouteStore_v1 as TLSRouteStore,
+  TLSRouteStore_v1alpha2,
+  TLSRouteStore_v1alpha3,
   UDPRoute_v1,
   UDPRoute_v1 as UDPRoute,
   UDPRoute_v1alpha2,

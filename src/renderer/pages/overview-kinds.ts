@@ -1,6 +1,7 @@
 import { Renderer } from "@freelensapp/extensions";
 import {
-  BackendTLSPolicy as BackendTLSPolicy_v1,
+  BackendTLSPolicy_v1,
+  BackendTLSPolicy_v1alpha3,
   Gateway as Gateway_v1,
   GatewayClass as GatewayClass_v1,
   GRPCRoute as GRPCRoute_v1,
@@ -8,7 +9,9 @@ import {
   ListenerSet as ListenerSet_v1,
   TCPRoute_v1,
   TCPRoute_v1alpha2,
-  TLSRoute as TLSRoute_v1,
+  TLSRoute_v1,
+  TLSRoute_v1alpha2,
+  TLSRoute_v1alpha3,
   UDPRoute_v1,
   UDPRoute_v1alpha2,
 } from "../api/k8s";
@@ -32,10 +35,10 @@ const kindVersions = [
   [HTTPRoute_v1],
   [GRPCRoute_v1],
   [TCPRoute_v1, TCPRoute_v1alpha2],
-  [TLSRoute_v1],
+  [TLSRoute_v1, TLSRoute_v1alpha3, TLSRoute_v1alpha2],
   [UDPRoute_v1, UDPRoute_v1alpha2],
   [ListenerSet_v1],
-  [BackendTLSPolicy_v1],
+  [BackendTLSPolicy_v1, BackendTLSPolicy_v1alpha3],
   [XBackendTrafficPolicy_v1alpha1],
   [XTelemetryPolicy_v1alpha1],
   [XBackend_v1alpha1],

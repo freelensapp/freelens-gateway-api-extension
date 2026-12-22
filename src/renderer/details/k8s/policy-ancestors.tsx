@@ -4,14 +4,9 @@ import type { Renderer } from "@freelensapp/extensions";
 
 import type { PolicyAncestorStatus } from "../../api/k8s/types";
 
-/** An ancestor of a policy, or of an XBackend, which can have no conditions. */
-export interface AncestorStatus extends Omit<PolicyAncestorStatus, "conditions"> {
-  conditions?: PolicyAncestorStatus["conditions"];
-}
-
 export interface PolicyAncestorsProps {
   object: Renderer.K8sApi.KubeObject;
-  ancestors: AncestorStatus[];
+  ancestors: PolicyAncestorStatus[];
 }
 
 // The ancestors in the status of a policy or an XBackend.

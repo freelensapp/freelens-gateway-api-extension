@@ -3,7 +3,8 @@ import { type BackendRef, type CommonRouteSpec, type GatewayKubeObjectCRD, type 
 
 export interface UDPRouteRule {
   name?: string;
-  backendRefs: BackendRef[];
+  /** optional until v1.3, required since v1.4, which still serves an object written before without it */
+  backendRefs?: BackendRef[];
 }
 
 export interface UDPRouteSpec extends CommonRouteSpec {

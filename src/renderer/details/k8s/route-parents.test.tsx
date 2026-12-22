@@ -7,6 +7,8 @@ import { HTTPRouteDetails } from "./http-route-details-v1";
 import { TCPRouteDetails } from "./tcp-route-details-v1";
 import { TCPRouteDetails as TCPRouteDetails_v1alpha2 } from "./tcp-route-details-v1alpha2";
 import { TLSRouteDetails } from "./tls-route-details-v1";
+import { TLSRouteDetails as TLSRouteDetails_v1alpha2 } from "./tls-route-details-v1alpha2";
+import { TLSRouteDetails as TLSRouteDetails_v1alpha3 } from "./tls-route-details-v1alpha3";
 import { UDPRouteDetails } from "./udp-route-details-v1";
 import { UDPRouteDetails as UDPRouteDetails_v1alpha2 } from "./udp-route-details-v1alpha2";
 
@@ -24,6 +26,8 @@ const panels = {
   TCPRoute: TCPRouteDetails,
   "TCPRoute v1alpha2": TCPRouteDetails_v1alpha2,
   TLSRoute: TLSRouteDetails,
+  "TLSRoute v1alpha3": TLSRouteDetails_v1alpha3,
+  "TLSRoute v1alpha2": TLSRouteDetails_v1alpha2,
   UDPRoute: UDPRouteDetails,
   "UDPRoute v1alpha2": UDPRouteDetails_v1alpha2,
 };
@@ -108,6 +112,14 @@ describe.each(Object.entries(panels))("the parents in the panel of %s", (_name, 
       },
     ]);
     expect(screen.getByText("Accepted", { selector: "dt" }).nextElementSibling?.textContent).toBe("True");
+  });
+
+  // `conditions` is optional in Gateway API v1.1 to v1.3.
+  it("shows the status of a parent without conditions", () => {
+    renderRoute({}, [{ parentRef: { name: "gateway" }, controllerName: "example.com/one" }]);
+
+    expect(getStatuses()).toMatchObject([{ "Controller Name": "example.com/one", Conditions: "-" }]);
+    expect(screen.getByText("Accepted", { selector: "dt" }).nextElementSibling?.textContent).toBe("Unknown");
   });
 
   it.each(["All", "None"] as const)("shows the scope %s of the default Gateways", (useDefaultGateways) => {

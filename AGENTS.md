@@ -140,9 +140,11 @@ src/
                                  #   and one store for several users at a time (loadShared)
   renderer/pages/overview-status.tsx # A kind on the Overview, as a chart or a card by the overview style, and
                                  #   their grid
-  renderer/pages/k8s/            # List page per kind and version, with its CSS module
+  renderer/pages/k8s/            # List page per kind and version, with its CSS module, and the lists that the versions
+                                 #   of a kind share (TLSRoutesList, BackendTLSPoliciesList)
   renderer/pages/x-k8s/          # List pages of the experimental kinds
-  renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
+  renderer/details/k8s/          # Details panel per kind and version, the panels that the versions of a kind share
+                                 #   (TLSRoutePanel, BackendTLSPolicyPanel), their common CSS module, the parts that
                                  #   several kinds share (listeners, filters and their titles, the value of a header,
                                  #   external authorization, backend references, the backends of a rule,
                                  #   TLS validation, session persistence, parents, ancestors),
@@ -247,6 +249,20 @@ otherwise. Gateway API pairs `+required` with `omitempty` throughout. A field st
 that the type covers, or that the CRD serves, leaves it optional: without a conversion webhook, the API server serves an
 object created through one version through every other as it is (`TLSRouteSpec.hostnames`, required in v1 but not in
 v1alpha2). Code reads a required field without a fallback, and shows `-` for an optional one that is not set.
+
+The oldest release supported is Gateway API v1.1: v1.0 serves BackendTLSPolicy and GRPCRoute only in v1alpha2, for which
+there is no model. The models cover all releases from v1.1 on, so a field is optional when any of them leaves it optional
+or does not have it, whatever version of the kind the model is for: an object written under an older release is served
+as it is after an upgrade of the CRDs, also in the version that the upgrade adds. A comment on the field names the
+releases:
+
+- `optional until v1.3, required since v1.4` for the `backendRefs` of a rule of a TCPRoute, TLSRoute or UDPRoute, in
+  the v1 models too, and for the `conditions` of a parent or an ancestor in a status.
+- `since v1.4` for a field that the releases before do not have, such as `useDefaultGateways`.
+
+The `required` lists of the CRDs of two releases tell what changed: compare those of `experimental-install.yaml` of the
+releases rather than the Go types. A test object of the integration tests can have only fields that the release of its
+session has.
 
 An experimental field can also change its shape between two releases under the same `apiVersion`: XBackend is
 `v1alpha1` in v1.6 and in v1.7, with `status.parents` in the one and `status.ancestors` in the other. A cluster can run
@@ -452,6 +468,15 @@ does not reject one that declares another prop as optional next to `params`; tha
   `RouteParentStatuses`, last in the panel, for the status that each controller reports. The latter is `ReferenceStatuses` from `reference-statuses.tsx`,
   as `PolicyAncestors` is for the ancestors of a policy or an XBackend. The same parent can be in a status more than
   once, with another controller, section or port, so an entry shows all of them, and its key is its index.
+- The versions of TLSRoute, and those of BackendTLSPolicy, have the same fields, so they share the types of the spec and
+  the status, one panel (`TLSRoutePanel` in `tls-route-details.tsx`, `BackendTLSPolicyPanel` in
+  `backend-tls-policy-details.tsx`) and one list (`TLSRoutesList`, `BackendTLSPoliciesList`), which takes the model
+  class. The shared code takes the object as `TLSRouteObject` or `BackendTLSPolicyObject`, without the literals of a
+  version. The details component of each version is a function of its own that takes the props of its own model, as
+  `detailsFor` would accept a component for the common type for any version. TCPRoute, UDPRoute and ReferenceGrant have
+  a copy per version instead; a change of one of them goes to the other.
+- The rules of a TCPRoute, TLSRoute or UDPRoute have their index as key: a rule can have neither a name nor backends, and
+  two such rules are equal, as would be keys from `createReactKey`.
 - A `SessionPersistence` is shown with `SessionPersistenceDetails` from
   `src/renderer/details/k8s/session-persistence.tsx`, for the experimental kinds and for the rules of an HTTPRoute and a
   GRPCRoute, which have it in one type. It has no title: the caller has a `DrawerTitle` for it, or an item in a rule.
@@ -499,8 +524,9 @@ mechanism; this is the list to check a change against.
   do not have it, and the call throws. Nothing checks it
   ("CRD KubeObject Pattern").
 - **A field is optional as the kubebuilder markers make it, not as
-  `omitempty` does.** A field typed required that the API leaves optional
-  throws or shows `undefined` where it is missing ("CRD KubeObject Pattern").
+  `omitempty` does, and in every release from v1.1 on.** A field typed
+  required that the API, or an older release of it, leaves optional throws or
+  shows `undefined` where it is missing ("CRD KubeObject Pattern").
 - **A field with two shapes under one `apiVersion` is read through its
   function.** A view that reads `status.ancestors` or `status.parents` of an
   XBackend itself shows nothing on a cluster with the CRDs of the other
@@ -861,6 +887,11 @@ a button with the total, and the card is a button as a whole. The stub's
 style spies on it with an observable
 (`src/renderer/pages/overview-status.test.tsx`).
 
+`src/renderer/index.test.tsx` creates the extension from its registrations, which
+needs the stub's empty `LensExtension` and its `detailsFor`: every page tries the
+versions of its kind in the order of the Overview, and every model has a details
+panel. It mocks the Overview page, which needs more of the host than the stub has.
+
 The stub's `KubeApi` and `KubeObjectStore` are empty classes. Every model module
 defines its Api and Store classes by extending them, so a test that imports the
 models, as `src/renderer/pages/overview-kinds.test.ts` does, needs them to exist;
@@ -1010,20 +1041,26 @@ either process:
   needs no cluster.
 - `gateway-api-latest.tests.ts` applies the experimental channel of the newest
   Gateway API release, which serves every kind the extension shows at its
-  newest version, TCPRoute and UDPRoute in `v1` next to `v1alpha2`, and
-  ReferenceGrant in `v1` next to `v1beta1`, and one test object of every kind.
+  newest version, TCPRoute, TLSRoute, UDPRoute, BackendTLSPolicy and
+  ReferenceGrant in `v1` next to their older versions, and one test object of
+  every kind.
   The Overview shows one object for every kind but ReferenceGrant, which has no
   status, as a chart or a card, whichever the profile has as its overview
   style; every list page shows a row for the object, and its details show a
   text that only the extension's panel of the kind renders, no error view of
   the host's error boundary, and the newest version.
-- `gateway-api-fallback.tests.ts` applies the experimental channel of v1.4.1,
-  which serves TCPRoute and UDPRoute only in `v1alpha2` and ReferenceGrant only
-  in `v1beta1`, and has no TLSRoute `v1`, no ListenerSet `v1`, no
-  XTelemetryPolicy, no XBackend and no XMesh, with one object of each of the
-  first three. Their pages fall back to the older version, the Overview shows
-  the two routes, and the pages of the other five say that the cluster does not
-  serve the kind.
+- `gateway-api-fallback.tests.ts` applies the experimental channel of v1.3.0,
+  which serves TCPRoute, TLSRoute and UDPRoute only in `v1alpha2`,
+  BackendTLSPolicy only in `v1alpha3` and ReferenceGrant only in `v1beta1`, and
+  has no ListenerSet `v1`, no XTelemetryPolicy, no XBackend and no XMesh, with
+  one object of each of the first five. Their pages fall back to the older
+  version, the Overview shows all of them but the ReferenceGrant, and the pages
+  of the other four say that the cluster does not serve the kind. The objects
+  have only fields of v1.3.0, as the API server rejects any other, so a field
+  of a later release, such as `useDefaultGateways`, is checked in the latest
+  session only. No session serves TLSRoute `v1alpha3` as the newest version, as
+  v1.4 does; unit tests cover that choice (`overview-kinds.test.ts` and
+  `src/renderer/index.test.tsx`).
 
 A page tells which version it chose by the details URL of its row, which names
 it (`kube-details=/apis/<group>/<version>/...` in the URL of the cluster
@@ -1063,7 +1100,7 @@ The CRDs come from kubernetes-sigs/gateway-api, through kustomize, as a remote
 resource of `config/crd/experimental` at a release tag:
 `integration/fixtures/<session>/crds/kustomization.yaml`. Renovate's kustomize
 manager updates the tag of the latest session; a rule in `.renovaterc.json`
-keeps the fallback session at v1.4.1. There is no controller: nothing
+keeps the fallback session at v1.3.0. There is no controller: nothing
 reconciles the objects of `integration/fixtures/<session>/objects`, which need
 only be valid for the CRDs. Each namespaced object names the namespace
 `integration-tests` itself, because kustomize does not know which custom

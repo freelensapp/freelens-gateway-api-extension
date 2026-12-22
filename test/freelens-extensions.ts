@@ -21,6 +21,9 @@ class LensExtensionKubeObject {
   }
 }
 
+// The extension's own class extends it, and a test reads its registrations.
+class LensExtension {}
+
 // The models' Api and Store classes extend these, so a test that imports a
 // model module needs them to exist. No test calls them.
 class KubeApi {}
@@ -47,6 +50,14 @@ function columnsFor(
   { columns }: { columns: Record<string, unknown> },
 ) {
   return { kind, apiVersions: [...crd.apiVersions], columns: { ...columns } };
+}
+
+// Its details helper takes them from the class too.
+function detailsFor(
+  { kind, crd }: { kind: string; crd: { apiVersions: readonly string[] } },
+  { priority, Details }: { priority?: number; Details: unknown },
+) {
+  return { kind, apiVersions: [...crd.apiVersions], priority, components: { Details } };
 }
 
 // The host's icon, as an element with the content of its tooltip, so that a
@@ -157,6 +168,7 @@ function StatusCard(props: StatusCardProps) {
 }
 
 export const Renderer = {
+  LensExtension,
   Component: {
     Badge,
     BadgeBoolean,
@@ -177,6 +189,7 @@ export const Renderer = {
   K8sApi: {
     apiManager,
     columnsFor,
+    detailsFor,
     KubeApi,
     KubeObjectStore,
     LensExtensionKubeObject,
