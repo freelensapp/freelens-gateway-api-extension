@@ -75,7 +75,12 @@ export const XBackendTrafficPolicyDetails = observer(
           </>
         )}
 
-        {sessionPersistence && <SessionPersistenceDetails sessionPersistence={sessionPersistence} />}
+        {sessionPersistence && (
+          <>
+            <DrawerTitle>Session Persistence</DrawerTitle>
+            <SessionPersistenceDetails sessionPersistence={sessionPersistence} />
+          </>
+        )}
 
         <PolicyAncestors object={object} ancestors={object.status?.ancestors ?? []} />
       </div>

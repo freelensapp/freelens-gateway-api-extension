@@ -14,6 +14,21 @@ spec:
         - path:
             type: PathPrefix
             value: /integration-tests
+      timeouts:
+        request: 0s
+        backendRequest: 5s
+      retry:
+        attempts: 2
+        backoff: 100ms
+        codes:
+          - 503
+      sessionPersistence:
+        type: Cookie
+        absoluteTimeout: 1h
+        cookie:
+          name: integration-tests
+          path: /integration-tests
+          lifetimeType: Permanent
       filters:
         - type: RequestHeaderModifier
           requestHeaderModifier:

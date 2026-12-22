@@ -8,6 +8,10 @@ spec:
     - name: integration-tests-object
   rules:
     - name: backends
+      sessionPersistence:
+        type: Header
+        header:
+          name: X-Integration-Tests-Session
       filters:
         - type: RequestHeaderModifier
           requestHeaderModifier:

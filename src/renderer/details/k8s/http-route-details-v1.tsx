@@ -8,6 +8,7 @@ import { Filters } from "./filters";
 import { ReferenceLink } from "./reference-link";
 import { gatewayApiGroup } from "./references";
 import { RouteBackends } from "./route-backends";
+import { SessionPersistenceDetails } from "./session-persistence";
 
 const {
   Component: { DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
@@ -106,11 +107,25 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
                   </DrawerItem>
                 )}
 
+                {/* As they are set: a timeout of "0s" turns it off, one that is not set is up to the implementation. */}
+                {rule.timeouts && (
+                  <DrawerItem name="Timeouts">
+                    <DrawerItem name="Request">{rule.timeouts.request ?? "-"}</DrawerItem>
+                    <DrawerItem name="Backend Request">{rule.timeouts.backendRequest ?? "-"}</DrawerItem>
+                  </DrawerItem>
+                )}
+
                 {rule.retry && (
                   <DrawerItem name="Retry">
                     <DrawerItem name="Attempts">{rule.retry.attempts ?? "-"}</DrawerItem>
                     <DrawerItem name="Backoff">{rule.retry.backoff ?? "-"}</DrawerItem>
                     <DrawerItem name="Codes">{rule.retry.codes?.length ? rule.retry.codes.join(", ") : "-"}</DrawerItem>
+                  </DrawerItem>
+                )}
+
+                {rule.sessionPersistence && (
+                  <DrawerItem name="Session Persistence">
+                    <SessionPersistenceDetails sessionPersistence={rule.sessionPersistence} />
                   </DrawerItem>
                 )}
 

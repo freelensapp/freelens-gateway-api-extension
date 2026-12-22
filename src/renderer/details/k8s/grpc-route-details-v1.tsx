@@ -8,6 +8,7 @@ import { Filters } from "./filters";
 import { ReferenceLink } from "./reference-link";
 import { gatewayApiGroup } from "./references";
 import { RouteBackends } from "./route-backends";
+import { SessionPersistenceDetails } from "./session-persistence";
 
 const {
   Component: { DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
@@ -110,6 +111,12 @@ export const GRPCRouteDetails = observer((props: Renderer.Component.KubeObjectDe
                         </div>
                       );
                     })}
+                  </DrawerItem>
+                )}
+
+                {rule.sessionPersistence && (
+                  <DrawerItem name="Session Persistence">
+                    <SessionPersistenceDetails sessionPersistence={rule.sessionPersistence} />
                   </DrawerItem>
                 )}
 

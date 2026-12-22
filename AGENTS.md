@@ -447,6 +447,9 @@ does not reject one that declares another prop as optional next to `params`; tha
   of an HTTPRoute, so the body of a new type goes there once. It comes last in what the filters belong to, as an item
   below it would look like one of the last filter. It shows only what a filter sets, or a default of the CRD: a redirect
   without a hostname or a port takes that of the request or the listener, and the panel does not say which.
+- A `SessionPersistence` is shown with `SessionPersistenceDetails` from
+  `src/renderer/details/k8s/session-persistence.tsx`, for the experimental kinds and for the rules of an HTTPRoute and a
+  GRPCRoute, which have it in one type. It has no title: the caller has a `DrawerTitle` for it, or an item in a rule.
 - The backends of a rule of an HTTPRoute or a GRPCRoute are shown with `RouteBackends` from
   `src/renderer/details/k8s/route-backends.tsx`: per backend the title "Backend 1: web", the reference, the weight and
   the filters of the backend, set in below it (`backendFilters`), so that they are apart from the next backend and from
