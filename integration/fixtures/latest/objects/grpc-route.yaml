@@ -37,3 +37,13 @@ spec:
       backendRefs:
         - name: integration-tests-object
           port: 50051
+        - group: gateway.networking.x-k8s.io
+          kind: XBackend
+          name: integration-tests-object
+          weight: 2
+          filters:
+            - type: ResponseHeaderModifier
+              responseHeaderModifier:
+                set:
+                  - name: X-Integration-Tests-Backend
+                    value: set

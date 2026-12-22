@@ -10,4 +10,11 @@
       font-weight: bold;
     }
   }
+
+  // The filters of one backend, set in below it.
+  .backendFilters {
+    margin-left: vars.$margin;
+    padding-left: vars.$padding * 2;
+    border-left: 2px solid var(--borderColor);
+  }
 }

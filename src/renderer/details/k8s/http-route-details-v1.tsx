@@ -7,6 +7,7 @@ import styles from "./common.module.scss";
 import { Filters } from "./filters";
 import { ReferenceLink } from "./reference-link";
 import { gatewayApiGroup } from "./references";
+import { RouteBackends } from "./route-backends";
 
 const {
   Component: { DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
@@ -105,44 +106,17 @@ export const HTTPRouteDetails = observer((props: Renderer.Component.KubeObjectDe
                   </DrawerItem>
                 )}
 
-                {rule.backendRefs && rule.backendRefs.length > 0 && (
-                  <DrawerItem name="Backend References">
-                    <Table selectable tableId="backendRefs" scrollable={false} sortSyncWithUrl={false}>
-                      <TableHead flat sticky={false}>
-                        <TableCell>Reference</TableCell>
-                        <TableCell>Port</TableCell>
-                        <TableCell>Weight</TableCell>
-                      </TableHead>
-                      {rule.backendRefs.map((backend) => {
-                        const kind = backend.kind ?? "Service";
-                        const namespace = backend.namespace || objectNs;
-                        const key = createReactKey(backend);
-
-                        return (
-                          <TableRow key={key} nowrap>
-                            <TableCell>
-                              <ReferenceLink
-                                object={object}
-                                group={backend.group ?? ""}
-                                kind={kind}
-                                name={backend.name}
-                                namespace={namespace}
-                              />
-                            </TableCell>
-                            <TableCell>{backend.port ?? "-"}</TableCell>
-                            <TableCell>{backend.weight ?? "-"}</TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </Table>
-                  </DrawerItem>
-                )}
-
                 {rule.retry && (
                   <DrawerItem name="Retry">
                     <DrawerItem name="Attempts">{rule.retry.attempts ?? "-"}</DrawerItem>
                     <DrawerItem name="Backoff">{rule.retry.backoff ?? "-"}</DrawerItem>
                     <DrawerItem name="Codes">{rule.retry.codes?.length ? rule.retry.codes.join(", ") : "-"}</DrawerItem>
+                  </DrawerItem>
+                )}
+
+                {rule.backendRefs && rule.backendRefs.length > 0 && (
+                  <DrawerItem name="Backend References">
+                    <RouteBackends object={object} backendRefs={rule.backendRefs} />
                   </DrawerItem>
                 )}
 

@@ -7,6 +7,7 @@ import styles from "./common.module.scss";
 import { Filters } from "./filters";
 import { ReferenceLink } from "./reference-link";
 import { gatewayApiGroup } from "./references";
+import { RouteBackends } from "./route-backends";
 
 const {
   Component: { DrawerItem, DrawerTitle, Icon, Table, TableCell, TableHead, TableRow },
@@ -114,34 +115,7 @@ export const GRPCRouteDetails = observer((props: Renderer.Component.KubeObjectDe
 
                 {rule.backendRefs && rule.backendRefs.length > 0 && (
                   <DrawerItem name="Backend References">
-                    <Table selectable tableId="backendRefs" scrollable={false} sortSyncWithUrl={false}>
-                      <TableHead flat sticky={false}>
-                        <TableCell>Reference</TableCell>
-                        <TableCell>Port</TableCell>
-                        <TableCell>Weight</TableCell>
-                      </TableHead>
-                      {rule.backendRefs.map((backend) => {
-                        const kind = backend.kind ?? "Service";
-                        const namespace = backend.namespace || objectNs;
-                        const key = createReactKey(backend);
-
-                        return (
-                          <TableRow key={key} nowrap>
-                            <TableCell>
-                              <ReferenceLink
-                                object={object}
-                                group={backend.group ?? ""}
-                                kind={kind}
-                                name={backend.name}
-                                namespace={namespace}
-                              />
-                            </TableCell>
-                            <TableCell>{backend.port ?? "-"}</TableCell>
-                            <TableCell>{backend.weight ?? "-"}</TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </Table>
+                    <RouteBackends object={object} backendRefs={rule.backendRefs} />
                   </DrawerItem>
                 )}
 

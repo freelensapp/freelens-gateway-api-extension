@@ -144,8 +144,8 @@ src/
   renderer/pages/x-k8s/          # List pages of the experimental kinds
   renderer/details/k8s/          # Details panel per kind and version, their common CSS module, the parts that
                                  #   several kinds share (listeners, filters and their titles, the value of a header,
-                                 #   external authorization, backend references, TLS validation, session
-                                 #   persistence, ancestors),
+                                 #   external authorization, backend references, the backends of a rule,
+                                 #   TLS validation, session persistence, ancestors),
                                  #   ReferenceLink, and the rendered column of an HTTPRoute (HTTPRouteHostnames)
   renderer/details/x-k8s/        # Details panels of the experimental kinds
   renderer/components/           # createAvailableVersionPage, the events list and its header, the badge of a
@@ -447,6 +447,11 @@ does not reject one that declares another prop as optional next to `params`; tha
   of an HTTPRoute, so the body of a new type goes there once. It comes last in what the filters belong to, as an item
   below it would look like one of the last filter. It shows only what a filter sets, or a default of the CRD: a redirect
   without a hostname or a port takes that of the request or the listener, and the panel does not say which.
+- The backends of a rule of an HTTPRoute or a GRPCRoute are shown with `RouteBackends` from
+  `src/renderer/details/k8s/route-backends.tsx`: per backend the title "Backend 1: web", the reference, the weight and
+  the filters of the backend, set in below it (`backendFilters`), so that they are apart from the next backend and from
+  the filters of the rule. The panel of the rule has both parts as items of their own, "Backend References" and
+  "Filters", with the filters of the rule last. The stream routes, whose backends have no filters, show them in a table.
 - A filter has the title "Filter 1: ExternalAuth", its position and its type, from `FilterTitle` of
   `src/renderer/details/k8s/filter-title.tsx`, above its items, and no "Type" item. The title is not the name of a
   `DrawerItem`: in an item inside another one, as the backends of a route are, the column of the names is about 140

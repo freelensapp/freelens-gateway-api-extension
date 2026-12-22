@@ -79,6 +79,19 @@ spec:
       backendRefs:
         - name: integration-tests-object
           port: 80
+        - group: gateway.networking.x-k8s.io
+          kind: XBackend
+          name: integration-tests-object
+          weight: 2
+          filters:
+            - type: RequestHeaderModifier
+              requestHeaderModifier:
+                set:
+                  - name: X-Integration-Tests-Backend
+                    value: set
+            - type: URLRewrite
+              urlRewrite:
+                hostname: backend.integration-tests.example.com
     - name: redirect
       matches:
         - path:
