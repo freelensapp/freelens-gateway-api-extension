@@ -469,7 +469,12 @@ does not reject one that declares another prop as optional next to `params`; tha
     toggler.
   - `SecretCertificates` takes base64, so the text of a `ConfigMap` is encoded from its UTF-8 bytes; `btoa` alone throws
     for a character above U+00FF. It renders nothing without a certificate, so the text for that is decided from the
-    data, by the block that the host looks for. A block that does not parse still leaves the space empty.
+    data, by the block that the host looks for.
+  - It renders nothing for a block that does not parse either, and reports it nowhere. So every value with a block has
+    a `SecretCertificates` of its own, followed by the text "No readable certificate in ca.crt", which the stylesheet
+    hides next to the root of the host's component (`.SecretCertificates`, a public class name). The text is always in
+    the DOM, and the unit tests compile no stylesheet, so only Freelens shows whether it is hidden. Of several blocks
+    in one value, those that do not parse are left out without a text.
   - The `DrawerItem` around it has no `labelsOnly`, which floats its children next to each other, and it is not in a
     cell of a table, which is too narrow. Its stylesheet hides the "Certificates" title of the host's component, as the
     toggler has that label and the bar of the title is as wide as the drawer.

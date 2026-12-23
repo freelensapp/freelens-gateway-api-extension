@@ -1,5 +1,5 @@
 import { Renderer } from "@freelensapp/extensions";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { getLoadErrorMessage } from "../../components/load-errors";
 import styles from "./reference-certificates.module.scss";
 import { ReferenceLink, type ReferenceLinkProps } from "./reference-link";
@@ -112,12 +112,21 @@ function Certificates({ kind, name, namespace }: CertificatesProps) {
     );
   }
 
-  // The host's component shows nothing then.
-  if (Object.keys(result.data).length === 0) {
+  const entries = Object.entries(result.data);
+
+  if (entries.length === 0) {
     return <p>No certificate in the {kind}</p>;
   }
 
-  return <SecretCertificates data={result.data} />;
+  // The host's component renders nothing for a value whose certificates do not
+  // parse, and does not say so. Each value has its own, followed by a text that
+  // the stylesheet hides once the component before it shows a certificate.
+  return entries.map(([key, value]) => (
+    <Fragment key={key}>
+      <SecretCertificates data={{ [key]: value }} />
+      <p className={styles.unreadable}>No readable certificate in {key}</p>
+    </Fragment>
+  ));
 }
 
 // A link to the object a reference names and, for a kind that can hold

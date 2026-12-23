@@ -18,3 +18,19 @@
     --drawer-item-title-width: 110px;
   }
 }
+
+.unreadable {
+  // The host's component renders nothing while the main process parses either, so
+  // the text waits for it instead of flashing.
+  animation: appear 0s 500ms backwards;
+
+  :global(.SecretCertificates) + & {
+    display: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}

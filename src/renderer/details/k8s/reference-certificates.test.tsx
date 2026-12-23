@@ -96,6 +96,20 @@ describe("ReferenceCertificates", () => {
     expect(document.body.textContent).not.toContain("the private key");
   });
 
+  // The stylesheet, which the tests do not compile, hides the text right after a
+  // component that shows a certificate.
+  it("gives every value a component of its own, followed by the text for an unreadable one", async () => {
+    getSecret.mockResolvedValue(secret({ "ca.crt": encode(pem("ca")), "tls.crt": encode(pem("web")) }));
+    render(<ReferenceCertificates {...reference} />);
+    await toggle();
+
+    for (const key of ["ca.crt", "tls.crt"]) {
+      expect(screen.getByTestId(`${key}-certificate`).nextElementSibling?.textContent).toBe(
+        `No readable certificate in ${key}`,
+      );
+    }
+  });
+
   it("says that it is loading", async () => {
     const request = pendingRequest();
 
