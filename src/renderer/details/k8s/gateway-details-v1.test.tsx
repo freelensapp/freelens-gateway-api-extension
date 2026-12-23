@@ -14,6 +14,7 @@ afterEach(() => {
 
 function renderGateway({ spec, status }: { spec?: Partial<GatewaySpec>; status?: GatewayStatus }) {
   const object = {
+    getId: () => "id",
     getNs: () => "default",
     spec: { gatewayClassName: "example", listeners: [], ...spec },
     status,
@@ -142,6 +143,7 @@ describe("GatewayDetails", () => {
       renderGateway({ spec });
 
       expect(getLinks("Backend Client Cert")).toEqual([["client", "default"]]);
+      expect(screen.getByText("Certificates")).toBeDefined();
     });
 
     it("links to the client certificate in another namespace", () => {
@@ -190,6 +192,7 @@ describe("GatewayDetails", () => {
         ["frontend-ca", "default"],
         ["other-ca", "certificates"],
       ]);
+      expect(screen.getAllByText("Certificates")).toHaveLength(2);
       expect(
         screen.getByText("validated").compareDocumentPosition(screen.getByText("TLS Frontend CA Certs")) &
           Node.DOCUMENT_POSITION_FOLLOWING,

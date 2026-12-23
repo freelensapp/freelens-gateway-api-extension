@@ -1,10 +1,10 @@
 import { Renderer } from "@freelensapp/extensions";
-import { ReferenceLink } from "./reference-link";
+import { ReferenceCertificates } from "./reference-certificates";
 
 import type { BackendTLSPolicyValidation, SubjectAltName } from "../../api/k8s/types";
 
 const {
-  Component: { DrawerItem, DrawerTitle, Table, TableCell, TableHead, TableRow },
+  Component: { DrawerItem, DrawerTitle },
   Util: { createReactKey },
 } = Renderer;
 
@@ -20,7 +20,8 @@ export interface BackendTLSValidationProps {
 }
 
 // The TLS validation of a backend, as a BackendTLSPolicy and the TLS of an
-// XBackend have it.
+// XBackend have it. The CA references are items, not rows of a table: the
+// certificates below one do not fit in a cell.
 export function BackendTLSValidation({ object, validation }: BackendTLSValidationProps) {
   const caCertRefs = validation?.caCertificateRefs ?? [];
   const subjectAltNames = validation?.subjectAltNames ?? [];
@@ -38,32 +39,11 @@ export function BackendTLSValidation({ object, validation }: BackendTLSValidatio
 
       <DrawerTitle>CA Cert Refs</DrawerTitle>
       {caCertRefs.length > 0 ? (
-        <Table selectable tableId="backendTLSPolicyCaCertRefs" scrollable={false} sortSyncWithUrl={false}>
-          <TableHead flat sticky={false}>
-            <TableCell>Group</TableCell>
-            <TableCell>Kind</TableCell>
-            <TableCell>Name</TableCell>
-          </TableHead>
-          {caCertRefs.map((caCertRef) => {
-            const key = createReactKey(caCertRef);
-
-            return (
-              <TableRow key={key} nowrap>
-                <TableCell>{caCertRef.group || "-"}</TableCell>
-                <TableCell>{caCertRef.kind}</TableCell>
-                <TableCell>
-                  <ReferenceLink
-                    object={object}
-                    group={caCertRef.group}
-                    kind={caCertRef.kind}
-                    name={caCertRef.name}
-                    namespace={object.getNs()}
-                  />
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </Table>
+        caCertRefs.map(({ group, kind, name }) => (
+          <DrawerItem key={createReactKey({ group, kind, name })} name={group ? `${group}/${kind}` : kind}>
+            <ReferenceCertificates object={object} group={group} kind={kind} name={name} namespace={object.getNs()} />
+          </DrawerItem>
+        ))
       ) : (
         <DrawerItem name="CA Cert Refs">-</DrawerItem>
       )}
