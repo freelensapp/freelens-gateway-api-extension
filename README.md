@@ -4,6 +4,7 @@
 [![GitHub](https://img.shields.io/github/stars/freelensapp/freelens-gateway-api-extension?style=flat&label=GitHub%20%E2%AD%90)](https://github.com/freelensapp/freelens-gateway-api-extension)
 [![Release](https://img.shields.io/github/v/release/freelensapp/freelens-gateway-api-extension?display_name=tag&sort=semver)](https://github.com/freelensapp/freelens-gateway-api-extension/releases)
 [![npm](https://img.shields.io/npm/v/@freelensapp/gateway-api-extension.svg)](https://www.npmjs.com/package/@freelensapp/gateway-api-extension)
+[![Unit tests](https://github.com/freelensapp/freelens-gateway-api-extension/actions/workflows/unit-tests.yaml/badge.svg?branch=main)](https://github.com/freelensapp/freelens-gateway-api-extension/actions/workflows/unit-tests.yaml)
 [![Integration tests](https://github.com/freelensapp/freelens-gateway-api-extension/actions/workflows/integration-tests.yaml/badge.svg?branch=main)](https://github.com/freelensapp/freelens-gateway-api-extension/actions/workflows/integration-tests.yaml)
 [![Trunk Check](https://github.com/freelensapp/freelens-gateway-api-extension/actions/workflows/trunk-check.yaml/badge.svg?branch=main)](https://github.com/freelensapp/freelens-gateway-api-extension/actions/workflows/trunk-check.yaml)
 
