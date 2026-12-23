@@ -32,12 +32,24 @@ standard and experimental resources of the `gateway.networking.k8s.io` and
   conditions, the spec fields and links to the referenced objects. A backend,
   parent or target reference links to the object of its group and kind, such
   as an XBackend, and shows only its name when the cluster serves no such
-  kind.
+  kind. A reference to a TLS or CA certificate in a Secret or a ConfigMap also
+  shows, on request, the certificates in it: subject, issuer, names and
+  validity.
 - **One sidebar entry per kind.** While the extension is enabled, the Gateway
   API kinds are left out of the Custom Resources tree of the cluster sidebar,
   so each is listed once, under "Gateway API".
 
-![screenshot](docs/images/screenshot.png)
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://github.com/freelensapp/freelens-gateway-api-extension/raw/main/docs/images/gateway-dark.png"
+  >
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://github.com/freelensapp/freelens-gateway-api-extension/raw/main/docs/images/gateway-light.png"
+  >
+  <img alt="The details of a Gateway, with the certificate of a listener" src="docs/images/gateway-light.png">
+</picture>
 
 ## Requirements
 
