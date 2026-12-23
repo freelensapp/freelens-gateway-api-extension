@@ -161,8 +161,8 @@ build/                           # Vite plugins: host modules, standard decorato
 integration/__tests__/           # Integration tests, run against Freelens dev over CDP, and their shared module
 integration/fixtures/            # Gateway API CRDs and test objects of the integration tests, per session, and
                                  #   the printer columns of the CRDs, for a unit test
-docs/images/                     # Screenshots for README.md, each in the light and the dark theme. README.md names
-                                 #   them in `srcset` by absolute URLs, as npm shows the README too, and each fits in one
+docs/images/                     # Screenshot for README.md, in the light and the dark theme. README.md names them in
+                                 #   `srcset` by absolute URLs, as npm shows the README too, and each URL fits in one
                                  #   line: Biome wraps a longer one, and GitHub drops a `srcset` that starts with a line break
 ```
 
