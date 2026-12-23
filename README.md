@@ -42,15 +42,11 @@ standard and experimental resources of the `gateway.networking.k8s.io` and
 <picture>
   <source
     media="(prefers-color-scheme: dark)"
-    srcset="
-      https://raw.githubusercontent.com/freelensapp/freelens-gateway-api-extension/main/docs/images/overview-dark.png
-    "
+    srcset="https://github.com/freelensapp/freelens-gateway-api-extension/raw/main/docs/images/overview-dark.png"
   >
   <source
     media="(prefers-color-scheme: light)"
-    srcset="
-      https://raw.githubusercontent.com/freelensapp/freelens-gateway-api-extension/main/docs/images/overview-light.png
-    "
+    srcset="https://github.com/freelensapp/freelens-gateway-api-extension/raw/main/docs/images/overview-light.png"
   >
   <img alt="The Overview: a chart per kind with the status of its objects" src="docs/images/overview-light.png">
 </picture>
@@ -58,15 +54,11 @@ standard and experimental resources of the `gateway.networking.k8s.io` and
 <picture>
   <source
     media="(prefers-color-scheme: dark)"
-    srcset="
-      https://raw.githubusercontent.com/freelensapp/freelens-gateway-api-extension/main/docs/images/gateway-dark.png
-    "
+    srcset="https://github.com/freelensapp/freelens-gateway-api-extension/raw/main/docs/images/gateway-dark.png"
   >
   <source
     media="(prefers-color-scheme: light)"
-    srcset="
-      https://raw.githubusercontent.com/freelensapp/freelens-gateway-api-extension/main/docs/images/gateway-light.png
-    "
+    srcset="https://github.com/freelensapp/freelens-gateway-api-extension/raw/main/docs/images/gateway-light.png"
   >
   <img alt="The details of a Gateway, with the certificate of a listener" src="docs/images/gateway-light.png">
 </picture>
