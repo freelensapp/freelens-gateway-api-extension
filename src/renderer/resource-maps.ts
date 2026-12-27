@@ -21,6 +21,7 @@ interface Related {
 interface ResourceMapRegistration {
   maps: ("workloads" | "network" | "storage")[];
   kinds: (KindRef & {
+    shortName?: string;
     lane?: { with: KindRef } | { before: KindRef } | { after: KindRef };
     relate?: (object: any) => Related[];
     statusOf?: (object: any) => { health: "ok" | "warning" | "error" | "unknown"; status?: string };
@@ -75,7 +76,7 @@ export const resourceMaps: ResourceMapRegistration[] = [
   {
     maps: ["network"],
     kinds: [
-      { ...gateway, lane: { with: ingress }, statusOf },
+      { ...gateway, shortName: "GW", lane: { with: ingress }, statusOf },
       {
         kind: "ListenerSet",
         apiVersion,
@@ -86,6 +87,8 @@ export const resourceMaps: ResourceMapRegistration[] = [
       ...["HTTPRoute", "GRPCRoute", "TLSRoute", "TCPRoute", "UDPRoute"].map((kind) => ({
         kind,
         apiVersion,
+        // The protocol: the capitals would give `HTT` for an HTTPRoute.
+        shortName: kind.replace("Route", ""),
         lane: { before: service },
         relate: relateRoute,
         statusOf,
