@@ -2,6 +2,7 @@ import { getStatusCategory } from "./api/k8s/statuses";
 
 import type { Renderer } from "@freelensapp/extensions";
 
+import type { Gateway } from "./api/k8s/gateway-v1";
 import type { ListenerSet } from "./api/k8s/listenerset-v1";
 import type { GatewayApiStatusCategory } from "./api/k8s/statuses";
 import type { BackendRef, CommonRouteSpec, ParentReference } from "./api/k8s/types";
@@ -18,6 +19,12 @@ interface Related {
   direction?: "to" | "from";
 }
 
+interface Expected {
+  what: string;
+  kinds: KindRef[];
+  isInAnyNamespace?: boolean;
+}
+
 interface ResourceMapRegistration {
   maps: ("workloads" | "network" | "storage")[];
   kinds: (KindRef & {
@@ -25,16 +32,22 @@ interface ResourceMapRegistration {
     lane?: { with: KindRef } | { before: KindRef } | { after: KindRef };
     relate?: (object: any) => Related[];
     statusOf?: (object: any) => { health: "ok" | "warning" | "error" | "unknown"; status?: string };
+    expects?: (object: any) => { before?: Expected; after?: Expected };
   })[];
 }
 
 type Route = Renderer.K8sApi.KubeObject & {
-  spec: CommonRouteSpec & { rules?: { backendRefs?: BackendRef[] }[] };
+  spec: CommonRouteSpec & { rules?: { backendRefs?: BackendRef[]; filters?: { type: string }[] }[] };
 };
 
 const apiVersion = "gateway.networking.k8s.io/v1";
 const gateway: KindRef = { kind: "Gateway", apiVersion };
+const listenerSet: KindRef = { kind: "ListenerSet", apiVersion };
 const httpRoute: KindRef = { kind: "HTTPRoute", apiVersion };
+const routes: KindRef[] = [
+  httpRoute,
+  ...["GRPCRoute", "TLSRoute", "TCPRoute", "UDPRoute"].map((kind) => ({ kind, apiVersion })),
+];
 const ingress: KindRef = { kind: "Ingress", apiVersion: "networking.k8s.io/v1" };
 const service: KindRef = { kind: "Service", apiVersion: "v1" };
 
@@ -71,20 +84,54 @@ const relateRoute = (route: Route): Related[] => [
     .map((backend) => ({ ref: refOf(route, { group: "", kind: "Service", ...backend }), label: "routes to" })),
 ];
 
+/** Whether something in another namespace may attach, which only the same namespace can by default. */
+const isOpen = (allowed: { namespaces?: { from?: string } } | undefined) =>
+  ["All", "Selector"].includes(allowed?.namespaces?.from ?? "Same");
+
+const expectsRoute = ({ spec }: Gateway | ListenerSet, kinds: KindRef[], isInAnyNamespace = false) => ({
+  after: {
+    what: "route",
+    kinds,
+    isInAnyNamespace: isInAnyNamespace || (spec.listeners ?? []).some(({ allowedRoutes }) => isOpen(allowedRoutes)),
+  },
+});
+
+// What a route names is on the map or not found, whatever its kind is, so only a route that names nothing is incomplete.
+const expectsOfRoute = ({ spec }: Route) => {
+  const rules = spec.rules ?? [];
+  // A redirect needs no backend, and an extension can answer by itself.
+  const isAnswered = rules.some(
+    ({ backendRefs, filters }) =>
+      backendRefs?.length || filters?.some(({ type }) => type === "RequestRedirect" || type === "ExtensionRef"),
+  );
+
+  return {
+    ...(spec.parentRefs?.length ? {} : { before: { what: "Gateway", kinds: [gateway, listenerSet] } }),
+    ...(isAnswered ? {} : { after: { what: "Service", kinds: [service] } }),
+  };
+};
+
 // What Gateway API adds to the resource maps of the host.
 export const resourceMaps: ResourceMapRegistration[] = [
   {
     maps: ["network"],
     kinds: [
-      { ...gateway, shortName: "GW", lane: { with: ingress }, statusOf },
       {
-        kind: "ListenerSet",
-        apiVersion,
-        lane: { before: httpRoute },
-        relate: (listenerSet: ListenerSet) => [parentOf(listenerSet, listenerSet.spec.parentRef)],
+        ...gateway,
+        shortName: "GW",
+        lane: { with: ingress },
         statusOf,
+        expects: (object: Gateway) =>
+          expectsRoute(object, [listenerSet, ...routes], isOpen(object.spec.allowedListeners)),
       },
-      ...["HTTPRoute", "GRPCRoute", "TLSRoute", "TCPRoute", "UDPRoute"].map((kind) => ({
+      {
+        ...listenerSet,
+        lane: { before: httpRoute },
+        relate: (object: ListenerSet) => [parentOf(object, object.spec.parentRef)],
+        statusOf,
+        expects: (object: ListenerSet) => expectsRoute(object, routes),
+      },
+      ...routes.map(({ kind }) => ({
         kind,
         apiVersion,
         // The protocol: the capitals would give `HTT` for an HTTPRoute.
@@ -92,6 +139,7 @@ export const resourceMaps: ResourceMapRegistration[] = [
         lane: { before: service },
         relate: relateRoute,
         statusOf,
+        expects: expectsOfRoute,
       })),
     ],
   },
