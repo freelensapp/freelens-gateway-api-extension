@@ -69,6 +69,7 @@ import { XBackendTrafficPoliciesPage as XBackendTrafficPoliciesPage_v1alpha1 } f
 import { XTelemetryPoliciesPage as XTelemetryPoliciesPage_v1alpha1 } from "./pages/x-k8s/x-telemetry-policies-page-v1alpha1";
 import { XBackendsPage as XBackendsPage_v1alpha1 } from "./pages/x-k8s/xbackends-page-v1alpha1";
 import { XMeshesPage as XMeshesPage_v1alpha1 } from "./pages/x-k8s/xmeshes-page-v1alpha1";
+import { resourceMaps } from "./resource-maps";
 
 const GatewayClassesPage = createAvailableVersionPage("Gateway Classes", [
   { kubeObjectClass: GatewayClass_v1, PageComponent: GatewayClassesPage_v1, version: "v1" },
@@ -154,6 +155,8 @@ export default class GatewayApiRenderer extends Renderer.LensExtension {
   customResources = customResources;
 
   customResourceColumns = customResourceColumns;
+
+  resourceMaps = resourceMaps;
 
   kubeObjectDetailItems = [
     Renderer.K8sApi.detailsFor(GatewayClass_v1, { priority: 10, Details: GatewayClassDetails_v1 }),
